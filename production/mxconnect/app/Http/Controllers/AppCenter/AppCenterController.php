@@ -23,7 +23,7 @@ class AppCenterController extends Controller
     public function index(Request $request)
     {
         $apps = AppCenter::apps();
-        abort_if(! $apps, 503, 'App Center indisponible : mise à jour en cours.');
+        abort_if(! $apps, 503, __('App Center indisponible : mise à jour en cours.'));
 
         $mutuals = Mutual::query()->operational()->where('status', '!=', 'suspended')
             ->whereIn('id', Domain::query()->select('mutual_id'))->orderBy('name')->get(['id', 'name', 'slug']);
@@ -53,7 +53,7 @@ class AppCenterController extends Controller
         $data = $request->validate([
             'mutuelle' => ['required', 'string', 'max:120'],
             'appareil' => ['nullable', 'in:pc,android'],
-        ], ['mutuelle.required' => 'Indiquez le nom ou l’identifiant de votre mutuelle.']);
+        ], ['mutuelle.required' => __('Indiquez le nom ou l’identifiant de votre mutuelle.')]);
 
         $q = Str::lower(trim($data['mutuelle']));
         $q = explode('.', (string) preg_replace('#^https?://#', '', $q))[0];   // « mutueltest.m.araild.com » → « mutueltest »
@@ -62,7 +62,7 @@ class AppCenterController extends Controller
         $domain = $mutual ? Domain::where('mutual_id', $mutual->id)->value('domain') : null;
         if (! $domain) {
             return redirect()->to(route('appcenter.index') . '#mutuelle')->withInput()
-                ->withErrors(['mutuelle' => 'Aucune mutuelle trouvée. Saisissez le nom exact ou l’identifiant communiqué par votre mutuelle.']);
+                ->withErrors(['mutuelle' => __('Aucune mutuelle trouvée. Saisissez le nom exact ou l’identifiant communiqué par votre mutuelle.')]);
         }
         $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
         $port = parse_url((string) config('app.url'), PHP_URL_PORT);

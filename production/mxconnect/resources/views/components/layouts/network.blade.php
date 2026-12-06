@@ -80,7 +80,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'MX-CONNECT' }} · Administration du réseau MX-CONNECT</title>
+    <title>{{ __(':value · Administration du réseau MX-CONNECT', ['value' => $title ?? 'MX-CONNECT']) }}</title>
     <link rel="icon" href="/brand/favicon.png" type="image/png">
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/mx-network.css?v={{ config('mxconnect.asset_version') }}">
@@ -91,11 +91,11 @@
 @if ($showNav)
   <input type="checkbox" id="nx-nav" class="peer hidden" aria-hidden="true">
   <label for="nx-nav" class="fixed inset-0 z-30 hidden bg-navy-deep/50 peer-checked:block lg:hidden" aria-hidden="true"></label>
-  <aside class="nx-side fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-gradient-to-b from-navy to-navy-deep text-white transition-transform duration-200 peer-checked:translate-x-0 lg:translate-x-0" aria-label="Navigation de l’administration du réseau">
+  <aside class="nx-side fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-gradient-to-b from-navy to-navy-deep text-white transition-transform duration-200 peer-checked:translate-x-0 lg:translate-x-0" aria-label="{{ __('Navigation de l’administration du réseau') }}">
     <a href="{{ $home }}" class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
       <span class="grid h-10 w-10 place-items-center rounded-xl bg-white shadow"><img src="/brand/mx-mark-128.webp" alt="" class="h-8 w-8"></span>
       <span class="leading-tight"><span class="block text-[15px] font-extrabold tracking-wide">MX<span class="text-leaf-300">-</span>CONNECT</span>
-        <span class="block text-[11px] text-white/60">Administration du réseau</span></span>
+        <span class="block text-[11px] text-white/60">{{ __('Administration du réseau') }}</span></span>
     </a>
     <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-[13.5px]">
       @foreach ($groups as $label => $items)
@@ -115,7 +115,7 @@
         @endif
       @endforeach
     </nav>
-    <div class="shrink-0 border-t border-white/10 px-5 py-3 text-[11px] leading-relaxed text-white/50">Accès protégé : double authentification, droits par rôle, journal d’audit.</div>
+    <div class="shrink-0 border-t border-white/10 px-5 py-3 text-[11px] leading-relaxed text-white/50">{{ __('Accès protégé : double authentification, droits par rôle, journal d’audit.') }}</div>
   </aside>
 @endif
 
@@ -123,7 +123,7 @@
     <header class="sticky top-0 z-20 border-b border-ink/[.06] bg-white/90 backdrop-blur">
       <div class="flex h-16 items-center gap-3 px-4 sm:px-6">
         @if ($showNav)
-          <label for="nx-nav" class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-ink/70 hover:bg-ink/5 lg:hidden" aria-label="Ouvrir le menu">{!! $svg('menu', 22) !!}</label>
+          <label for="nx-nav" class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-ink/70 hover:bg-ink/5 lg:hidden" aria-label="{{ __('Ouvrir le menu') }}">{!! $svg('menu', 22) !!}</label>
         @else
           <a href="/" class="flex items-center gap-2"><img src="/brand/mx-mark-128.webp" alt="" class="h-8 w-8"><b class="tracking-tight">MX-<span class="text-leaf-600">CONNECT</span></b></a>
         @endif
@@ -134,6 +134,7 @@
             <span class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-pine to-navy text-sm font-bold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
             <span class="hidden leading-tight sm:block"><span class="block text-sm font-semibold">{{ $u->name }}</span>@if ($roleLabel)<span class="block text-[11.5px] text-ink/50">{{ $roleLabel }}</span>@endif</span>
             @if (Route::has('network.account.password'))<a href="{{ route('network.account.password') }}" class="grid h-10 w-10 place-items-center rounded-xl text-ink/60 hover:bg-ink/5" title="{{ __('Mon mot de passe') }}" aria-label="{{ __('Mon mot de passe') }}">{!! $svg('lock', 18) !!}</a>@endif
+            @if (Route::has('spaces.index'))<a href="{{ route('spaces.index') }}" class="grid h-10 w-10 place-items-center rounded-xl text-ink/60 hover:bg-ink/5" title="{{ __('Mes espaces') }}" aria-label="{{ __('Mes espaces') }}">{!! $svg('grid', 18) !!}</a>@endif
             <form method="POST" action="{{ route('network.logout') }}">@csrf
               <button class="grid h-10 w-10 place-items-center rounded-xl text-clay hover:bg-clay/10" title="{{ __('mxconnect.auth.logout') }}" aria-label="{{ __('mxconnect.auth.logout') }}">{!! $svg('logout') !!}</button>
             </form>
@@ -155,7 +156,7 @@
     <footer class="border-t border-ink/[.06] bg-white/70">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-ink/50 sm:px-6">
         <span>MX-CONNECT — {{ __('mxconnect.footer') }}</span>
-        @if ($version)<span>Version {{ $version }}</span>@endif
+        @if ($version)<span>{{ __('Version :version', ['version' => $version]) }}</span>@endif
       </div>
     </footer>
   </div>

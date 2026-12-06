@@ -62,7 +62,7 @@ class HomeController extends Controller
             'message'       => ['nullable', 'string', 'max:2000'],
             'consent'       => ['accepted'],
             'website'       => ['nullable', 'max:0'],          // piège à robots (champ invisible)
-        ], ['consent.accepted' => 'Merci d’accepter d’être recontacté.']);
+        ], ['consent.accepted' => __('Merci d’accepter d’être recontacté.')]);
 
         $demo = DemoRequest::create(collect($data)->except(['consent', 'website'])->all());
 
@@ -95,7 +95,7 @@ class HomeController extends Controller
         $mutual = Mutual::where('slug', $slug)->where('status', '!=', 'suspended')->first();
         $domain = $mutual ? Domain::where('mutual_id', $mutual->id)->value('domain') : null;
         if (! $domain) {
-            return back()->withInput()->withErrors(['mutuelle' => 'Aucune mutuelle trouvée avec cet identifiant. Vérifiez l’adresse communiquée par votre mutuelle.']);
+            return back()->withInput()->withErrors(['mutuelle' => __('Aucune mutuelle trouvée avec cet identifiant. Vérifiez l’adresse communiquée par votre mutuelle.')]);
         }
         $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
 

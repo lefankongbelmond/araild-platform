@@ -42,6 +42,15 @@ Route::middleware('central.only')->group(function () {
     Route::post('demande-demo', [\App\Http\Controllers\HomeController::class, 'demo'])->name('home.demo')->middleware('throttle:social-contact');
     Route::get('se-connecter', [\App\Http\Controllers\HomeController::class, 'login'])->name('home.login');
     Route::post('se-connecter/mutuelle', [\App\Http\Controllers\HomeController::class, 'mutualLogin'])->name('home.login.mutual')->middleware('throttle:social-auth');
+    // « Mes espaces » (écosystème, lot S4 — 2026-12-09) : sélecteur des espaces d'une même personne.
+    Route::get('mes-espaces', [\App\Http\Controllers\Shared\SpacesController::class, 'index'])->name('spaces.index');
+    Route::middleware('auth:member')->group(function () {
+        Route::post('mes-espaces/relier', [\App\Http\Controllers\Shared\SpacesController::class, 'link'])->name('spaces.link')->middleware('throttle:20,1');
+        Route::get('mes-espaces/relier/{token}', [\App\Http\Controllers\Shared\SpacesController::class, 'confirm'])->name('spaces.confirm')->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:20,1');
+        Route::post('mes-espaces/relier/{token}', [\App\Http\Controllers\Shared\SpacesController::class, 'accept'])->name('spaces.accept')->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:20,1');
+        Route::post('mes-espaces/{link}/retirer', [\App\Http\Controllers\Shared\SpacesController::class, 'unlink'])->name('spaces.unlink')->whereNumber('link');
+        Route::get('mes-espaces/{link}/ouvrir', [\App\Http\Controllers\Shared\SpacesController::class, 'open'])->name('spaces.open')->whereNumber('link');
+    });
     // Accueil du réseau social pour les visiteurs (ancienne page d'accueil).
     Route::get('communaute', [Social\PageController::class, 'landing'])->name('social.landing');
 

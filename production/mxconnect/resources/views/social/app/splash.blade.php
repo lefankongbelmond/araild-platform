@@ -34,7 +34,7 @@
   </div>
 
   <div class="mx-splash__brand">
-    <div class="mx-splash__word">M<b>X</b>{{ __('-CONNECT') }}</div>
+    <div class="mx-splash__word">M<b>X</b>-CONNECT</div>
     <div class="mx-splash__tag">{{ __('Connecter · Collaborer · Réussir') }}</div>
   </div>
   </div>

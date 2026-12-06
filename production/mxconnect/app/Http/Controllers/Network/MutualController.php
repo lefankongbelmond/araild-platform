@@ -107,11 +107,11 @@ class MutualController extends Controller
             report($e);
 
             return back()->withInput($request->except('db_password'))
-                ->withErrors(['provisioning' => 'Création impossible : ' . $e->getMessage()]);
+                ->withErrors(['provisioning' => __('Création impossible : :reason', ['reason' => $e->getMessage()])]);
         }
 
         $redirect = redirect()->route('network.mutuals.show', $mutual)
-            ->with('success', "Mutuelle « {$mutual->name} » créée : son espace, ses tables, ses rôles et son plan comptable sont prêts. Elle reste en attente de votre agrément.");
+            ->with('success', __('Mutuelle « :name » créée : son espace, ses tables, ses rôles et son plan comptable sont prêts. Elle reste en attente de votre agrément.', ['name' => $mutual->name]));
 
         if (! empty($admin['email'])) {
             try {
@@ -141,7 +141,7 @@ class MutualController extends Controller
     {
         $this->authorize('suspend', $mutual);
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']],
-            ['reason.required' => 'Indiquez le motif de la suspension (il est conservé dans l’historique).', 'reason.min' => 'Précisez le motif de la suspension.']);
+            ['reason.required' => __('Indiquez le motif de la suspension (il est conservé dans l’historique).'), 'reason.min' => __('Précisez le motif de la suspension.')]);
 
         $provisioner->suspend($mutual, trim($data['reason']), $request->user('network')->id);
 
@@ -163,7 +163,7 @@ class MutualController extends Controller
         $data = $request->validate([
             'is_test' => ['required', 'boolean'],
             'note'    => ['required', 'string', 'min:5', 'max:300'],
-        ], ['note.required' => 'Indiquez le motif.']);
+        ], ['note.required' => __('Indiquez le motif.')]);
         $provisioner->setTestFlag($mutual, (bool) $data['is_test'], $request->user('network')->id, trim($data['note']));
 
         return back()->with('success', $data['is_test']
@@ -183,7 +183,7 @@ class MutualController extends Controller
             'note'     => ['required', 'string', 'min:5', 'max:300'],
             'formulas' => ['nullable', 'boolean'],
             'examples' => ['nullable', 'boolean'],
-        ], ['confirm.required' => 'Saisissez l’identifiant de la mutuelle pour confirmer.', 'note.required' => 'Indiquez le motif.']);
+        ], ['confirm.required' => __('Saisissez l’identifiant de la mutuelle pour confirmer.'), 'note.required' => __('Indiquez le motif.')]);
         $user = $request->user('network');
         try {
             $r = $resets->reset($mutual, $data['confirm'], $data['note'], ['formulas' => (bool) ($data['formulas'] ?? false), 'examples' => (bool) ($data['examples'] ?? false)],
@@ -192,7 +192,7 @@ class MutualController extends Controller
             return back()->withErrors(['confirm' => $e->getMessage()])->withInput();
         }
 
-        return back()->with('success', "Données de test réinitialisées : {$r['deleted']} ligne(s) effacée(s). Sauvegarde préalable : {$r['backup']}.");
+        return back()->with('success', __('Données de test réinitialisées : :count ligne(s) effacée(s). Sauvegarde préalable : :backup.', ['count' => $r['deleted'], 'backup' => $r['backup']]));
     }
 
     /**
@@ -216,6 +216,6 @@ class MutualController extends Controller
         $domain = optional($mutual->domains()->first())->domain;
 
         return back()->with('admin_password', [$email, $password, "https://{$domain}/connexion", (bool) $existing])
-            ->with('success', $existing ? "Accès de {$email} rétabli." : "Administrateur {$email} créé.");
+            ->with('success', $existing ? __('Accès de :email rétabli.', ['email' => $email]) : __('Administrateur :email créé.', ['email' => $email]));
     }
 }

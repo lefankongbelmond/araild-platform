@@ -48,7 +48,7 @@ class ModerationController extends Controller
             $this->close(Report::where('reported_account_id', $acc->id), 'resolved', $request);
         } elseif ($report->reported_mutual_id && ($m = \App\Models\Central\Mutual::with('profile')->find($report->reported_mutual_id))) {
             // Seules les pages créées par des membres sont suspendues ici (une mutuelle se gère dans « Mutuelles »).
-            abort_unless($m->profile?->owner_account_id, 422, 'Organisation gérée sur MX-CONNECT : utilisez la page « Mutuelles ».');
+            abort_unless($m->profile?->owner_account_id, 422, __('Organisation gérée sur MX-CONNECT : utilisez la page « Mutuelles ».'));
             \App\Models\Central\Mutual::withoutEvents(fn () => $m->update(['status' => 'suspended']));
             $this->close(Report::where('reported_mutual_id', $m->id), 'resolved', $request);
         } elseif ($report->post_id && ($p = Post::find($report->post_id))) {
@@ -59,7 +59,7 @@ class ModerationController extends Controller
             $this->close(Report::where('post_id', $p->id)->whereNull('comment_id'), 'resolved', $request);
         }
 
-        return back()->with('success', 'Contenu masqué.');
+        return back()->with('success', __('Contenu masqué.'));
     }
 
     public function dismiss(Request $request, Report $report)
@@ -67,7 +67,7 @@ class ModerationController extends Controller
         $this->authorizeRole($request);
         $this->close(Report::whereKey($report->id), 'dismissed', $request);
 
-        return back()->with('success', 'Signalement classé sans suite.');
+        return back()->with('success', __('Signalement classé sans suite.'));
     }
 
     /** Réafficher une publication masquée par erreur. */
@@ -80,7 +80,7 @@ class ModerationController extends Controller
             app(FeedService::class)->refreshMutualCounters($post->mutual_id);
         }
 
-        return back()->with('success', 'Publication réaffichée.');
+        return back()->with('success', __('Publication réaffichée.'));
     }
 
     public function hiddenPosts(Request $request)
@@ -108,7 +108,7 @@ class ModerationController extends Controller
         $acc = \App\Models\Central\PublicAccount::findOrFail($account);
         $acc->forceFill(['suspended_at' => null, 'suspension_reason' => null])->save();
 
-        return back()->with('success', "Compte de {$acc->name} réactivé.");
+        return back()->with('success', __('Compte de :name réactivé.', ['name' => $acc->name]));
     }
 
     /** Pages créées par les membres : contrôle et suspension. */
@@ -128,7 +128,7 @@ class ModerationController extends Controller
         $suspend = $page->status !== 'suspended';
         \App\Models\Central\Mutual::withoutEvents(fn () => $page->update(['status' => $suspend ? 'suspended' : 'pending']));
 
-        return back()->with('success', $suspend ? "Page « {$page->name} » suspendue : elle n'est plus visible." : "Page « {$page->name} » réactivée.");
+        return back()->with('success', $suspend ? __('Page « :name » suspendue : elle n’est plus visible.', ['name' => $page->name]) : __('Page « :name » réactivée.', ['name' => $page->name]));
     }
 
     private function close($query, string $status, Request $request): void

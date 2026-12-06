@@ -63,6 +63,7 @@
           <span class="leading-tight"><span class="block font-extrabold tracking-wide text-[15px] text-[#0B1F3A]">MX<span class="text-leaf-600">-</span>CONNECT</span><span class="block text-[11px] text-ink/55">{{ __('Espace prestataire de soins') }}</span></span></a>
         <x-lang-switcher class="ml-auto" />
         @if ($account)
+          <a href="{{ route('spaces.index') }}" class="hidden rounded-xl px-3 py-2 text-sm text-ink/70 hover:bg-mist sm:block">{{ __('Mes espaces') }}</a>
           <form method="POST" action="{{ route('pro.logout') }}">@csrf<button class="rounded-xl px-3 py-2 text-sm text-clay hover:bg-clay/10">{{ __('Se déconnecter') }}</button></form>
         @endif
       </div>

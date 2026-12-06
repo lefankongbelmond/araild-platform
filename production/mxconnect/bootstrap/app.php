@@ -39,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Invités non connectés : page de connexion du bon contexte.
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
-            $request->routeIs('social.*')                              => route('social.login'),
+            $request->routeIs('social.*', 'spaces.*')                  => route('social.login'),
             $request->routeIs('pro.*')                                 => route('pro.login'),
             function_exists('tenancy') && tenancy()->initialized        => route('tenant.login'),
             default                                                     => route('network.login'),

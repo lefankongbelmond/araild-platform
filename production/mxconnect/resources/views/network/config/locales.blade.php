@@ -37,7 +37,7 @@
       @csrf
       <h2 class="font-medium">{{ __('mxconnect.config.add') }}</h2>
       <p class="text-xs text-ink/55">{{ __('Une nouvelle langue n’est utile qu’avec ses fichiers de traduction (lang/<code>.json).') }}</p>
-      <input name="code" placeholder="fr / en / pt" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm">
+      <input name="code" placeholder="{{ __('fr / en / pt') }}" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm">
       @error('code')<p class="text-xs text-clay">{{ $message }}</p>@enderror
       <input name="name" placeholder="{{ __('mxconnect.config.name') }}" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm">
       <button class="w-full rounded-md bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-ink transition">{{ __('mxconnect.config.add') }}</button>

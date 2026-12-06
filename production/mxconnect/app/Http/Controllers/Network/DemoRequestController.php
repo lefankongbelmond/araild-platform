@@ -21,6 +21,6 @@ class DemoRequestController extends Controller
         abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);   // matrice NetworkAccess
         $demo->update($request->validate(['status' => ['required', 'in:new,contacted,closed']]));
 
-        return back()->with('success', 'Demande mise à jour.');
+        return back()->with('success', __('Demande mise à jour.'));
     }
 }

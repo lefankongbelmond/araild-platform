@@ -30,10 +30,10 @@
     <form method="POST" action="{{ route('network.config.providers.store') }}" class="rounded-lg border border-ink/10 bg-white p-4 space-y-3">
       @csrf
       <h2 class="font-medium">{{ __('mxconnect.config.add') }}</h2>
-      <input name="code" placeholder="mtn_momo" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm font-mono">
+      <input name="code" placeholder="{{ __('mtn_momo') }}" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm font-mono">
       @error('code')<p class="text-xs text-clay">{{ $message }}</p>@enderror
       <input name="name" placeholder="{{ __('mxconnect.config.name') }}" required class="w-full rounded-md border-ink/20 px-3 py-2 text-sm">
-      <input name="driver" placeholder="App\Payments\Drivers\..." class="w-full rounded-md border-ink/20 px-3 py-2 text-sm font-mono text-xs">
+      <input name="driver" placeholder="{{ __('App\\Payments\\Drivers\\...') }}" class="w-full rounded-md border-ink/20 px-3 py-2 text-sm font-mono text-xs">
       <button class="w-full rounded-md bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-ink transition">{{ __('mxconnect.config.add') }}</button>
     </form>
     @endcan

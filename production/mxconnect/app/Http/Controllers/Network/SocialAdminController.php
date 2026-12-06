@@ -48,9 +48,9 @@ class SocialAdminController extends Controller
             $data['action'] === 'reprendre' && $s->status === 'paused' => 'active',
             default => null,
         };
-        abort_unless($new, 422, 'Action impossible pour cette campagne.');
+        abort_unless($new, 422, __('Action impossible pour cette campagne.'));
         if ($new === 'rejected' && blank($data['note'] ?? null)) {
-            return back()->withErrors(['note' => 'Indiquez le motif du refus : il est affiché à l’annonceur.']);
+            return back()->withErrors(['note' => __('Indiquez le motif du refus : il est affiché à l’annonceur.')]);
         }
         $update = ['status' => $new, 'admin_note' => ($data['note'] ?? null) ?: $s->admin_note];
         if ($data['action'] === 'activer') {
@@ -66,7 +66,7 @@ class SocialAdminController extends Controller
                 $data['note'] ?? null, '/annonceur');
         }
 
-        return back()->with('success', "Campagne SP-{$s->id} : " . $s->statusLabel() . '.');
+        return back()->with('success', __('Campagne SP-:id : :status.', ['id' => $s->id, 'status' => $s->statusLabel()]));
     }
 
     public function settings(Request $request)
@@ -108,7 +108,7 @@ class SocialAdminController extends Controller
             Cache::forget('social:light_auto');
         }
 
-        return back()->with('success', 'Réglages du réseau social enregistrés.');
+        return back()->with('success', __('Réglages du réseau social enregistrés.'));
     }
 
     private function authorizeRole(Request $request): void

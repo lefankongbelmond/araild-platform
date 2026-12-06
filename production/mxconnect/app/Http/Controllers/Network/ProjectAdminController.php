@@ -44,35 +44,35 @@ class ProjectAdminController extends Controller
         $data = $request->validate(['action' => ['required', 'in:verifier,annuler'], 'note' => ['nullable', 'string', 'max:255']]);
         if ($data['action'] === 'verifier') {
             if (blank($data['note'] ?? null)) {
-                return back()->withErrors(['note' => 'Indiquez sur quelle base le chiffre a été vérifié (pièce, rapport, visite…).']);
+                return back()->withErrors(['note' => __('Indiquez sur quelle base le chiffre a été vérifié (pièce, rapport, visite…).')]);
             }
             $this->projects->verifyIndicator($indicator, $request->user(), $data['note']);
 
-            return back()->with('success', "Résultat « {$indicator->label} » marqué vérifié.");
+            return back()->with('success', __('Résultat « :label » marqué vérifié.', ['label' => $indicator->label]));
         }
         $this->projects->unverifyIndicator($indicator);
 
-        return back()->with('success', "Vérification retirée : « {$indicator->label} » redevient déclaré.");
+        return back()->with('success', __('Vérification retirée : « :label » redevient déclaré.', ['label' => $indicator->label]));
     }
 
     public function toggleProject(Request $request, int $project)
     {
         $this->authorizeRole($request);
         $p = Project::findOrFail($project);
-        abort_if($p->status === 'draft', 422, 'Brouillon : rien à modérer.');
+        abort_if($p->status === 'draft', 422, __('Brouillon : rien à modérer.'));
         $p->update(['status' => $p->status === 'hidden' ? 'published' : 'hidden']);
 
-        return back()->with('success', $p->status === 'hidden' ? "Projet « {$p->title} » masqué." : "Projet « {$p->title} » réaffiché.");
+        return back()->with('success', $p->status === 'hidden' ? __('Projet « :title » masqué.', ['title' => $p->title]) : __('Projet « :title » réaffiché.', ['title' => $p->title]));
     }
 
     public function toggleOpportunity(Request $request, int $opportunity)
     {
         $this->authorizeRole($request);
         $o = Opportunity::findOrFail($opportunity);
-        abort_if($o->status === 'draft', 422, 'Brouillon : rien à modérer.');
+        abort_if($o->status === 'draft', 422, __('Brouillon : rien à modérer.'));
         $o->update(['status' => $o->status === 'hidden' ? 'published' : 'hidden']);
 
-        return back()->with('success', $o->status === 'hidden' ? "Offre « {$o->title} » masquée." : "Offre « {$o->title} » réaffichée.");
+        return back()->with('success', $o->status === 'hidden' ? __('Offre « :title » masquée.', ['title' => $o->title]) : __('Offre « :title » réaffichée.', ['title' => $o->title]));
     }
 
     private function authorizeRole(Request $request): void

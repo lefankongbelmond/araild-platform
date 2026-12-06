@@ -67,12 +67,12 @@ class AppCenterAdminController extends Controller
             'guide_note' => ['nullable', 'string', 'max:600'],
             'play_store_url' => ['nullable', 'url', 'max:255', 'starts_with:https://play.google.com/'],
         ], [
-            'version.regex' => 'Version : chiffres, lettres, points ou tirets (ex. 2026.11.13 ou 1.2.0).',
-            'play_store_url.starts_with' => 'Le lien Google Play doit commencer par https://play.google.com/.',
+            'version.regex' => __('Version : chiffres, lettres, points ou tirets (ex. 2026.11.13 ou 1.2.0).'),
+            'play_store_url.starts_with' => __('Le lien Google Play doit commencer par https://play.google.com/.'),
         ]);
         $features = array_values(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 90), preg_split('/\R/', (string) ($d['features'] ?? '')))));
         if (count($features) > 16) {
-            return back()->withInput()->withErrors(['features' => 'Au plus 16 fonctionnalités (une par ligne).']);
+            return back()->withInput()->withErrors(['features' => __('Au plus 16 fonctionnalités (une par ligne).')]);
         }
         $app->fill([
             'enabled' => $request->boolean('enabled'),
@@ -83,7 +83,7 @@ class AppCenterAdminController extends Controller
         ])->save();
         AppCenter::forget();
 
-        return redirect()->route('network.appcenter.edit', $key)->with('success', 'Application mise à jour.');
+        return redirect()->route('network.appcenter.edit', $key)->with('success', __('Application mise à jour.'));
     }
 
     /** Icône carrée PNG (192 à 1024 px). */
@@ -98,15 +98,15 @@ class AppCenterAdminController extends Controller
             $app->update(['icon_path' => null]);
             AppCenter::forget();
 
-            return back()->with('success', 'Icône retirée : l’icône MX-CONNECT par défaut est utilisée.');
+            return back()->with('success', __('Icône retirée : l’icône MX-CONNECT par défaut est utilisée.'));
         }
         $request->validate(['icone' => ['required', 'file', 'mimes:png', 'max:1024', 'dimensions:min_width=192,max_width=1024,ratio=1']],
-            ['icone.dimensions' => 'Icône carrée de 192 à 1024 pixels attendue.', 'icone.mimes' => 'Format PNG attendu.']);
+            ['icone.dimensions' => __('Icône carrée de 192 à 1024 pixels attendue.'), 'icone.mimes' => __('Format PNG attendu.')]);
         $path = $request->file('icone')->storeAs('appcenter/icons', $key . '.png', 'local');
         $app->update(['icon_path' => $path]);
         AppCenter::forget();
 
-        return back()->with('success', 'Icône enregistrée.');
+        return back()->with('success', __('Icône enregistrée.'));
     }
 
     /** APK officiel : signature vérifiée contre les empreintes déclarées. */
@@ -117,15 +117,15 @@ class AppCenterAdminController extends Controller
         $request->validate([
             'apk' => ['required', 'file', 'max:51200'],
             'apk_version' => ['required', 'regex:/^[0-9A-Za-z][0-9A-Za-z.\- ()]{0,29}$/'],
-        ], ['apk.max' => 'APK de 50 Mo au plus.', 'apk_version.regex' => 'Version : par exemple 0.2.0-beta (2).']);
+        ], ['apk.max' => __('APK de 50 Mo au plus.'), 'apk_version.regex' => __('Version : par exemple 0.2.0-beta (2).')]);
 
         $file = $request->file('apk');
         if (strtolower($file->getClientOriginalExtension()) !== 'apk') {
-            return back()->withErrors(['apk' => 'Fichier .apk attendu.']);
+            return back()->withErrors(['apk' => __('Fichier .apk attendu.')]);
         }
         $official = AndroidApp::fingerprints();
         if (! $official) {
-            return back()->withErrors(['apk' => 'Déclarez d’abord l’empreinte SHA-256 de la clé officielle dans « Application Android → Réglages ». Sans elle, aucun APK ne peut être vérifié.']);
+            return back()->withErrors(['apk' => __('Déclarez d’abord l’empreinte SHA-256 de la clé officielle dans « Application Android → Réglages ». Sans elle, aucun APK ne peut être vérifié.')]);
         }
         try {
             $info = ApkInspector::inspect($file->getRealPath());
@@ -134,7 +134,7 @@ class AppCenterAdminController extends Controller
         }
         $match = array_values(array_intersect($info['fingerprints'], $official));
         if (! $match) {
-            return back()->withErrors(['apk' => 'Signature refusée : cet APK n’est pas signé avec la clé officielle (empreinte trouvée : '
+            return back()->withErrors(['apk' => __('Signature refusée : cet APK n’est pas signé avec la clé officielle (empreinte trouvée : ')
                 . substr($info['fingerprints'][0], 0, 23) . '…). Un APK de débogage ou signé avec une autre clé n’est jamais publié.']);
         }
 
@@ -149,7 +149,7 @@ class AppCenterAdminController extends Controller
         ]);
         AppCenter::forget();
 
-        return back()->with('success', 'APK vérifié (signature ' . $info['scheme'] . ' avec la clé officielle) et publié.');
+        return back()->with('success', __('APK vérifié (signature :scheme avec la clé officielle) et publié.', ['scheme' => $info['scheme']]));
     }
 
     public function removeApk(Request $request, string $key)
@@ -162,7 +162,7 @@ class AppCenterAdminController extends Controller
         $app->update(['apk_path' => null, 'apk_version' => null, 'apk_sha256' => null, 'apk_signer' => null, 'apk_size' => null, 'apk_uploaded_at' => null]);
         AppCenter::forget();
 
-        return back()->with('success', 'APK retiré : il n’est plus proposé au téléchargement.');
+        return back()->with('success', __('APK retiré : il n’est plus proposé au téléchargement.'));
     }
 
     /** Ligne brute (version saisie, et non la version automatique affichée). */

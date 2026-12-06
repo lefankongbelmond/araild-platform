@@ -67,6 +67,8 @@ class TranslatableLabels
         // Produits, modules et abonnements (lot S3, 2026-12-08)
         [\App\Support\ProductCatalog::class, 'STATES'],
         [\App\Models\Central\BillingSubscription::class, 'STATUSES'],
+        // « Mes espaces » (lot S4, 2026-12-09)
+        [\App\Models\Central\AccountLink::class, 'KINDS'],
     ];
 
     /** Tous les textes (chaînes) de ces listes, à plat et sans doublon. */

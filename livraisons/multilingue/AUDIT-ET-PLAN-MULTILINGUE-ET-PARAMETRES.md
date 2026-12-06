@@ -87,7 +87,7 @@ Chaque livraison suit le circuit habituel : ZIP cumulatif, LISEZMOI, VERSION, te
 | M3b Mutuelle : reste du back-office (adhérents, prestations, cotisations, comptabilité, trésorerie, rapports, pharmacie, portail prestataire de la mutuelle) + vocabulaire `mxconnect.php` complet dans les 6 langues | Faite (VERSION 2026.12.01) | `LISEZMOI-20261201.md` |
 | M3c Mutuelle : messages renvoyés par le serveur (contrôleurs et services du back-office, `AccountingRefusal`, `TeamService`…) — **étape M3 terminée** | Faite (VERSION 2026.12.02) | `LISEZMOI-20261202.md` |
 | M4 Prestataires : espace prestataire central (connexion, inscription, tableau de bord, avis, conventions, personnel, rôles et droits, documents, paramètres), messages du serveur, avis des mutuelles lus dans la langue de chaque personne (colonne centrale `provider_notifications.i18n`) | Faite (VERSION 2026.12.03) | `LISEZMOI-20261203.md` |
-| M5 Super-admin, accueil | À faire | — |
+| M5 Super-admin, accueil | Fait (sauf guides d'installation du script App Center et installateur `/_installation`) | `LISEZMOI-20261209.md` |
 | M6 Documents | À faire | — |
 
 ### Règles techniques posées par M1 (à suivre dans M2 à M6)
@@ -101,7 +101,7 @@ Chaque livraison suit le circuit habituel : ZIP cumulatif, LISEZMOI, VERSION, te
 - **Adhérents** : une notification à un adhérent qui n'a jamais choisi de langue est écrite dans la langue par défaut de sa mutuelle (`MutualIdentity::locale()` passée en repli à `NotificationService::notify`).
 - **Nouvelle rubrique de paramétrage** : l'ajouter à `App\Support\TenantSettings::SECTIONS` (carte affichée seulement si `TenantAccess::can()` l'autorise).
 - **Libellés de menu, rôles, sections** : traduits à l'affichage avec `__()` ; déclarés via `TranslatableLabels::extra()`.
-- **Vocabulaire `lang/<code>/mxconnect.php`** : complet en anglais ; en pt, es, ar, sw, ha, complet pour toutes les clés employées par le back-office (M3b, 351 clés ; test de couverture dans `MultilingueMutuelleTest`). Les clés propres au super-admin restent à faire en M5 (repli : français).
+- **Vocabulaire `lang/<code>/mxconnect.php`** : complet en anglais ; en pt, es, ar, sw, ha, complet pour toutes les clés employées par le back-office (M3b, 351 clés ; test de couverture dans `MultilingueMutuelleTest`). Les clés propres au super-admin ont été ajoutées en M5 (09/12/2026, 95 clés ; test de couverture dans `MultilingueSuperAdminTest`).
 
 ### Règles ajoutées par M4
 - **Avis à un établissement** (`ProviderNotifier::notify`) : titre et texte en `Msg::of('Texte :var', [...])` ou liste de `Msg` (morceaux joints par « · ») ; une valeur peut être un `Msg` (ex. `Msg::of('n° :id', …)`) ou `['__' => 'Libellé']`. Le texte français est aussi enregistré dans `title`/`body` (anciens écrans, exports) ; l'affichage passe par `ProviderNotification::displayTitle()`/`displayBody()`. Jamais de donnée médicale, comme avant.

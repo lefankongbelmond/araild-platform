@@ -121,6 +121,7 @@ Route::middleware([
         // --- Mon mot de passe + Équipe et rôles (2026-10-30) ---
         Route::get('mon-mot-de-passe', [\App\Http\Controllers\Tenant\AccountController::class, 'edit'])->name('account.password');
         Route::post('mon-mot-de-passe', [\App\Http\Controllers\Tenant\AccountController::class, 'update'])->name('account.password.update')->middleware('throttle:5,1');
+        Route::post('mes-espaces', [\App\Http\Controllers\Tenant\AccountController::class, 'spaces'])->name('account.spaces')->middleware('throttle:10,1');
         Route::prefix('equipe')->name('team.')->controller(\App\Http\Controllers\Tenant\TeamController::class)->whereNumber('user')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('roles-et-droits', 'roles')->name('roles');

@@ -58,7 +58,7 @@ class CountryController extends Controller
     {
         $this->authorize('manage-config');
         $data = $request->validate(['iso2' => ['required', 'array', 'min:1'], 'iso2.*' => ['string', 'size:2']],
-            ['iso2.required' => 'Cochez au moins un pays.']);
+            ['iso2.required' => __('Cochez au moins un pays.')]);
 
         $added = DB::connection('central')->transaction(function () use ($data) {
             $added = [];
@@ -81,7 +81,7 @@ class CountryController extends Controller
 
         return back()->with('success', $added
             ? count($added) . ' pays ajouté(s) : ' . implode(', ', $added) . '.'
-            : 'Aucun pays ajouté : ils figurent déjà dans la liste.');
+            : __('Aucun pays ajouté : ils figurent déjà dans la liste.'));
     }
 
     /** Activer / désactiver un pays (un pays inactif n'est plus proposé à la création d'une mutuelle). */
@@ -90,6 +90,6 @@ class CountryController extends Controller
         $this->authorize('manage-config');
         $country->update(['active' => ! $country->active]);
 
-        return back()->with('success', "{$country->name} : " . ($country->active ? 'activé.' : 'désactivé (les mutuelles existantes ne sont pas touchées).'));
+        return back()->with('success', "{$country->name} : " . ($country->active ? 'activé.' : __('désactivé (les mutuelles existantes ne sont pas touchées).')));
     }
 }

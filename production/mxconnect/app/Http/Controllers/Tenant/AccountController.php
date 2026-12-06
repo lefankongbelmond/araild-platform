@@ -37,4 +37,18 @@ class AccountController extends Controller
 
         return redirect(\App\Support\TenantAccess::home($request->user()))->with('success', __('Votre mot de passe a été changé.'));
     }
+
+    /**
+     * « Ajouter à Mes espaces » (lot S4, 2026-12-09) : jeton à usage unique (10 min) puis confirmation
+     * depuis le compte personnel, sur le domaine central. Aucun accès n'est partagé.
+     */
+    public function spaces(Request $request, \App\Services\SpaceService $spaces)
+    {
+        $user = $request->user();
+        $mutual = tenant();
+        $label = trim($user->name . ($user->email ? ' · ' . $user->email : ''));
+        $token = $spaces->issueStaffToken($mutual, (int) $user->id, $label);
+
+        return redirect()->away(rtrim((string) config('app.url'), '/') . '/mes-espaces/relier/' . $token);
+    }
 }

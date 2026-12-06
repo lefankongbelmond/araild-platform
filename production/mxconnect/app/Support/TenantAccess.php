@@ -39,6 +39,7 @@ class TenantAccess
             // --- Tout le monde (y compris le prestataire) ---
             'account.password'        => [...self::STAFF, $P],
             'account.password.update' => [...self::STAFF, $P],
+            'account.spaces'          => self::STAFF,      // « Ajouter à Mes espaces » (lot S4, 2026-12-09)
 
             // --- Adhérents ---
             'members.index'           => [$A, $E, $C, $B, $T, $U, $K],

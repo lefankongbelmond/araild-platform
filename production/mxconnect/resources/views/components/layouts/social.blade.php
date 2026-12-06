@@ -17,6 +17,7 @@
     ['pages', 'social.pages.mine', 'flag-page', __('Mes pages')],
     ['demandes', 'social.requests', 'briefcase', __('Mes candidatures')],
     ['mon-adhesion', 'social.member.index', 'heart', __('Mon adhésion')],
+    ['mes-espaces', 'spaces.index', 'folder', __('Mes espaces')],
     ['adhesions', 'social.adhesions', 'file', __('Mes adhésions')],
     ['abonnements', 'social.following', 'star', __('Mes abonnements')],
     ['connexions', 'social.connections', 'users', __('Mes connexions')],
@@ -85,6 +86,7 @@
               <a href="{{ route('social.adhesions') }}"><x-mx.icon name="file" :size="18"/> {{ __('Mes demandes d’adhésion') }}</a>
               <a href="{{ route('social.requests') }}"><x-mx.icon name="briefcase" :size="18"/> {{ __('Mes candidatures et engagements') }}</a>
               <a href="{{ route('social.events') }}"><x-mx.icon name="calendar" :size="18"/> {{ __('Événements') }}</a>
+              <a href="{{ route('spaces.index') }}"><x-mx.icon name="folder" :size="18"/> {{ __('Mes espaces') }}</a>
               <a href="{{ route('social.invite') }}"><x-mx.icon name="share-out" :size="18"/> {{ __('Inviter un ami') }}</a>
               <a href="{{ route('social.settings') }}"><x-mx.icon name="settings" :size="18"/> {{ __('Paramètres') }}</a>
               <form method="POST" action="{{ route('social.logout') }}">@csrf<button class="is-danger"><x-mx.icon name="logout" :size="18"/> {{ __('Déconnexion') }}</button></form>

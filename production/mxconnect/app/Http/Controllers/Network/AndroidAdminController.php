@@ -47,7 +47,7 @@ class AndroidAdminController extends Controller
             'summary' => ['nullable', 'string', 'max:500'],
             'body'    => ['required', 'string', 'min:20', 'max:60000'],
             'requires_reacceptance' => ['nullable', 'boolean'],
-        ], ['version.unique' => 'Cette version existe déjà pour ce document : choisissez un nouveau numéro.']);
+        ], ['version.unique' => __('Cette version existe déjà pour ce document : choisissez un nouveau numéro.')]);
         $fields = [
             'type' => $data['type'], 'version' => $data['version'], 'title' => $data['title'], 'summary' => $data['summary'] ?? null, 'body' => $data['body'],
             'action' => LegalDocument::TYPES[$data['type']][1] ?? 'consent',
@@ -56,21 +56,21 @@ class AndroidAdminController extends Controller
         ];
         $draft ? $draft->update($fields) : LegalDocument::create($fields + ['status' => 'draft', 'created_by' => $request->user()->id]);
 
-        return redirect()->route('network.android.legal')->with('success', 'Brouillon enregistré. Il n’est visible des utilisateurs qu’après publication.');
+        return redirect()->route('network.android.legal')->with('success', __('Brouillon enregistré. Il n’est visible des utilisateurs qu’après publication.'));
     }
 
     /** Publication : définitive ; la version publiée précédente du même document est archivée. */
     public function publish(Request $request, LegalDocument $document)
     {
         $this->allow($request, self::EDITORS);
-        abort_unless($document->status === 'draft', 422, 'Seul un brouillon peut être publié.');
+        abort_unless($document->status === 'draft', 422, __('Seul un brouillon peut être publié.'));
         if ($document->is_template && ! $request->boolean('confirm_template')) {
-            return back()->with('error', 'Ce texte contient encore des parties « À COMPLÉTER » ou la mention « MODÈLE ». Complétez-le, ou cochez la confirmation pour le publier malgré tout.');
+            return back()->with('error', __('Ce texte contient encore des parties « À COMPLÉTER » ou la mention « MODÈLE ». Complétez-le, ou cochez la confirmation pour le publier malgré tout.'));
         }
         LegalDocument::where('type', $document->type)->where('status', 'published')->update(['status' => 'archived']);
         $document->update(['status' => 'published', 'published_at' => now()]);
 
-        return redirect()->route('network.android.legal')->with('success', "{$document->label()} version {$document->version} publiée."
+        return redirect()->route('network.android.legal')->with('success', __(':document version :version publiée.', ['document' => $document->label(), 'version' => $document->version])
             . ($document->requires_reacceptance ? ' Tous les comptes devront la valider à leur prochaine action.' : ' Elle s’applique aux nouveaux comptes ; les comptes existants ne sont pas bloqués.'));
     }
 
@@ -88,7 +88,7 @@ class AndroidAdminController extends Controller
         $this->allow($request, self::READERS);
         $feedback->update($request->validate(['status' => ['required', Rule::in(array_keys(BetaFeedback::STATUSES))]]));
 
-        return back()->with('success', 'Retour mis à jour.');
+        return back()->with('success', __('Retour mis à jour.'));
     }
 
     public function settings(Request $request)
@@ -112,13 +112,13 @@ class AndroidAdminController extends Controller
             'latest'  => ['required', 'integer', 'gte:min', 'max:2100000000'],
             'store'   => ['nullable', 'url', 'max:300'],
             'message' => ['nullable', 'string', 'max:300'],
-        ], ['latest.gte' => 'La dernière version doit être supérieure ou égale à la version minimale.']);
+        ], ['latest.gte' => __('La dernière version doit être supérieure ou égale à la version minimale.')]);
         // Collage direct depuis Android Studio (« SHA-256: AB:CD… ») ou keytool (« SHA256: … ») accepté.
         $raw = preg_replace('/\bSHA-?256\s*:?/i', ' ', (string) ($data['sha256'] ?? ''));
         $prints = array_values(array_unique(array_filter(preg_split('/[\s,;]+/', strtoupper($raw)))));
         foreach ($prints as $p) {
             if (! preg_match('/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/', $p)) {
-                return back()->withInput()->withErrors(['sha256' => "Empreinte invalide : {$p}. Format attendu : 32 octets en hexadécimal séparés par « : »."]);
+                return back()->withInput()->withErrors(['sha256' => __('Empreinte invalide : :value. Format attendu : 32 octets en hexadécimal séparés par « : ».', ['value' => $p])]);
             }
         }
         SocialSetting::put('android_package', $data['package']);
@@ -129,7 +129,7 @@ class AndroidAdminController extends Controller
         SocialSetting::put('android_maintenance', $request->boolean('maintenance') ? '1' : '0');
         SocialSetting::put('android_maintenance_message', $data['message'] ?? null);
 
-        return back()->with('success', 'Réglages de l’application enregistrés.');
+        return back()->with('success', __('Réglages de l’application enregistrés.'));
     }
 
     /** Les rôles autorisés sont ceux de la matrice App\Support\NetworkAccess pour la route en cours (2026-12-06). */

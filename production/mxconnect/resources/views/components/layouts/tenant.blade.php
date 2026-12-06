@@ -19,6 +19,7 @@
   // Menu (App\Support\TenantNav) filtré par la matrice des droits (App\Support\TenantAccess), aussi appliquée à chaque route.
   $navGroups = \App\Support\TenantNav::groups();
   $icons = [
+      'grid' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
       'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
       'file' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
       'coins' => '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
@@ -171,6 +172,7 @@
                 <span class="hidden leading-tight sm:block"><span class="block text-sm font-semibold">{{ $user->name }}</span>@if($roleName)<span class="block text-[11.5px] text-ink/50">{{ $roleName }}</span>@endif</span>
               </div>
               @if (Route::has('account.password'))<a href="{{ route('account.password') }}" class="grid h-10 w-10 place-items-center rounded-xl text-ink/60 hover:bg-mist" title="{{ __('Mon mot de passe') }}" aria-label="{{ __('Mon mot de passe') }}">{!! $svg('lock', 18) !!}</a>@endif
+              @if (Route::has('account.spaces') && \App\Support\TenantAccess::can('account.spaces'))<a href="{{ route('account.password') }}#mes-espaces" class="hidden h-10 w-10 place-items-center rounded-xl text-ink/60 hover:bg-mist sm:grid" title="{{ __('Mes espaces') }}" aria-label="{{ __('Mes espaces') }}">{!! $svg('grid', 18) !!}</a>@endif
               <form method="POST" action="{{ url('/deconnexion') }}">
                 @csrf
                 <button class="grid h-10 w-10 place-items-center rounded-xl text-clay hover:bg-clay/10" title="{{ __('mxconnect.auth.logout') }}" aria-label="{{ __('mxconnect.auth.logout') }}">{!! $svg('logout', 19) !!}</button>
