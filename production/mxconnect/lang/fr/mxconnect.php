@@ -359,6 +359,7 @@ return [
         'code_above_tariff' => 'Montant supérieur au tarif conventionnel de l’acte (à examiner)',
         'code_above_reference_price' => 'Prix d’un médicament supérieur au prix de référence (à examiner)',
         'code_close_redispensing' => 'Même médicament délivré récemment au même bénéficiaire (à examiner)',
+        'code_dispensed_during_stockout' => 'Médicament délivré alors que la pharmacie l’a déclaré en rupture de stock (à examiner)',
         'code_emergency_without_authorization' => 'Urgence soignée sans accord préalable : régularisation à examiner',
         'code_frequent_same_act' => 'Acte répété fréquemment',
         'code_unknown' => 'Indéterminé',

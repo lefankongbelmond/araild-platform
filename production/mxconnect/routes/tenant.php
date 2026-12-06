@@ -115,6 +115,11 @@ Route::middleware([
                 Route::get('messages/{case}', 'caseShow')->name('cases.show')->whereNumber('case');
                 Route::post('messages/{case}', 'caseReply')->name('cases.reply')->whereNumber('case')->middleware('throttle:30,1');
                 Route::post('messages/{case}/retrait', 'caseWithdraw')->name('cases.withdraw')->whereNumber('case');
+                // Ruptures de stock (lot P5, 2026-12-14)
+                Route::get('ruptures', 'stock')->name('stock');
+                Route::post('ruptures', 'stockStore')->name('stock.store')->middleware('throttle:30,1');
+                Route::post('ruptures/{outage}/retour-prevu', 'stockExpected')->name('stock.expected')->whereNumber('outage');
+                Route::post('ruptures/{outage}/fin', 'stockResolve')->name('stock.resolve')->whereNumber('outage');
                 // Hospitalisation et séjour (lot P4, 2026-12-13)
                 Route::get('sejours', 'stays')->name('stays');
                 Route::get('sejours/ouvrir/{check}', 'stayCreate')->name('stays.create');
@@ -433,6 +438,8 @@ Route::middleware([
         Route::get('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'index'])->name('official-docs.index');
         Route::post('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'store'])->name('official-docs.store');
         Route::get('documents-officiels/{document}', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'download'])->name('official-docs.download')->whereNumber('document');
+        // Ruptures de stock déclarées par les établissements (lot P5, 2026-12-14)
+        Route::get('ruptures-de-stock', [\App\Http\Controllers\Tenant\StockOutageController::class, 'index'])->name('stock.index');
         // Hospitalisations (lot P4, 2026-12-13)
         Route::get('hospitalisations', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'index'])->name('stays.index');
         Route::get('hospitalisations/{stay}', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'show'])->name('stays.show')->whereNumber('stay');

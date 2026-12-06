@@ -484,3 +484,34 @@ Module `benefits` (`stays.`). Menus : « Hospitalisations » dans Gestion des ad
 - cloisonnement entre établissements ;
 - moteur : portée `stay` (20 000 puis 10 000 sur 30 000, hors séjour 20 000) et hospitalisation de jour ;
 - côté mutuelle : chevauchement signalé à la mutuelle seulement, droits (trésorier et auditeur refusés), annulation motivée, sortie par le gestionnaire.
+
+## 24. Ruptures de stock (écosystème, phase 3, lot P5 — 14/12/2026)
+
+Migration TENANT `2026_12_14_000100_stock_outages` (table nouvelle, classée **RESET**) : `care_provider_id`, `medicine_id`, `started_on`, `expected_on`, `ended_on`, `status` open|resolved, `note` (≤ 200 caractères, information pratique, jamais médicale), `declared_by`, `resolved_by`.
+
+Service `App\Services\Tenant\StockOutageService` (refus = `AccountingRefusal`) :
+
+| Méthode | Règle |
+|---|---|
+| `declare` | Médicament de la liste de la mutuelle ; début ni futur ni à plus de 30 jours ; retour prévu ≥ début ; UNE rupture en cours par établissement et par médicament (verrou sur le médicament) |
+| `updateExpected` | Rupture en cours ; retour prévu ≥ début (ou vide) |
+| `resolve` | Rupture en cours ; retour en stock ≥ début, pas futur |
+| `wasOut($provider, $medicine, $date)` | Le médicament était-il déclaré en rupture par cet établissement à cette date ? |
+| `openByMedicine` | Ruptures en cours groupées par médicament, nombre d'établissements, nombre de pharmacies conventionnées ACTIVES (registre central, type `pharmacy`) |
+
+**Signal** : `PharmacyService::dispense` lève `dispensed_during_stockout` (catégorie financier, niveau « à surveiller ») quand une pharmacie délivre un médicament qu'elle a elle-même déclaré en rupture à cette date. C'est un signal à examiner, jamais un blocage. Libellé `mxconnect.alert.code_dispensed_during_stockout` (fr, en).
+
+**Routes** :
+
+- portail : `portal.stock` (`/prestataire/ruptures`), `.store`, `.expected` (`/{id}/retour-prevu`), `.resolve` (`/{id}/fin`) → droit d'établissement care.declare (`PORTAL_ROUTE_PERMS`) ; une rupture d'un autre établissement → 404 ;
+- mutuelle : `stock.index` (`/ruptures-de-stock`, onglets en cours et historique) → A, C, B, D, U (aucune donnée de santé). Module `benefits` (`stock.`). Menus « Ruptures de stock ».
+
+**Tests** : `tests/Feature/RupturesStockTest.php` (2) :
+
+- déclaration : début futur ou à plus de 30 jours refusé, retour prévu antérieur refusé, une seule rupture en cours ;
+- « retour prévu dépassé » ;
+- vue mutuelle par médicament : 2 établissements, « sur 1 pharmacie » ;
+- cloisonnement entre établissements ;
+- retour prévu modifié ; fin refusée avant le début, puis acceptée une seule fois ; historique ;
+- droits : l'auditeur consulte, le trésorier est refusé ;
+- signal lors d'une délivrance pendant la rupture, jamais pour un autre médicament ni après la fin.

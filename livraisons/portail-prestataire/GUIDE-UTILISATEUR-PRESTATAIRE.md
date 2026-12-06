@@ -233,3 +233,18 @@ Vous ne voyez que les avis utiles à votre rôle : par exemple, un médecin ne v
 5. Un séjour ouvert par erreur et sans soins peut être **annulé** avec un motif.
 
 La facturation ne change pas : les soins validés par la mutuelle se facturent dans « Mes factures ».
+
+## 15. Ruptures de stock (depuis le 14/12/2026)
+
+Menu **Ruptures de stock** du portail de chaque mutuelle :
+
+1. **Déclarer une rupture de stock** :
+   - choisissez le médicament dans la liste de la mutuelle, et la date de début (jusqu'à 30 jours en arrière) ;
+   - si vous la connaissez, indiquez la date de retour prévue ;
+   - vous pouvez ajouter une précision pratique (par exemple « en attente du fournisseur »). Jamais d'information sur un patient.
+2. Mettez à jour la **date de retour prévue** si elle change. Une date dépassée est signalée « retour prévu dépassé ».
+3. Dès que le médicament est de nouveau disponible : **Fin de la rupture**.
+
+La mutuelle voit vos ruptures dès leur enregistrement, pour orienter ses adhérents.
+
+Si vous délivrez un médicament que vous avez déclaré en rupture, la mutuelle reçoit un signal à vérifier. Pensez à clore la rupture dès le retour en stock.

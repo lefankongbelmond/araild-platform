@@ -288,3 +288,16 @@ Dans MX-CONNECT, une adhésion ne « s'arrête » pas à une date fixe : elle se
   - dans une formule à garanties, choisissez la période **« par séjour »** pour un plafond. Il s'applique à l'ensemble des soins rattachés à un même séjour ;
   - un plafond « par séjour » d'une ancienne formule (sans garanties) est désormais réellement appliqué au séjour. Avant, il était traité comme un plafond par acte ;
   - des soins déclarés hors séjour gardent le plafond entier, comme avant.
+
+## 21. Ruptures de stock des établissements (depuis le 14/12/2026)
+
+**Gestion des adhérents → Ruptures de stock** montre :
+
+- les médicaments de votre liste que des pharmacies ou établissements conventionnés ont déclarés en rupture ;
+- pour chaque médicament : les établissements concernés, depuis quand, le retour prévu (« retour prévu dépassé » s'il est passé) ;
+- le nombre de pharmacies conventionnées actives de votre réseau ;
+- l'onglet « Terminées » : l'historique.
+
+Accès : administrateur, contrôleur-validateur, gestionnaire des prestations, médecin-conseil, auditeur.
+
+Une délivrance d'un médicament que la pharmacie avait déclaré en rupture crée une alerte « à surveiller » (menu Alertes).

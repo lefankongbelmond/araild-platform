@@ -359,6 +359,7 @@ return [
         'code_above_tariff' => 'Amount above the agreed tariff for this act (to review)',
         'code_above_reference_price' => 'Medicine price above the reference price (to review)',
         'code_close_redispensing' => 'Same medicine recently dispensed to the same beneficiary (to review)',
+        'code_dispensed_during_stockout' => 'Medicine dispensed while the pharmacy declared it out of stock (to review)',
         'code_emergency_without_authorization' => 'Emergency treated without prior authorisation: regularisation to review',
         'code_frequent_same_act' => 'Frequently repeated act',
         'code_unknown' => 'Unknown',

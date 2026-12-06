@@ -76,6 +76,7 @@ class TenantNav
                 'portal.invoices' => ['Mes factures', 'receipt'],
                 'portal.preauth'  => ['Accords préalables', 'shield'],
                 'portal.stays'    => ['Hospitalisations', 'stethoscope'],
+                'portal.stock'    => ['Ruptures de stock', 'alert'],
                 'portal.cases'    => ['Messages et réclamations', 'message'],
             ],
             'Pilotage' => [
@@ -92,6 +93,7 @@ class TenantNav
                 'preauth.index'       => ['Accords préalables', 'shield'],
                 'stays.index'         => ['Hospitalisations', 'stethoscope'],
                 'pharmacy.index'      => ['Pharmacie', 'pill'],
+                'stock.index'         => ['Ruptures de stock', 'alert'],
                 'alerts.index'        => ['mxconnect.alert.plural', 'bell'],
             ],
             'Facturation et finances' => [

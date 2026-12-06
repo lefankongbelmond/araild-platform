@@ -119,6 +119,14 @@ class PharmacyService
                     PrescribedMedicine::create(['prestation_id' => $p->id, 'medicine_id' => $r['medicine_id'], 'quantity' => $r['quantity_dispensed'], 'amount_minor' => $r['amount_minor']]);
                 }
                 $this->signals($p, $member, $dependent, $rows, $disp->id);
+                // Délivrance d'un médicament que CETTE pharmacie a déclaré en rupture (lot P5, 2026-12-14) :
+                // signal à examiner (erreur de déclaration ou de délivrance), jamais un blocage.
+                foreach (array_unique(array_column($rows, 'medicine_id')) as $mid) {
+                    if (StockOutageService::wasOut($providerId, (int) $mid, $today)) {
+                        $this->fraud->signal($p, 'financial', 'watch', 'dispensed_during_stockout');
+                        break;
+                    }
+                }
 
                 return ['ok' => true, 'reasons' => [], 'prestation' => $p, 'dispensation' => $disp, 'excluded' => $excluded, 'total' => $total];
             });

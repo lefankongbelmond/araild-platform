@@ -23,6 +23,8 @@ use App\Services\AccountingRefusal;
 use App\Support\RightsStatus;
 use App\Models\Tenant\HospitalStay;
 use App\Services\Tenant\HospitalStayService;
+use App\Models\Tenant\StockOutage;
+use App\Services\Tenant\StockOutageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -214,6 +216,70 @@ class ProviderPortalController extends Controller
         return redirect()->to($stay ? route('portal.stays.show', $stay->id) : route('portal.claims'))->with('success', __(
             'Prise en charge n° :id déclarée. Part mutuelle : :mutual ; à régler par le patient : :patient. Elle sera validée par la mutuelle.',
             ['id' => $p->id, 'mutual' => $this->currency()->format($p->mutual_part_minor), 'patient' => $this->currency()->format($p->beneficiary_part_minor)]));
+    }
+
+    // ------------------------------------------------------------------ ruptures de stock (lot P5, 2026-12-14)
+
+    /** Ruptures de stock de CET établissement + déclaration d'une nouvelle rupture. */
+    public function stock(Request $request)
+    {
+        [$provider, $convention] = $this->context($request);
+        abort_unless(StockOutageService::ready(), 404);
+
+        return view('tenant.portal.stock', ['provider' => $provider, 'convention' => $convention,
+            'open' => StockOutage::with('medicine')->where('care_provider_id', $provider->id)->where('status', 'open')->orderBy('started_on')->get(),
+            'history' => StockOutage::with('medicine')->where('care_provider_id', $provider->id)->where('status', 'resolved')->orderByDesc('ended_on')->limit(30)->get(),
+            'medicines' => \App\Models\Tenant\Medicine::orderBy('label')->get(['id', 'label', 'presentation'])]);
+    }
+
+    public function stockStore(Request $request, StockOutageService $stock)
+    {
+        [$provider] = $this->context($request, 'act');
+        abort_unless(StockOutageService::ready(), 404);
+        $d = $request->validate(['medicine_id' => ['required', 'integer'], 'started_on' => ['required', 'date'],
+            'expected_on' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:200']]);
+        try {
+            $stock->declare($provider->id, (int) $d['medicine_id'], $d, $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Rupture de stock déclarée. La mutuelle en est informée.'));
+    }
+
+    public function stockExpected(Request $request, int $outage, StockOutageService $stock)
+    {
+        [$provider] = $this->context($request);
+        $o = $this->myOutage($provider->id, $outage);
+        $d = $request->validate(['expected_on' => ['nullable', 'date']]);
+        try {
+            $stock->updateExpected($o, $d['expected_on'] ?? null);
+        } catch (AccountingRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Retour prévu mis à jour.'));
+    }
+
+    public function stockResolve(Request $request, int $outage, StockOutageService $stock)
+    {
+        [$provider] = $this->context($request);
+        $o = $this->myOutage($provider->id, $outage);
+        $d = $request->validate(['ended_on' => ['required', 'date']]);
+        try {
+            $stock->resolve($o, $d['ended_on'], $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Médicament de nouveau disponible : rupture terminée.'));
+    }
+
+    private function myOutage(int $providerId, int $id): StockOutage
+    {
+        abort_unless(StockOutageService::ready(), 404);
+
+        return StockOutage::whereKey($id)->where('care_provider_id', $providerId)->firstOrFail();
     }
 
     // ------------------------------------------------------------------ hospitalisation et séjour (lot P4, 2026-12-13)
