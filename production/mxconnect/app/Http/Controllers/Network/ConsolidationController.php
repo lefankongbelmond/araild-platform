@@ -17,7 +17,7 @@ class ConsolidationController extends Controller
 {
     public function index(Request $request, ConsolidationService $service)
     {
-        $this->authorize('view-config');
+        $this->authorize('network-route');
 
         $year = (int) $request->get('year', now()->year);
 

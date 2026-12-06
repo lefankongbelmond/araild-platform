@@ -10,7 +10,7 @@ class TenantHealthController extends Controller
 {
     public function index(TenantHealthService $service)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
 
         $rows = $service->snapshot();
 

@@ -140,7 +140,17 @@ Route::middleware('auth:network')->group(function () {
     Route::post('reseau/mfa/verification', [MfaController::class, 'verify'])->name('mfa.verify');
 
     // --- Network back-office (MFA-gated for sensitive roles) ---
-    Route::middleware('mfa')->prefix('reseau')->name('network.')->group(function () {
+    // Matrice des droits du réseau (App\Support\NetworkAccess) appliquée à chaque route (2026-12-06).
+    Route::middleware(['mfa', \App\Http\Middleware\NetworkRouteAccess::class])->prefix('reseau')->name('network.')->group(function () {
+        // Équipe du réseau et mot de passe personnel (écosystème, phase 2, lot S1 — 2026-12-06)
+        Route::get('equipe', [\App\Http\Controllers\Network\TeamController::class, 'index'])->name('team.index');
+        Route::post('equipe', [\App\Http\Controllers\Network\TeamController::class, 'store'])->name('team.store');
+        Route::post('equipe/{user}/role', [\App\Http\Controllers\Network\TeamController::class, 'role'])->name('team.role')->whereNumber('user');
+        Route::post('equipe/{user}/statut', [\App\Http\Controllers\Network\TeamController::class, 'toggle'])->name('team.toggle')->whereNumber('user');
+        Route::post('equipe/{user}/reinitialiser', [\App\Http\Controllers\Network\TeamController::class, 'reset'])->name('team.reset')->whereNumber('user');
+        Route::get('mon-mot-de-passe', [\App\Http\Controllers\Network\TeamController::class, 'password'])->name('account.password');
+        Route::post('mon-mot-de-passe', [\App\Http\Controllers\Network\TeamController::class, 'updatePassword'])->name('account.password.update')->middleware('throttle:5,1');
+
         Route::get('mutuelles', [MutualController::class, 'index'])->name('mutuals.index');
         // Application Android (2026-11-09) : documents légaux, retours bêta, réglages
         Route::get('android/documents', [\App\Http\Controllers\Network\AndroidAdminController::class, 'legal'])->name('android.legal');

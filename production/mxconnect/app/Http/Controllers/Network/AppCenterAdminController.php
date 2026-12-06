@@ -38,7 +38,7 @@ class AppCenterAdminController extends Controller
             'days' => $days,
             'periods' => self::PERIODS,
             'mutualNames' => $mutualIds ? Mutual::query()->whereIn('id', $mutualIds)->pluck('name', 'id')->all() : [],
-            'canEdit' => $request->user()?->hasAnyRole(self::EDITORS),
+            'canEdit' => \App\Support\NetworkAccess::can($request->user('network'), 'network.appcenter.update'),
         ]);
     }
 
@@ -174,8 +174,9 @@ class AppCenterAdminController extends Controller
         return AppCenterApp::query()->where('key', $key)->firstOrFail();
     }
 
-    private function allow(Request $request, array $roles): void
+    /** Les rôles autorisés sont ceux de la matrice App\Support\NetworkAccess pour la route en cours (2026-12-06). */
+    private function allow(Request $request, array $roles = []): void
     {
-        abort_unless($request->user()?->hasAnyRole($roles), 403);
+        abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);
     }
 }

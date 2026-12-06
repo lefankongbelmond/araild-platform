@@ -33,7 +33,7 @@ return [
     'contact_email' => env('MXCONNECT_CONTACT_EMAIL'),
 
     // Version des fichiers CSS/JS (force le rechargement après une mise à jour).
-    'asset_version' => '2026.12.03',
+    'asset_version' => '2026.12.06',
 
     // Réseau social : médias téléversés
     'social' => [
@@ -72,7 +72,7 @@ return [
     'max_mutuals' => (int) env('MXCONNECT_MAX_MUTUALS', 0),
 
     // Roles at the network level (central DB).
-    'network_roles' => ['super_admin', 'security_admin', 'moderator'],
+    'network_roles' => ['super_admin', 'security_admin', 'moderator', 'araild_admin', 'commercial_admin', 'analyst'],
 
     // Roles inside each mutual (tenant DB).
     'mutual_roles' => [
@@ -105,7 +105,8 @@ return [
     // Roles for which MFA is mandatory (enforced by EnsureMfaEnabled middleware).
     // Depuis le 2026-10-31 : TOUT le personnel des mutuelles et les prestataires.
     'mfa_required_roles' => [
-        'super_admin', 'security_admin',
+        // Réseau : TOUS les rôles (2026-12-06, le modérateur compris).
+        'super_admin', 'security_admin', 'moderator', 'araild_admin', 'commercial_admin', 'analyst',
         'mutual_admin', 'treasurer_accountant', 'controller_validator', 'benefits_manager',
         'enrollment_agent', 'community_manager', 'provider', 'auditor', 'medical_advisor', 'contribution_manager',
     ],

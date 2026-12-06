@@ -2,42 +2,42 @@
   // Espace super-admin du réseau (refonte 2026-11-02) : barre latérale groupée, menu mobile,
   // CSS compilé (css/mx-network.css) au lieu du Tailwind CDN.
   $u = auth('network')->user();
-  $roles = $u ? $u->getRoleNames()->all() : [];
-  $is = fn (array $r) => (bool) array_intersect($r, $roles);
-  $SA = ['super_admin']; $ADM = ['super_admin', 'security_admin']; $MOD = ['super_admin', 'moderator'];
+  // Menu filtré par la matrice des droits du réseau (App\Support\NetworkAccess, 2026-12-06) :
+  // une rubrique n'apparaît que si la route est ouverte au rôle de la personne.
   $groups = [
-      'Mutuelles' => [
-          ['network.mutuals.index', 'Mutuelles', 'building', $ADM, 'network.mutuals.*'],
-          ['network.health.index', 'Santé des espaces', 'pulse', $SA, 'network.health.*'],
-          ['network.consolidation.index', 'Consolidation', 'chart', $ADM, 'network.consolidation.*'],
+      __('Mutuelles') => [
+          ['network.mutuals.index', __('Mutuelles'), 'building', 'network.mutuals.*'],
+          ['network.health.index', __('Santé des espaces'), 'pulse', 'network.health.*'],
+          ['network.consolidation.index', __('Consolidation'), 'chart', 'network.consolidation.*'],
       ],
-      'Commercial' => [
-          ['network.billing.index', 'Facturation', 'receipt', $SA, 'network.billing.index'],
-          ['network.billing.plans', 'Plans et tarifs', 'tag', $SA, 'network.billing.plans*'],
-          ['network.demos.index', 'Demandes de démo', 'inbox', $SA, 'network.demos.*'],
+      __('Commercial') => [
+          ['network.billing.index', __('Facturation'), 'receipt', 'network.billing.index'],
+          ['network.billing.plans', __('Plans et tarifs'), 'tag', 'network.billing.plans*'],
+          ['network.demos.index', __('Demandes de démo'), 'inbox', 'network.demos.*'],
       ],
-      'Réseau social' => [
-          ['network.moderation.index', 'Signalements', 'flag', $MOD, 'network.moderation.index'],
-          ['network.moderation.pages', 'Pages des membres', 'file', $MOD, 'network.moderation.pages*'],
-          ['network.moderation.accounts', 'Comptes suspendus', 'user-x', $MOD, 'network.moderation.accounts*'],
-          ['network.social.sponsorships', 'Sponsorisations', 'megaphone', $MOD, 'network.social.sponsorships*'],
-          ['network.social.projects', 'Projets et offres', 'target', $MOD, 'network.social.projects*'],
-          ['network.social.settings', 'Réglages du réseau', 'sliders', $MOD, 'network.social.settings*'],
+      __('Réseau social') => [
+          ['network.moderation.index', __('Signalements'), 'flag', 'network.moderation.index'],
+          ['network.moderation.pages', __('Pages des membres'), 'file', 'network.moderation.pages*'],
+          ['network.moderation.accounts', __('Comptes suspendus'), 'user-x', 'network.moderation.accounts*'],
+          ['network.social.sponsorships', __('Sponsorisations'), 'megaphone', 'network.social.sponsorships*'],
+          ['network.social.projects', __('Projets et offres'), 'target', 'network.social.projects*'],
+          ['network.social.settings', __('Réglages du réseau'), 'sliders', 'network.social.settings*'],
       ],
-      'App Center' => [
-          ['network.appcenter.index', 'Applications et statistiques', 'grid', $MOD, 'network.appcenter.*'],
+      __('App Center') => [
+          ['network.appcenter.index', __('Applications et statistiques'), 'grid', 'network.appcenter.*'],
       ],
-      'Application Android' => [
-          ['network.android.legal', 'Documents légaux', 'file', $SA, 'network.android.legal*'],
-          ['network.android.feedback', 'Retours bêta', 'inbox', $MOD, 'network.android.feedback*'],
-          ['network.android.settings', 'Réglages de l’application', 'phone', $SA, 'network.android.settings*'],
+      __('Application Android') => [
+          ['network.android.legal', __('Documents légaux'), 'file', 'network.android.legal*'],
+          ['network.android.feedback', __('Retours bêta'), 'inbox', 'network.android.feedback*'],
+          ['network.android.settings', __('Réglages de l’application'), 'phone', 'network.android.settings*'],
       ],
-      'Configuration' => [
-          ['network.config.countries', 'Pays', 'globe', $ADM, 'network.config.countries*'],
-          ['network.config.currencies', 'Devises', 'coins', $ADM, 'network.config.currencies*'],
-          ['network.config.locales', 'Langues', 'language', $ADM, 'network.config.locales*'],
-          ['network.config.providers', 'Paiement mobile', 'phone', $ADM, 'network.config.providers*'],
-          ['network.dr.index', 'Plan de reprise (PRA)', 'shield', $SA, 'network.dr.*'],
+      __('Configuration') => [
+          ['network.config.countries', __('Pays'), 'globe', 'network.config.countries*'],
+          ['network.config.currencies', __('Devises'), 'coins', 'network.config.currencies*'],
+          ['network.config.locales', __('Langues'), 'language', 'network.config.locales*'],
+          ['network.config.providers', __('Paiement mobile'), 'phone', 'network.config.providers*'],
+          ['network.dr.index', __('Plan de reprise (PRA)'), 'shield', 'network.dr.*'],
+          ['network.team.index', __('Équipe du réseau'), 'users', 'network.team.*'],
       ],
   ];
   $icons = [
@@ -60,11 +60,13 @@
       'phone' => '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
       'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
       'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+      'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'lock' => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
       'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   ];
   $svg = fn ($n, $s = 19) => '<svg width="' . $s . '" height="' . $s . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($icons[$n] ?? '') . '</svg>';
-  $roleLabels = ['super_admin' => 'Super administrateur', 'security_admin' => 'Administrateur sécurité', 'moderator' => 'Modérateur'];
-  $roleLabel = $roleLabels[$roles[0] ?? ''] ?? null;
+  $roleLabel = $u ? (\App\Support\NetworkAccess::labelsOf($u)[0] ?? null) : null;
+  $home = $u ? \App\Support\NetworkAccess::home($u) : route('network.login');
   $showNav = $u && ! request()->routeIs('mfa.*');
   $version = trim((string) @file_get_contents(base_path('VERSION')));
 @endphp
@@ -86,19 +88,19 @@
   <input type="checkbox" id="nx-nav" class="peer hidden" aria-hidden="true">
   <label for="nx-nav" class="fixed inset-0 z-30 hidden bg-navy-deep/50 peer-checked:block lg:hidden" aria-hidden="true"></label>
   <aside class="nx-side fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-gradient-to-b from-navy to-navy-deep text-white transition-transform duration-200 peer-checked:translate-x-0 lg:translate-x-0" aria-label="Navigation de l’administration du réseau">
-    <a href="{{ route('network.mutuals.index') }}" class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+    <a href="{{ $home }}" class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
       <span class="grid h-10 w-10 place-items-center rounded-xl bg-white shadow"><img src="/brand/mx-mark-128.webp" alt="" class="h-8 w-8"></span>
       <span class="leading-tight"><span class="block text-[15px] font-extrabold tracking-wide">MX<span class="text-leaf-300">-</span>CONNECT</span>
         <span class="block text-[11px] text-white/60">Administration du réseau</span></span>
     </a>
     <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-[13.5px]">
       @foreach ($groups as $label => $items)
-        @php $visible = array_filter($items, fn ($i) => $is($i[3]) && Route::has($i[0])); @endphp
+        @php $visible = array_filter($items, fn ($i) => Route::has($i[0]) && \App\Support\NetworkAccess::can($u, $i[0])); @endphp
         @if ($visible)
           <div>
             <div class="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[.12em] text-white/40">{{ $label }}</div>
             <ul class="space-y-0.5">
-              @foreach ($visible as [$route, $text, $icon, , $active])
+              @foreach ($visible as [$route, $text, $icon, $active])
                 @php $on = request()->routeIs($active); @endphp
                 <li><a href="{{ route($route) }}" @if ($on) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {{ $on ? 'bg-gradient-to-r from-leaf-500 to-leaf-600 text-white shadow-lg shadow-black/20' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
@@ -127,6 +129,7 @@
           <div class="flex items-center gap-2 sm:gap-3">
             <span class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-pine to-navy text-sm font-bold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
             <span class="hidden leading-tight sm:block"><span class="block text-sm font-semibold">{{ $u->name }}</span>@if ($roleLabel)<span class="block text-[11.5px] text-ink/50">{{ $roleLabel }}</span>@endif</span>
+            @if (Route::has('network.account.password'))<a href="{{ route('network.account.password') }}" class="grid h-10 w-10 place-items-center rounded-xl text-ink/60 hover:bg-ink/5" title="{{ __('Mon mot de passe') }}" aria-label="{{ __('Mon mot de passe') }}">{!! $svg('lock', 18) !!}</a>@endif
             <form method="POST" action="{{ route('network.logout') }}">@csrf
               <button class="grid h-10 w-10 place-items-center rounded-xl text-clay hover:bg-clay/10" title="{{ __('mxconnect.auth.logout') }}" aria-label="{{ __('mxconnect.auth.logout') }}">{!! $svg('logout') !!}</button>
             </form>

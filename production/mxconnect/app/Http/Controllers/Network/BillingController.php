@@ -17,7 +17,7 @@ class BillingController extends Controller
 
     public function index()
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
 
         return view('network.billing.index', [
             'subscriptions' => BillingSubscription::with(['mutual', 'plan.currency'])->get()->sortBy(fn ($s) => $s->mutual?->name)->values(),
@@ -30,7 +30,7 @@ class BillingController extends Controller
 
     public function subscribe(Request $request)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         $data = $request->validate([
             'mutual_id'       => ['required', 'integer', 'exists:central.mutuals,id'],
             'billing_plan_id' => ['required', 'integer', 'exists:central.billing_plans,id'],
@@ -46,7 +46,7 @@ class BillingController extends Controller
 
     public function invoice(BillingSubscription $subscription)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         $invoice = $this->billing->generateInvoice($subscription);
 
         return back()->with('success', $invoice
@@ -56,7 +56,7 @@ class BillingController extends Controller
 
     public function markPaid(BillingInvoice $invoice)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         $this->billing->markPaid($invoice);
 
         return back()->with('success', __('mxconnect.billing.marked_paid'));

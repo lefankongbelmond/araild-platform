@@ -37,7 +37,13 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $request->session()->put('mfa_passed', false); // force MFA challenge next
 
-        return redirect()->intended(route('network.mutuals.index'));
+        $user = Auth::guard('network')->user();
+        if (array_key_exists('last_login_at', $user->getAttributes())) {
+            $user->forceFill(['last_login_at' => now()])->saveQuietly();
+        }
+
+        // Page d'arrivée selon le rôle (2026-12-06) : un modérateur n'arrive plus sur une page refusée.
+        return redirect()->intended(\App\Support\NetworkAccess::home($user));
     }
 
     public function destroy(Request $request)

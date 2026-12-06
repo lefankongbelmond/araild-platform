@@ -12,7 +12,7 @@ class BillingPlanController extends Controller
 {
     public function index()
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         return view('network.billing.plans', [
             'plans'      => BillingPlan::with('currency')->orderBy('price_minor')->get(),
             'currencies' => Currency::on('central')->where('active', true)->orderBy('code')->get(),
@@ -21,7 +21,7 @@ class BillingPlanController extends Controller
 
     public function store(Request $request)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         $data = $request->validate([
             'code'        => ['required', 'string', 'max:40', 'unique:central.billing_plans,code'],
             'name'        => ['required', 'string', 'max:120'],
@@ -48,7 +48,7 @@ class BillingPlanController extends Controller
 
     public function toggle(BillingPlan $plan)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
         $plan->update(['active' => ! $plan->active]);
         return back()->with('success', __('mxconnect.billing.plan_toggled'));
     }

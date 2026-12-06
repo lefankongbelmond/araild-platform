@@ -113,6 +113,6 @@ class SocialAdminController extends Controller
 
     private function authorizeRole(Request $request): void
     {
-        abort_unless($request->user()?->hasAnyRole(self::ROLES), 403);
+        abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);   // matrice NetworkAccess
     }
 }

@@ -70,7 +70,7 @@
 ### 2.3 Les cinq espaces actuels et leurs identités
 | Espace | Adresse | Table des comptes | Garde | Rôles |
 |---|---|---|---|---|
-| Super-admin réseau | `/reseau` | `network_users` | `network` | **un seul niveau** (pas de colonne de rôle) |
+| Super-admin réseau | `/reseau` | `network_users` | `network` | 3 rôles spatie (super_admin, security_admin, moderator), règles dispersées (politiques, « gates », constantes, menu) ; **depuis le lot S1 : 6 rôles, matrice unique `NetworkAccess`** |
 | Back-office d'une mutuelle | `<slug>.m.araild.com` | `users` **de la mutuelle** | `web` (tenant) | 10 rôles (`TenantAccess`), contrôle 4 yeux, double authentification obligatoire |
 | Espace prestataire central | `/espace-prestataire` | `provider_accounts` + `provider_memberships` | `provider` | 9 rôles × 12 droits par établissement (`ProviderAccess`) |
 | Réseau social et espace adhérent | `/fil`, `/compte/…` | `public_accounts` (+ `member_links` vers l'adhérent) | `member` | membre ; gestionnaires de pages (admin/éditeur) |
@@ -202,7 +202,7 @@ Tout est **MISSING**. Deux appuis existants :
 |---|---|---|---|
 | Comptes et identité | NEEDS_IMPROVEMENT | 4 tables de comptes ; pas de compte unique | **Ne pas fusionner les tables** (risque élevé, données en production). Ajouter un lien de comptes et un **sélecteur « Mes espaces »**. L'authentification unique (SSO) entre sous-domaines viendra plus tard (étudiée à l'App Center, non mise en place). |
 | Organisations | PARTIAL | Seules les mutuelles et les établissements de soins sont des organisations | Ajouter des **organisations centrales typées** : fédération, entreprise, partenaire. Elles sont distinctes des mutuelles (tenants) et ne contiennent jamais de données d'adhérents. |
-| Rôles du super-admin | NEEDS_IMPROVEMENT | Un seul niveau dans `/reseau` | Ajouter des rôles réseau : super-admin, administrateur ARAILD, modérateur communautaire, administrateur commercial (PARTNERS), lecteur des statistiques. Même logique que `TenantAccess` (une règle par route, test de couverture). |
+| Rôles du super-admin | ~~NEEDS_IMPROVEMENT~~ **EXISTING (lot S1, 2026-12-06)** | *Correction après relecture du code : 3 rôles existaient, mais leurs règles étaient dispersées dans six mécanismes et aucun écran ne gérait l'équipe ; un modérateur arrivait sur une page refusée après sa connexion.* | Ajouter des rôles réseau : super-admin, administrateur ARAILD, modérateur communautaire, administrateur commercial (PARTNERS), lecteur des statistiques. Même logique que `TenantAccess` (une règle par route, test de couverture). |
 | Rôles demandés | PARTIAL | Existent : admin et agents de mutuelle, comptable (trésorier-comptable), prestataires (médecin, infirmier, caissier…), médecin-conseil, adhérent | À créer : administrateur de fédération, responsable d'entreprise, responsable RH, partenaire commercial, agent commercial, modérateur |
 | Abonnements SaaS | PARTIAL | Plans, souscriptions et factures existent. **La liste `features` et `max_members` sont enregistrés mais jamais appliqués.** Une seule souscription par mutuelle. | Catalogue des **produits et modules**, droits d'accès contrôlés par l'abonnement actif, offres Starter, Professional, Business, Enterprise. **En cas de suspension : lecture seule et export garantis**, comme demandé. |
 | Sécurité | EXISTING | Double authentification pour tout le personnel ; droits par route ; contrôle 4 yeux ; CSRF ; limiteurs nommés ; CSP ; téléchargements de PDF en bac à sable ; données bancaires chiffrées ; sauvegardes par mutuelle | Étendre la même rigueur aux nouveaux espaces ; tests de cloisonnement entre organisations |
@@ -267,6 +267,20 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
    - la composition et les prix des offres Starter, Professional, Business et Enterprise, ou la règle « sur devis ».
 
 **Autres points à préciser** : le rôle exact de FENAMUSCAM (appui technique, premier client fédération, relecteur ?) ; l'ordre entre la fin du multilingue (M5 super-admin, M6 documents) et le socle (recommandé : M5 dans la phase 2, M6 avant la phase 6) ; l'éventuelle migration vers un VPS.
+
+---
+
+## 8 bis. Suivi des lots
+
+| Lot | Contenu | État |
+|---|---|---|
+| Phase 1 | Audit et plan (ce document) | Fait (06/12/2026) |
+| Phase 2 · S1 | Rôles et droits du super-admin : matrice `NetworkAccess`, 6 rôles, « Équipe du réseau », mot de passe provisoire, page d'arrivée par rôle, double authentification pour tous | Fait (VERSION 2026.12.06, `LISEZMOI-20261206.md`) |
+| Phase 2 · S2 | Organisations centrales typées (fédération, entreprise, partenaire) et appartenances | À faire |
+| Phase 2 · S3 | Catalogue des produits et modules, abonnements multi-produits, contrôle d'accès, lecture seule en cas de suspension | À faire |
+| Phase 2 · S4 | Sélecteur « Mes espaces » et page d'accueil par produit ; multilingue M5 (super-admin) | À faire |
+
+Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 
 ---
 

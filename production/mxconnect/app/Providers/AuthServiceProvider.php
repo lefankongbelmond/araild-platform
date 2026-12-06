@@ -25,8 +25,11 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Network configuration (countries/currencies/locales/providers).
-        Gate::define('manage-config', fn ($user) => $user->hasRole('super_admin'));
-        Gate::define('view-config',   fn ($user) => $user->hasAnyRole(['super_admin', 'security_admin']));
+        // Réseau : rôles lus dans la matrice App\Support\NetworkAccess (source unique, 2026-12-06).
+        Gate::define('manage-config', fn ($user) => $user instanceof \App\Models\Central\NetworkUser && \App\Support\NetworkAccess::can($user, 'network.config.currencies.store'));
+        Gate::define('view-config',   fn ($user) => $user instanceof \App\Models\Central\NetworkUser && \App\Support\NetworkAccess::can($user, 'network.config.index'));
+        // Route en cours de l'espace réseau (facturation, santé, PRA, consolidation…).
+        Gate::define('network-route', fn ($user) => $user instanceof \App\Models\Central\NetworkUser && \App\Support\NetworkAccess::can($user, request()->route()?->getName()));
 
         // Mutual parameters (antennas, guarantees, act types, medicines, ceilings).
         // Evaluated against the tenant guard's user once tenancy is initialized.

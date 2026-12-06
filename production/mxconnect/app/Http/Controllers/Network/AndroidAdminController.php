@@ -132,8 +132,9 @@ class AndroidAdminController extends Controller
         return back()->with('success', 'Réglages de l’application enregistrés.');
     }
 
-    private function allow(Request $request, array $roles): void
+    /** Les rôles autorisés sont ceux de la matrice App\Support\NetworkAccess pour la route en cours (2026-12-06). */
+    private function allow(Request $request, array $roles = []): void
     {
-        abort_unless($request->user()?->hasAnyRole($roles), 403);
+        abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);
     }
 }

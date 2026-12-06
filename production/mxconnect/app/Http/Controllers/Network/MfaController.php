@@ -36,7 +36,7 @@ class MfaController extends Controller
         $user->update(['mfa_enabled' => true]);
         $request->session()->put('mfa_passed', true);
 
-        return redirect()->route('network.mutuals.index');
+        return redirect(\App\Support\NetworkAccess::home($user));
     }
 
     public function challenge()
@@ -55,6 +55,6 @@ class MfaController extends Controller
 
         $request->session()->put('mfa_passed', true);
 
-        return redirect()->intended(route('network.mutuals.index'));
+        return redirect()->intended(\App\Support\NetworkAccess::home($user));
     }
 }

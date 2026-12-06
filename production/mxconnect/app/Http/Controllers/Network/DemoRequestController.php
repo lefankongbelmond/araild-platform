@@ -11,14 +11,14 @@ class DemoRequestController extends Controller
 {
     public function index(Request $request)
     {
-        abort_unless($request->user()?->hasRole('super_admin'), 403);
+        abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);   // matrice NetworkAccess
 
         return view('network.demos.index', ['items' => DemoRequest::orderByRaw("status = 'new' desc")->latest()->paginate(30)]);
     }
 
     public function status(Request $request, DemoRequest $demo)
     {
-        abort_unless($request->user()?->hasRole('super_admin'), 403);
+        abort_unless(\App\Support\NetworkAccess::can($request->user('network'), $request->route()?->getName()), 403);   // matrice NetworkAccess
         $demo->update($request->validate(['status' => ['required', 'in:new,contacted,closed']]));
 
         return back()->with('success', 'Demande mise à jour.');

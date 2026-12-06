@@ -15,7 +15,7 @@ class DrTestController extends Controller
 
     public function index()
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
 
         return view('network.dr.index', [
             'tests'      => DrTest::orderByDesc('performed_on')->orderByDesc('id')->paginate(25),
@@ -26,7 +26,7 @@ class DrTestController extends Controller
 
     public function store(Request $request)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
 
         $data = $request->validate([
             'type'               => ['required', 'in:backup_restore,failover,full_dr,tabletop'],
@@ -48,7 +48,7 @@ class DrTestController extends Controller
 
     public function show(DrTest $drTest)
     {
-        $this->authorize('manage-config');
+        $this->authorize('network-route');
 
         return view('network.dr.show', ['test' => $drTest, 'assessment' => $this->assessment]);
     }

@@ -56,6 +56,8 @@ class TranslatableLabels
         [\App\Support\ProviderAccess::class, 'ROLES'], [\App\Support\ProviderAccess::class, 'PERMISSIONS'],
         [\App\Models\Provider\ProviderDocument::class, 'KINDS'], [\App\Models\Provider\ProviderAffiliation::class, 'STATUSES'],
         [\App\Http\Controllers\Provider\EstablishmentController::class, 'DAYS'],
+        // Équipe du réseau (écosystème, phase 2, lot S1)
+        [\App\Support\NetworkAccess::class, 'ROLES'],
     ];
 
     /** Tous les textes (chaînes) de ces listes, à plat et sans doublon. */
