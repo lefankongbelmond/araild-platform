@@ -69,6 +69,11 @@ class TranslatableLabels
         [\App\Models\Central\BillingSubscription::class, 'STATUSES'],
         // « Mes espaces » (lot S4, 2026-12-09)
         [\App\Models\Central\AccountLink::class, 'KINDS'],
+        // Messagerie par dossier et réclamations (lot P1, 2026-12-10)
+        [\App\Models\Tenant\CaseThread::class, 'KINDS'],
+        [\App\Models\Tenant\CaseThread::class, 'CATEGORIES'],
+        [\App\Models\Tenant\CaseThread::class, 'STATUSES'],
+        [\App\Models\Tenant\CaseMessage::class, 'SYSTEM'],
     ];
 
     /** Tous les textes (chaînes) de ces listes, à plat et sans doublon. */

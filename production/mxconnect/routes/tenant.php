@@ -109,6 +109,12 @@ Route::middleware([
                 Route::get('factures/{invoice}', 'showInvoice')->name('invoices.show')->whereNumber('invoice');
                 Route::post('factures/{invoice}/piece', 'attachDocument')->name('invoices.document.store')->whereNumber('invoice');
                 Route::get('factures/{invoice}/piece', 'document')->name('invoices.document')->whereNumber('invoice');
+                // Messagerie par dossier et réclamation sur facture (lot P1, 2026-12-10)
+                Route::get('messages', 'cases')->name('cases');
+                Route::post('factures/{invoice}/messages', 'caseStore')->name('cases.store')->whereNumber('invoice')->middleware('throttle:20,1');
+                Route::get('messages/{case}', 'caseShow')->name('cases.show')->whereNumber('case');
+                Route::post('messages/{case}', 'caseReply')->name('cases.reply')->whereNumber('case')->middleware('throttle:30,1');
+                Route::post('messages/{case}/retrait', 'caseWithdraw')->name('cases.withdraw')->whereNumber('case');
                 // L3 (2026-11-19) : accords préalables et délivrances en pharmacie.
                 Route::get('accords', 'preauths')->name('preauth');
                 Route::get('accords/demander/{check}', 'preauthCreate')->name('preauth.create');
@@ -404,6 +410,12 @@ Route::middleware([
         Route::post('factures-prestataires/{invoice}/lignes', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'decideLines'])->name('invoices.lines.decide')->whereNumber('invoice');
         Route::post('factures-prestataires/{invoice}/paiement', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'pay'])->name('invoices.pay')->whereNumber('invoice');
         Route::get('factures-prestataires/{invoice}/piece', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'document'])->name('invoices.document')->whereNumber('invoice');
+        // Messages et réclamations des établissements (lot P1, 2026-12-10)
+        Route::get('factures-prestataires/messages', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'index'])->name('cases.index');
+        Route::get('factures-prestataires/messages/{case}', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'show'])->name('cases.show')->whereNumber('case');
+        Route::post('factures-prestataires/messages/{case}', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'reply'])->name('cases.reply')->whereNumber('case');
+        Route::post('factures-prestataires/messages/{case}/decision', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'decide'])->name('cases.decide')->whereNumber('case');
+        Route::post('factures-prestataires/messages/{case}/cloture', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'close'])->name('cases.close')->whereNumber('case');
 
         // Anti-fraud alerts
         Route::get('alertes', [AlertController::class, 'index'])->name('alerts.index');

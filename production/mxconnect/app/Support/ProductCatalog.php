@@ -45,7 +45,7 @@ final class ProductCatalog
     public const MUTUAL_MODULES = [
         'core' => ['Socle', 'Adhérents, cartes, souscriptions, cotisations, formules et garanties, équipe, paramètres. Toujours inclus.', []],
         'benefits' => ['Prestations et tiers payant', 'Recours, accords préalables, pharmacie, dérogations, prestataires conventionnés, portail prestataire, factures des prestataires, alertes.',
-            ['claims.', 'preauth.', 'pharmacy.', 'derogations.', 'providers.', 'portal.', 'invoices.', 'billing.', 'alerts.']],
+            ['claims.', 'preauth.', 'pharmacy.', 'derogations.', 'providers.', 'portal.', 'invoices.', 'billing.', 'alerts.', 'cases.']],
         'finance' => ['Trésorerie et comptabilité', 'Trésorerie, journal et états comptables SYSCOHADA, opérations diverses, clôture, budget, solvabilité.',
             ['treasury.', 'accounting.', 'budget.', 'solvency.']],
         'reporting' => ['Pilotage et rapports', 'Tableau de bord de pilotage, rapports d’activité, exports.', ['reports.']],

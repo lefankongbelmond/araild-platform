@@ -69,4 +69,9 @@
       </ul>
     </section>
   @endif
+
+  {{-- Messages et réclamation sur cette facture (lot P1, 2026-12-10) --}}
+  @if (\App\Services\Tenant\CaseThreadService::ready())
+    @include('tenant.portal._invoice-cases')
+  @endif
 </x-layouts.tenant>

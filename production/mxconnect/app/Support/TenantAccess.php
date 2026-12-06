@@ -170,7 +170,13 @@ class TenantAccess
             'affiliations.index'      => [$A, $C, $U],    // affiliations à une fédération (lot S2, 2026-12-07) : lecture
             'affiliations.decide'     => [$A],            // accepter / refuser / mettre fin : administrateur seul
             'affiliations.end'        => [$A],
-            'settings.subscription'   => [$A, $C, $T, $U],  // abonnement MX-CONNECT : consultation (lot S3, 2026-12-08)
+            'settings.subscription'   => [$A, $C, $T, $U],
+            // Messages et réclamations des établissements (lot P1, 2026-12-10)
+            'cases.index'             => [$A, $C, $B, $T, $U],
+            'cases.show'              => [$A, $C, $B, $T, $U],
+            'cases.reply'             => [$A, $C, $B, $T],
+            'cases.close'             => [$A, $C, $B, $T],
+            'cases.decide'            => [$A, $C],  // abonnement MX-CONNECT : consultation (lot S3, 2026-12-08)
             'guarantees.index'        => [$A, $E, $C, $B, $T],
             'guarantees.show'         => [$A, $E, $C, $B, $T],
             'antennas.index'          => [$A, $E, $C, $B, $T],

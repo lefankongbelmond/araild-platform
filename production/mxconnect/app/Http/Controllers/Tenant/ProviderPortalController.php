@@ -436,7 +436,95 @@ class ProviderPortalController extends Controller
             'provider' => $provider, 'convention' => $convention, 'currency' => $this->currency(), 'inv' => $inv,
             'lines'  => $ready ? $inv->lines()->with(['prestation.actType', 'prestation.careClaim.member', 'prestation.careClaim.dependent'])->orderBy('care_date')->orderBy('id')->get() : collect(),
             'events' => $ready ? $inv->events()->get() : collect(),
+            // Messagerie et réclamations sur cette facture (lot P1, 2026-12-10)
+            'threads' => \App\Services\Tenant\CaseThreadService::ready()
+                ? \App\Models\Tenant\CaseThread::where('care_provider_id', $provider->id)->where('subject_type', 'invoice')->where('subject_id', $inv->id)->latest('id')->get()
+                : collect(),
+            'hasOpenDispute' => \App\Services\Tenant\CaseThreadService::ready() && \App\Models\Tenant\CaseThread::where('subject_type', 'invoice')
+                ->where('subject_id', $inv->id)->where('kind', 'dispute')->whereIn('status', \App\Models\Tenant\CaseThread::ACTIVE)->exists(),
         ]);
+    }
+
+    // --- Messagerie par dossier et réclamation sur facture (écosystème, phase 3, lot P1 — 2026-12-10) ---
+    // L'établissement ne voit et n'écrit que sur SES factures. La messagerie reste ouverte même si la
+    // convention est suspendue (contester une décision doit rester possible).
+
+    public function cases(Request $request)
+    {
+        [$provider, $convention] = $this->context($request);
+        abort_unless(\App\Services\Tenant\CaseThreadService::ready(), 404);
+        $threads = \App\Models\Tenant\CaseThread::where('care_provider_id', $provider->id)
+            ->orderByDesc('provider_unread')->orderByDesc('last_message_at')->paginate(25);
+        $invoices = ProviderInvoice::whereIn('id', $threads->pluck('subject_id'))->get()->keyBy('id');
+
+        return view('tenant.portal.cases', ['provider' => $provider, 'convention' => $convention, 'threads' => $threads, 'invoices' => $invoices]);
+    }
+
+    public function caseStore(Request $request, int $invoice, \App\Services\Tenant\CaseThreadService $cases)
+    {
+        [$provider] = $this->context($request);
+        abort_unless(\App\Services\Tenant\CaseThreadService::ready(), 404);
+        $inv = ProviderInvoice::where('provider_id', $provider->id)->findOrFail($invoice);
+        $data = $request->validate([
+            'kind' => ['required', 'in:message,dispute'],
+            'category' => ['nullable', 'in:' . implode(',', array_keys(\App\Models\Tenant\CaseThread::CATEGORIES))],
+            'disputed' => ['nullable', 'numeric', 'min:0'],
+            'body' => ['required', 'string', 'max:' . \App\Services\Tenant\CaseThreadService::MAX_BODY],
+        ]);
+        $disputed = ($data['disputed'] ?? null) !== null && (float) $data['disputed'] > 0 ? $this->currency()->toMinor((float) $data['disputed']) : null;
+        try {
+            $t = $cases->open($provider->id, $inv, $data['kind'], $data['category'] ?? null, $disputed, $data['body'], $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('portal.cases.show', $t->id)->with('success', $t->isDispute()
+            ? __('Réclamation :ref envoyée à la mutuelle.', ['ref' => $t->label()])
+            : __('Message envoyé à la mutuelle.'));
+    }
+
+    public function caseShow(Request $request, int $case, \App\Services\Tenant\CaseThreadService $cases)
+    {
+        [$provider, $convention] = $this->context($request);
+        $t = $this->myCase($provider->id, $case);
+        $cases->markRead($t, 'provider');
+
+        return view('tenant.portal.case', ['provider' => $provider, 'convention' => $convention, 'currency' => $this->currency(),
+            't' => $t, 'messages' => $t->messages()->get(), 'inv' => ProviderInvoice::find($t->subject_id)]);
+    }
+
+    public function caseReply(Request $request, int $case, \App\Services\Tenant\CaseThreadService $cases)
+    {
+        [$provider] = $this->context($request);
+        $t = $this->myCase($provider->id, $case);
+        $data = $request->validate(['body' => ['required', 'string', 'max:' . \App\Services\Tenant\CaseThreadService::MAX_BODY]]);
+        try {
+            $cases->reply($t, 'provider', $request->user(), $data['body']);
+        } catch (AccountingRefusal $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Message envoyé à la mutuelle.'));
+    }
+
+    public function caseWithdraw(Request $request, int $case, \App\Services\Tenant\CaseThreadService $cases)
+    {
+        [$provider] = $this->context($request);
+        $t = $this->myCase($provider->id, $case);
+        try {
+            $cases->withdraw($t, $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Réclamation retirée.'));
+    }
+
+    private function myCase(int $providerId, int $id): \App\Models\Tenant\CaseThread
+    {
+        abort_unless(\App\Services\Tenant\CaseThreadService::ready(), 404);
+
+        return \App\Models\Tenant\CaseThread::where('care_provider_id', $providerId)->findOrFail($id);
     }
 
     /** Export CSV des lignes facturées par cet établissement (tableur, rapprochement des paiements). */

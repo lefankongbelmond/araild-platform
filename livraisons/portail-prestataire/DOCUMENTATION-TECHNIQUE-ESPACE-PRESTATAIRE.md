@@ -374,3 +374,63 @@ Cinq tests antérieurs ont été adaptés au nouveau circuit : contrôle des lig
 - **Ancienne facture sans ligne** couvrant une prise en charge : les prestations de cette prise en charge validées plus tard ne sont pas facturables en ligne tant que la facture n'est pas rejetée.
 - **PDF du bordereau** : par l'impression du navigateur, pas côté serveur.
 - **Bordereau** : 200 prestations au plus par envoi.
+
+---
+
+# Écosystème, phase 3, lot P1 (VERSION 2026.12.10) : messagerie par dossier et réclamation sur facture
+
+## 20. Modèle et règles
+
+- Tables de la **mutuelle** (migration TENANT `2026_12_10_000100_case_threads`, classées RESET pour la réinitialisation de la mutuelle test) :
+  - `case_threads` : un fil par dossier.
+    - Liens : `care_provider_id`, `subject_type` (`invoice` aujourd'hui), `subject_id`.
+    - Nature : `kind` = `message` (question) ou `dispute` (réclamation, avec `category` et `disputed_minor`).
+    - Suivi : `status`, `decision_note`, `decided_by` et `decided_at` ; `provider_unread` et `mutual_unread` pour les non-lus.
+    - Référence `FIL-AAAA-NNNNN`.
+  - `case_messages` : les messages du fil.
+    - `side` = `provider`, `mutual` ou `system`.
+    - Une phrase `system` est enregistrée en français et traduite à l'affichage (`CaseMessage::SYSTEM`).
+- Service `App\Services\Tenant\CaseThreadService` :
+  - `open` : par l'établissement, sur SA facture. Pour une réclamation : motif obligatoire, montant contesté positif et au plus égal au montant de la facture, **une seule réclamation en cours par facture** (vérifiée sous verrou de la facture) ;
+  - `reply` : des deux côtés, fil en cours seulement ;
+  - `decide` : **par la mutuelle** (A, C), refus motivé (5 caractères au moins), une seule fois ;
+  - `withdraw` : par l'établissement ;
+  - `close` : la mutuelle clôt un fil « message » ; une réclamation se termine par une décision.
+- **Une décision ne modifie jamais la facture.** Les corrections (rejet de ligne, paiement) se font avec les outils existants de la facture.
+- **Avis à l'établissement** (`ProviderNotifier`, cible `cases`, droit `invoices.view`) : à chaque réponse et à chaque décision.
+  - L'avis ne contient que la référence du fil et celle de la facture, jamais le texte des messages : aucun risque de donnée médicale.
+  - Aucun avis n'est envoyé quand l'établissement écrit lui-même.
+- **Cloisonnement** : un établissement ne voit et n'écrit que sur les fils de ses factures (404 sinon).
+- La messagerie reste ouverte même si la convention est suspendue : contester doit rester possible.
+
+## 21. Écrans, routes et droits
+
+| Côté | Route | Droit |
+|---|---|---|
+| Établissement | `portal.cases` (`/prestataire/messages`), `portal.cases.show` | `invoices.view` |
+| Établissement | `portal.cases.store` (`/prestataire/factures/{id}/messages`), `portal.cases.reply`, `portal.cases.withdraw` | `invoices.bill` |
+| Mutuelle | `cases.index` (`/factures-prestataires/messages`), `cases.show` | A, C, B, T, U |
+| Mutuelle | `cases.reply`, `cases.close` | A, C, B, T |
+| Mutuelle | `cases.decide` | A, C |
+
+- **Menus** : « Messages et réclamations » (portail) et « Messages des établissements » (Facturation et finances).
+- **Factures** :
+  - la fiche d'une facture affiche ses fils ;
+  - côté établissement, elle propose le formulaire « Poser une question / Faire une réclamation » ;
+  - le registre des factures affiche le nombre de messages non lus.
+- **Module** : les routes `cases.*` appartiennent au module « Prestations et tiers payant » (`ProductCatalog`).
+- **Lecture** : l'auditeur lit les fils sans les marquer comme lus.
+
+## 22. Tests
+
+`MessagerieDossierTest` (3, vraie base de mutuelle) :
+- **Échange simple** :
+  - l'auditeur lit sans répondre et sans marquer comme lu ;
+  - réponse du gestionnaire, puis avis à l'établissement sans le texte ;
+  - le fil passe en lu à l'ouverture, puis la mutuelle le clôt et plus aucune écriture n'est possible.
+- **Réclamation** :
+  - refus sans motif ou avec un montant supérieur à la facture ; une seule réclamation en cours ;
+  - le gestionnaire ne peut pas décider ; refus sans motif bloqué ; une réclamation ne se clôt pas ;
+  - refus motivé, facture inchangée, avis envoyé ;
+  - nouvelle réclamation possible ensuite, puis retrait.
+- **Cloisonnement** entre deux établissements (404 en lecture et en écriture).

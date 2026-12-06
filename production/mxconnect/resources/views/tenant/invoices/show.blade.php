@@ -14,6 +14,9 @@
     <x-slot:actions>
       <a href="{{ route('invoices.index') }}" class="rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 hover:bg-mist">{{ __('← Registre') }}</a>
       @if ($inv->supporting_doc_path && $canDoc)<a href="{{ route('invoices.document', $inv->id) }}" class="rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-pine hover:bg-mist">{{ __('Facture PDF') }}</a>@endif
+      {{-- Messages et réclamations de l'établissement sur cette facture (lot P1, 2026-12-10) --}}
+      @php $invThreads = \App\Services\Tenant\CaseThreadService::ready() && \App\Support\TenantAccess::can('cases.show') ? \App\Models\Tenant\CaseThread::where('subject_type', 'invoice')->where('subject_id', $inv->id)->latest('id')->get() : collect(); @endphp
+      @foreach ($invThreads as $ct)<a href="{{ route('cases.show', $ct->id) }}" class="rounded-md border {{ $ct->isActive() ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-ink/10 bg-white text-ink/70' }} px-4 py-2 text-sm font-medium">{{ $ct->label() }} · {{ $ct->statusLabel() }}</a>@endforeach
     </x-slot:actions>
   </x-tenant.hero>
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay">{{ $errors->first() }}</div>@endif

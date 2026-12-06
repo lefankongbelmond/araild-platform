@@ -8,6 +8,7 @@
     <x-slot:title>{{ __('Factures des prestataires') }}</x-slot:title>
     <x-slot:subtitle>{{ __('Toutes les factures des établissements conventionnés (tiers payant) : contrôle ligne par ligne, validation, puis paiement. Le paiement se fait hors de la plateforme ; MX-CONNECT l’enregistre en trésorerie avec sa référence.') }}</x-slot:subtitle>
     <x-slot:actions>
+      @acces('cases.index')@php $caseUnread = \App\Services\Tenant\CaseThreadService::unreadForMutual(); @endphp<a href="{{ route('cases.index') }}" class="rounded-md border {{ $caseUnread ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-ink/10 bg-white text-ink/70' }} px-4 py-2 text-sm font-medium hover:bg-mist">{{ __('Messages des établissements') }}@if ($caseUnread) ({{ $caseUnread }})@endif</a>@endacces
       @acces('invoices.export')<a href="{{ route('invoices.export', ['statut' => $statut] + request()->only('prestataire', 'du', 'au')) }}" class="rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 hover:bg-mist">{{ __('Exporter (CSV)') }}</a>
         <a href="{{ route('invoices.export', ['statut' => $statut, 'lignes' => 1] + request()->only('prestataire', 'du', 'au')) }}" class="rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 hover:bg-mist">{{ __('Exporter les lignes (CSV)') }}</a>@endacces
     </x-slot:actions>

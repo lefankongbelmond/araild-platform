@@ -41,6 +41,7 @@ class ProviderSpaceService
         'claims'   => ['portal.claims', 'claims.view'],
         'invoices' => ['portal.invoices', 'invoices.view'],
         'preauth'  => ['portal.preauth', 'claims.view'],     // accords préalables (avis de la mutuelle, 2026-11-25)
+        'cases'    => ['portal.cases', 'invoices.view'],     // messages et réclamations sur facture (2026-12-10)
     ];
 
     /** Droit de l'établissement exigé par chaque route du portail de la mutuelle. */
@@ -66,6 +67,11 @@ class ProviderSpaceService
         'portal.preauth.cancel'         => 'care.declare',
         'portal.pharmacy'               => 'care.declare',
         'portal.pharmacy.store'         => 'care.declare',
+        'portal.cases'                  => 'invoices.view',
+        'portal.cases.show'             => 'invoices.view',
+        'portal.cases.store'            => 'invoices.bill',
+        'portal.cases.reply'            => 'invoices.bill',
+        'portal.cases.withdraw'         => 'invoices.bill',
     ];
 
     // --- Mutuelles de l'établissement ---

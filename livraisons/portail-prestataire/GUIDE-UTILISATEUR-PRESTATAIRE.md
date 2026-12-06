@@ -205,3 +205,15 @@ Vous ne voyez que les avis utiles à votre rôle : par exemple, un médecin ne v
 - Déconnectez-vous sur un poste partagé.
 - Un montant déclaré au-dessus du tarif conventionnel est signalé à la mutuelle pour examen. Ce n'est ni un refus ni une accusation.
 - Sans connexion Internet, la page « Pas de connexion » s'affiche. Aucune vérification de droits n'est possible hors ligne. Un acte urgent ne doit jamais être retardé pour cette raison : soignez d'abord, puis déclarez dès le retour de la connexion ou contactez la mutuelle.
+
+## 13. Messages et réclamations sur une facture (depuis le 10/12/2026)
+
+- **Poser une question** : ouvrez la facture concernée depuis « Mes factures », écrivez votre question dans « Messages et réclamation », puis cliquez sur « Envoyer à la mutuelle ».
+- **Faire une réclamation** :
+  - choisissez « Faire une réclamation », puis le motif : montant contesté, ligne ou facture rejetée, retard de paiement ou autre ;
+  - indiquez si besoin la somme contestée, puis expliquez votre demande ;
+  - une seule réclamation peut être en cours par facture.
+- **Réponse de la mutuelle** : vous recevez un avis dans votre espace (cloche). Les fils non lus sont signalés dans « Messages et réclamations ».
+- **Décision** : la mutuelle accepte ou refuse la réclamation ; un refus est toujours motivé. Si une correction est accordée, elle apparaît ensuite dans la facture (ligne revue, paiement).
+- **Retrait** : tant qu'elle est en cours, vous pouvez retirer votre réclamation.
+- **Pas d'information médicale** : n'écrivez jamais de diagnostic ou de traitement dans un message ; indiquez seulement les références (facture, n° de prestation, date des soins).
