@@ -39,6 +39,7 @@ class TenantNav
     public const ACTIVE_ALIASES = [
         'settings.identity' => 'settings.index',
         'affiliations.index' => 'settings.index',
+        'settings.subscription' => 'settings.index',
         'accounting.ledger' => 'accounting.balance',
         'accounting.income' => 'accounting.balance',
         'accounting.sheet'  => 'accounting.balance',

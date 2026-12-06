@@ -66,8 +66,9 @@ Route::middleware([
 
     // Mutual back-office (roles resolved inside the tenant DB).
     // Ordre : compte désactivé / mot de passe provisoire, puis double authentification, puis
-    // matrice des droits (2026-10-31) : TenantRouteAccess applique App\Support\TenantAccess à CHAQUE route.
-    Route::middleware(['auth:web', \App\Http\Middleware\TenantAccountGuard::class, 'mfa', \App\Http\Middleware\TenantRouteAccess::class])->group(function () {
+    // matrice des droits (2026-10-31) : TenantRouteAccess applique App\Support\TenantAccess à CHAQUE route,
+    // puis abonnement MX-CONNECT (2026-12-08) : TenantSubscriptionGuard (modules, lecture seule, plafond).
+    Route::middleware(['auth:web', \App\Http\Middleware\TenantAccountGuard::class, 'mfa', \App\Http\Middleware\TenantRouteAccess::class, \App\Http\Middleware\TenantSubscriptionGuard::class])->group(function () {
 
         // --- Signaler un incident ou un risque (tout le personnel) ---
         Route::get('signaler', [\App\Http\Controllers\Tenant\SignalController::class, 'create'])->name('signal.create');
@@ -218,6 +219,8 @@ Route::middleware([
         // Affiliations à une fédération (écosystème, lot S2 — 2026-12-07)
         Route::get('parametres/affiliations', [\App\Http\Controllers\Tenant\AffiliationController::class, 'index'])->name('affiliations.index');
         Route::post('parametres/affiliations/{link}/decision', [\App\Http\Controllers\Tenant\AffiliationController::class, 'decide'])->name('affiliations.decide')->whereNumber('link');
+        // Abonnement MX-CONNECT de la mutuelle : offre, modules, plafond, factures (lot S3 — 2026-12-08)
+        Route::get('parametres/abonnement', [\App\Http\Controllers\Tenant\SubscriptionInfoController::class, 'show'])->name('settings.subscription');
         Route::post('parametres/affiliations/{link}/fin', [\App\Http\Controllers\Tenant\AffiliationController::class, 'end'])->name('affiliations.end')->whereNumber('link');
         Route::get('parametres/antennes', [AntennaController::class, 'index'])->name('antennas.index');
         Route::post('parametres/antennes', [AntennaController::class, 'store'])->name('antennas.store');

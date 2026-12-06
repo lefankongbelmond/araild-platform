@@ -16,6 +16,7 @@ final class TenantSettings
             'settings.identity'        => ['Identité et langue', 'Langue par défaut de la mutuelle et coordonnées imprimées sur les reçus et attestations.', 'globe'],
             'team.index'               => ['Équipe et rôles', 'Personnel, rôles, contrôle « 4 yeux », réinitialisation des accès.', 'lock'],
             'antennas.index'           => ['Antennes', 'Points d’accueil et zones de la mutuelle.', 'pin'],
+            'settings.subscription'    => ['Abonnement MX-CONNECT', 'Offre de la mutuelle, modules inclus, plafond d’adhérents et factures de la plateforme.', 'receipt'],
             'affiliations.index'       => ['Affiliations', 'Fédérations ou réseaux mutualistes qui demandent à rattacher la mutuelle : accepter, refuser, mettre fin.', 'library'],
         ],
         'Offre de soins' => [

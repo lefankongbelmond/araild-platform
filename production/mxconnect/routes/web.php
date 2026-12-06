@@ -204,6 +204,10 @@ Route::middleware('auth:network')->group(function () {
         Route::get('facturation/plans', [BillingPlanController::class, 'index'])->name('billing.plans');
         Route::post('facturation/plans', [BillingPlanController::class, 'store'])->name('billing.plans.store');
         Route::post('facturation/plans/{plan}/bascule', [BillingPlanController::class, 'toggle'])->name('billing.plans.toggle');
+        // Produits, modules et statut des abonnements (écosystème, lot S3 — 2026-12-08)
+        Route::post('facturation/plans/{plan}', [BillingPlanController::class, 'update'])->name('billing.plans.update');
+        Route::post('facturation/abonnements/{subscription}/statut', [BillingController::class, 'status'])->name('billing.status');
+        Route::post('facturation/abonnements/{subscription}/offre', [BillingController::class, 'changePlan'])->name('billing.plan');
 
         // --- Réseau social : modération des signalements ---
         Route::get('moderation', [\App\Http\Controllers\Network\ModerationController::class, 'index'])->name('moderation.index');

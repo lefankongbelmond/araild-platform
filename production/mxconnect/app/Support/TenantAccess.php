@@ -169,6 +169,7 @@ class TenantAccess
             'affiliations.index'      => [$A, $C, $U],    // affiliations à une fédération (lot S2, 2026-12-07) : lecture
             'affiliations.decide'     => [$A],            // accepter / refuser / mettre fin : administrateur seul
             'affiliations.end'        => [$A],
+            'settings.subscription'   => [$A, $C, $T, $U],  // abonnement MX-CONNECT : consultation (lot S3, 2026-12-08)
             'guarantees.index'        => [$A, $E, $C, $B, $T],
             'guarantees.show'         => [$A, $E, $C, $B, $T],
             'antennas.index'          => [$A, $E, $C, $B, $T],

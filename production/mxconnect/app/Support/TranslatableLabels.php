@@ -64,6 +64,9 @@ class TranslatableLabels
         [\App\Models\Central\Organization::class, 'STATUSES'],
         [\App\Models\Central\OrganizationMutualLink::class, 'STATUSES'],
         [\App\Models\Central\OrganizationMutualLink::class, 'KINDS'],
+        // Produits, modules et abonnements (lot S3, 2026-12-08)
+        [\App\Support\ProductCatalog::class, 'STATES'],
+        [\App\Models\Central\BillingSubscription::class, 'STATUSES'],
     ];
 
     /** Tous les textes (chaînes) de ces listes, à plat et sans doublon. */
@@ -116,6 +119,7 @@ class TranslatableLabels
                 $out[] = $label;
             }
         }
+        array_push($out, ...\App\Support\ProductCatalog::labels());
         foreach (TenantAccess::SUMMARY as $section => $actions) {
             $out[] = $section;
             foreach ($actions as $label) {

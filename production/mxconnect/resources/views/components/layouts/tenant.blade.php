@@ -184,6 +184,13 @@
         @if (\App\Support\TestEnvironment::active())
           <div role="note" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>{{ __('Environnement de test') }}</b> — {{ __('MUTUELLE TEST : données d’essai, sans valeur réelle.') }} @if (\Illuminate\Support\Facades\Route::has('test-env.index') && \App\Support\TenantAccess::can('test-env.index')) <a href="{{ route('test-env.index') }}" class="font-medium underline">{{ __('Réinitialiser les données de test') }}</a>@endif</div>
         @endif
+        @auth('web')
+          {{-- Abonnement MX-CONNECT (lot S3, 2026-12-08) : rubrique en consultation seule. --}}
+          @php $mxRo = \App\Support\Entitlements::readOnly((string) \Illuminate\Support\Facades\Route::currentRouteName()); @endphp
+          @if ($mxRo)
+            <div role="note" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"><b>{{ __('Consultation seule') }}</b> — {{ $mxRo['message'] }} @if (\App\Support\TenantAccess::can('settings.subscription')) <a href="{{ route('settings.subscription') }}" class="font-medium underline">{{ __('Voir l’abonnement') }}</a>@endif</div>
+          @endif
+        @endauth
         @foreach (['success' => 'leaf', 'error' => 'clay'] as $key => $c)
           @if (session($key))
             <div role="status" class="mt-4 rounded-xl border px-4 py-3 text-sm {{ $c === 'leaf' ? 'border-leaf-100 bg-leaf-50 text-leaf-700' : 'border-clay/30 bg-clay/5 text-clay' }}">{{ session($key) }}</div>
