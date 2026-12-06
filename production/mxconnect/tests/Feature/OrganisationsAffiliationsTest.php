@@ -73,8 +73,12 @@ it('crée une fédération et demande l’affiliation d’une mutuelle, sans la 
 
 it('refuse l’affiliation pour un employeur, une organisation suspendue ou une mutuelle non agréée', function () {
     $svc = app(OrganizationService::class);
+    // Depuis le lot E1 (2026-12-19), une entreprise peut proposer un partenariat (contrat collectif) ;
+    // un partenaire commercial, non.
     $emp = Organization::create(['type' => 'employer', 'name' => 'Brasserie', 'status' => 'active']);
-    expect(fn () => $svc->requestAffiliation($emp, $this->mutual, 'x'))->toThrow(OrganizationRefusal::class);
+    expect($svc->requestAffiliation($emp, $this->mutual, 'x')->kind)->toBe('employer_client');
+    $partner = Organization::create(['type' => 'partner', 'name' => 'Intégrateur', 'status' => 'active']);
+    expect(fn () => $svc->requestAffiliation($partner, $this->mutual, 'x'))->toThrow(OrganizationRefusal::class);
 
     $fed = Organization::create(['type' => 'federation', 'name' => 'Réseau Sud', 'status' => 'active']);
     $svc->setStatus($fed, 'suspended', 'x', 'Dossier incomplet');
@@ -84,7 +88,7 @@ it('refuse l’affiliation pour un employeur, une organisation suspendue ou une 
     $svc->setStatus($fed, 'active', 'x');
     $this->mutual->forceFill(['status' => 'pending'])->save();
     expect(fn () => $svc->requestAffiliation($fed->fresh(), $this->mutual->fresh(), 'x'))->toThrow(OrganizationRefusal::class);
-    expect(OrganizationMutualLink::count())->toBe(0);
+    expect(OrganizationMutualLink::where('kind', 'federation_member')->count())->toBe(0);
 });
 
 it('laisse la mutuelle accepter, refuser avec motif ou mettre fin, et seulement son administrateur', function () {

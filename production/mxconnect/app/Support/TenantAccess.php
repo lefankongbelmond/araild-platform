@@ -108,6 +108,15 @@ class TenantAccess
             'contributions.fee'       => [$A, $T, $K],
             'contributions.policy'    => [$A, $C, $T, $U, $K],   // règle de suspension (délai de grâce, 2026-11-24) : consulter
             'contributions.policy.update' => [$A],
+            'collective.index'        => [$A, $E, $C, $T, $U, $K],   // contrats collectifs des entreprises (lot E1, 2026-12-19)
+            'collective.show'         => [$A, $E, $C, $T, $U, $K],
+            'collective.export'       => [$A, $E, $C, $T, $U, $K],
+            'collective.store'        => [$A],
+            'collective.update'       => [$A],
+            'collective.status'       => [$A],
+            'collective.attach'       => [$A, $E],
+            'collective.import'       => [$A, $E],
+            'collective.detach'       => [$A, $E],
             'renewals.index'          => [$A, $E, $C, $T, $U, $K],   // renouvellements à venir (lot P3, 2026-12-12)
             'renewals.export'         => [$A, $E, $C, $T, $U, $K],
             'renewals.remind'         => [$A, $T, $K],               // … la modifier               // appeler le droit d'adhésion
@@ -252,6 +261,7 @@ class TenantAccess
     public const SUMMARY = [
         'Adhérents' => ['member-requests.index' => 'Demandes des adhérents (portail)', 'members.portal.code' => 'Codes d’activation du portail adhérent', 'members.index' => 'Consulter', 'members.store' => 'Inscrire, modifier, suspendre', 'cards.index' => 'Cartes de membre'],
         'Souscriptions' => ['subscriptions.index' => 'Consulter', 'subscriptions.store' => 'Saisir', 'subscriptions.validate' => 'Valider'],
+        'Contrats collectifs' => ['collective.index' => 'Consulter, exporter', 'collective.store' => 'Créer, modifier, suspendre ou terminer un contrat', 'collective.attach' => 'Rattacher, importer ou sortir des salariés'],
         'Recours et prestations (santé)' => ['claims.index' => 'Consulter', 'capacite.donnees-sante' => 'Voir le détail médical', 'claims.prestations.store' => 'Saisir', 'claims.prestations.validate' => 'Valider ou rejeter', 'alerts.index' => 'Alertes anti-fraude', 'stays.index' => 'Hospitalisations : consulter', 'stock.index' => 'Ruptures de stock des établissements : consulter', 'stays.discharge' => 'Hospitalisations : enregistrer la sortie, annuler'],
         'Facturation et paiements' => ['billing.dashboard' => 'Facturation, quote-part', 'invoices.index' => 'Registre des factures des prestataires', 'invoices.reject' => 'Rejeter une facture', 'invoices.lines.decide' => 'Contrôler les lignes d’une facture', 'invoices.pay' => 'Enregistrer le paiement d’une facture', 'claims.invoice.create' => 'Préparer une facture (tiers payant)', 'claims.reimbursement.pay' => 'Payer remboursements et factures'],
         'Cotisations' => ['contributions.index' => 'Consulter, relevé par adhérent, export CSV', 'contributions.collect' => 'Encaisser (partiel ou plusieurs échéances)', 'contributions.refresh' => 'Actualiser les échéanciers', 'contributions.cancel.request' => 'Demander l’annulation d’un encaissement', 'contributions.cancel.approve' => 'Valider ou refuser une annulation', 'contributions.fee' => 'Appeler le droit d’adhésion', 'contributions.policy.update' => 'Régler le délai de grâce avant suspension', 'renewals.index' => 'Renouvellements à venir : consulter, exporter', 'renewals.remind' => 'Envoyer les rappels de cotisation', 'payments.initiate' => 'Lancer un paiement en ligne'],

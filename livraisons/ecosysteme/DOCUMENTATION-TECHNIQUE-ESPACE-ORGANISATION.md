@@ -52,5 +52,12 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Vues communes `resources/views/supervision/_header`, `_recommendations`, `_thread`.
 - Tests `MissionsSupervisionTest` (2).
 
-## 10. Suite (phase 4)
-E1–E3 entreprise (contrat collectif dans la mutuelle, espace RH, tableau de bord RH).
+## 10. Contrats collectifs (lot E1, VERSION 2026.12.19)
+- Lien central `organization_mutual_links.kind = employer_client` (« Entreprise partenaire ») : `OrganizationService::requestAffiliation` accepte désormais une ENTREPRISE (kind déduit du type ; partenaire commercial refusé) ; même circuit que la fédération (proposition par le super-admin, accord de la mutuelle dans Affiliations). Les écrans fédération filtrent toujours `kind = federation_member`.
+- Tables TENANT (migration `2026_12_19_000100_collective_contracts`, classées RESET) : `collective_contracts` (`CC-AAAA-NNN`, organisation centrale + lien, nom de l'employeur figé, formule, `employer_share_percent` 0–100, début/fin, `status` active|suspended|ended, contact RH, notes, `history`) et `collective_contract_members` (adhérent, matricule, `joined_on`, `left_on`, `status` active|left, motif).
+- `App\Services\Tenant\CollectiveContractService` (refus `AccountingRefusal`) : `create` (partenariat en vigueur + entreprise active), `update` (part patronale tracée), `setStatus`, `attach` (adhérent existant non sorti, souscription VALIDÉE à la formule en vigueur à la date, un seul contrat actif par adhérent sous verrou, matricule unique parmi les actifs, date ≥ début), `import` CSV (≤ 500 lignes, ligne par ligne), `detach`, `split` (cotisation de la souscription en vigueur × % = part patronale, reste = part salariale), `activeFor` (fiche adhérent).
+- Routes `collective.*` (`/contrats-collectifs`) : lecture/export A/E/C/T/U/K ; store/update/status A ; attach/import/detach A/E. Menu « Gestion des adhérents ».
+- Tests `ContratsCollectifsTest` (2) ; `OrganisationsAffiliationsTest` adapté (une entreprise peut désormais être rattachée).
+
+## 11. Suite (phase 4)
+E2 espace RH de l'entreprise (salariés couverts, demandes d'ajout et de retrait, appel groupé, paiements enregistrés par la mutuelle), E3 tableau de bord RH.

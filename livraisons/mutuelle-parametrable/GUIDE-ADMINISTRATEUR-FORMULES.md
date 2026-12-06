@@ -310,3 +310,15 @@ Menu **Vie de la mutuelle → Missions de la fédération** (administrateur et c
 - La fédération **clôture** la mission avec ses conclusions, visibles ici, seulement quand toutes les recommandations sont levées ou retirées.
 - Si vous mettez fin à l'affiliation, les missions passent en **lecture seule**.
 - La fédération n'a **aucun accès** à votre base : elle ne voit que ce que vous écrivez ou joignez dans la mission.
+
+## 23. Contrats collectifs des entreprises (depuis le 19/12/2026)
+Menu **Gestion des adhérents → Contrats collectifs** (lecture : administrateur, agent d'adhésion, contrôleur, trésorier, auditeur, guichet cotisations ; contrats : administrateur ; salariés : administrateur et agent d'adhésion).
+1. **Partenariat** : l'équipe MX-CONNECT propose le partenariat d'une entreprise ; vous l'acceptez dans **Paramètres → Affiliations** (« Accepter le partenariat »).
+2. **Contrat** : entreprise partenaire, **formule**, **part patronale en pourcentage** de la cotisation (0 à 100), date de début, contact RH. Référence `CC-AAAA-NNN`.
+3. **Salariés** : chaque salarié est un **adhérent existant** (jamais de doublon), rattaché avec son **matricule**. Il doit avoir une **souscription validée à la formule du contrat**. Un adhérent n'appartient qu'à un seul contrat collectif en vigueur ; un matricule n'est utilisé qu'une fois par contrat.
+   - Rattachement un par un (code adhérent + matricule) ou **import CSV** : `matricule;code adhérent;date facultative`, 500 lignes au plus, compte rendu des lignes refusées.
+   - **Sortie** d'un salarié avec date et motif.
+4. **Répartition** : pour chaque salarié, cotisation de sa souscription (par échéance), part patronale et part salariale ; totaux ; **export CSV** pour l'entreprise.
+5. **Statut** : suspendre (motif), réactiver, terminer (motif ; tous les salariés sortent ce jour-là, l'historique est conservé). Les souscriptions ne changent jamais.
+- La fiche de l'adhérent indique son contrat collectif.
+- Pour l'instant, les cotisations s'encaissent au guichet comme pour tout adhérent ; l'appel groupé à l'employeur viendra au lot E2.

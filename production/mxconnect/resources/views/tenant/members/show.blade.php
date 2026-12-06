@@ -7,6 +7,11 @@
       <p class="mt-1 text-sm text-ink/50 font-mono">{{ $member->member_code }}</p>
       @acces('contributions.member')<a href="{{ route('contributions.member', $member) }}" class="mt-2 inline-block text-sm text-pine hover:underline">{{ __('Cotisations : relevé et encaissement') }}</a>@endacces
       @acces('derogations.index')<a href="{{ route('derogations.index', ['adherent' => $member->member_code]) }}" class="mt-2 block text-sm text-pine hover:underline">{{ __('Dérogations') }}</a>@endacces
+      @php $cc = \App\Services\Tenant\CollectiveContractService::activeFor($member); @endphp
+      @if ($cc && $cc->contract)
+        <p class="mt-2 text-sm text-ink/70">{{ __('Contrat collectif : :employer (matricule :n, part patronale :p %)', ['employer' => $cc->contract->employer_name, 'n' => $cc->employee_number, 'p' => rtrim(rtrim((string) $cc->contract->employer_share_percent, '0'), '.')]) }}
+          @acces('collective.show')<a href="{{ route('collective.show', $cc->collective_contract_id) }}" class="text-pine hover:underline">{{ __('Voir le contrat') }}</a>@endacces</p>
+      @endif
     </div>
     @php $badge = ['active'=>'pine','suspended'=>'clay','left'=>'ink/40','revoked'=>'ink/40'][$member->status->value] ?? 'ink/40'; @endphp
     <span class="rounded-full border border-{{ $badge }}/30 px-3 py-1 text-sm text-{{ $badge }}">{{ __('mxconnect.member.status_'.$member->status->value) }}</span>

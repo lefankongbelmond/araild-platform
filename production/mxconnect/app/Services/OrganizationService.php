@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Organisations du réseau et affiliations des mutuelles (écosystème, phase 2, lot S2 — 2026-12-07).
  *
  * Règles :
- *  - une affiliation ne concerne qu'une FÉDÉRATION active et une mutuelle agréée ;
+ *  - un lien concerne une FÉDÉRATION (affiliation) ou, depuis le lot E1, une ENTREPRISE (partenariat
+ *    pour un contrat collectif, kind « employer_client »), active, et une mutuelle agréée ;
  *  - un seul lien en cours (demandé ou en vigueur) par couple fédération / mutuelle ;
  *  - le lien ne devient actif qu'avec l'ACCORD de la mutuelle (décision de son administrateur,
  *    dans son back-office) ; un refus est motivé ;
@@ -23,8 +24,10 @@ class OrganizationService
 {
     public function requestAffiliation(Organization $org, Mutual $mutual, string $by, ?string $note = null): OrganizationMutualLink
     {
-        if (! $org->isFederation()) {
-            throw new OrganizationRefusal(__('Seule une fédération ou un réseau mutualiste peut demander l’affiliation d’une mutuelle.'));
+        // Fédération → affiliation ; entreprise → partenariat pour un contrat collectif (lot E1, 2026-12-19).
+        $kind = match ($org->type) { 'federation' => 'federation_member', 'employer' => 'employer_client', default => null };
+        if (! $kind) {
+            throw new OrganizationRefusal(__('Seule une fédération ou une entreprise peut être rattachée à une mutuelle.'));
         }
         if ($org->status !== 'active') {
             throw new OrganizationRefusal(__('Cette organisation est suspendue : réactivez-la d’abord.'));
@@ -33,15 +36,15 @@ class OrganizationService
             throw new OrganizationRefusal(__('Seule une mutuelle agréée peut être affiliée.'));
         }
 
-        return DB::connection('central')->transaction(function () use ($org, $mutual, $by, $note) {
+        return DB::connection('central')->transaction(function () use ($org, $mutual, $by, $note, $kind) {
             $open = OrganizationMutualLink::where('organization_id', $org->id)->where('mutual_id', $mutual->id)
                 ->whereIn('status', ['requested', 'active'])->lockForUpdate()->first();
             if ($open) {
                 throw new OrganizationRefusal($open->status === 'active'
-                    ? __('Cette mutuelle est déjà affiliée à cette fédération.')
+                    ? ($kind === 'employer_client' ? __('Cette entreprise est déjà partenaire de cette mutuelle.') : __('Cette mutuelle est déjà affiliée à cette fédération.'))
                     : __('Une demande d’affiliation est déjà en attente pour cette mutuelle.'));
             }
-            $link = new OrganizationMutualLink(['organization_id' => $org->id, 'mutual_id' => $mutual->id, 'kind' => 'federation_member',
+            $link = new OrganizationMutualLink(['organization_id' => $org->id, 'mutual_id' => $mutual->id, 'kind' => $kind,
                 'status' => 'requested', 'request_note' => $note ? trim($note) : null]);
             $link->log('requested', $by, $note);
             $link->save();

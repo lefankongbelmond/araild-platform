@@ -168,7 +168,9 @@ class OrganizationController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', __('Demande d’affiliation envoyée : elle sera effective quand l’administrateur de :mutual l’aura acceptée.', ['mutual' => $mutual->name]));
+        return back()->with('success', $org->type === 'employer'
+            ? __('Proposition de partenariat envoyée : elle sera effective quand l’administrateur de :mutual l’aura acceptée.', ['mutual' => $mutual->name])
+            : __('Demande d’affiliation envoyée : elle sera effective quand l’administrateur de :mutual l’aura acceptée.', ['mutual' => $mutual->name]));
     }
 
     public function endLink(Request $request, int $link)

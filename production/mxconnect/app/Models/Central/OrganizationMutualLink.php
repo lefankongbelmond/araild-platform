@@ -14,7 +14,12 @@ class OrganizationMutualLink extends Model
     protected $guarded = [];
     protected $casts = ['history' => 'array', 'decided_at' => 'datetime', 'ended_at' => 'datetime'];
 
-    public const KINDS = ['federation_member' => 'Affiliation à une fédération'];
+    public const KINDS = [
+        'federation_member' => 'Affiliation à une fédération',
+        'employer_client'   => 'Entreprise partenaire (contrat collectif)',
+    ];
+
+    public function kindLabel(): string { return __(self::KINDS[$this->kind] ?? $this->kind); }
 
     public const STATUSES = [
         'requested' => 'En attente de l’accord de la mutuelle',

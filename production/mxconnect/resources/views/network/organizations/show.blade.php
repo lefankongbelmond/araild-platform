@@ -20,11 +20,16 @@
     </p>
   </div>
 
-  @if ($org->isFederation())
+  @if (in_array($org->type, ['federation', 'employer'], true))
     <section class="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-ink/[.06]">
       <div class="px-5 py-4 sm:px-6">
-        <h2 class="text-lg font-bold text-navy">{{ __('Mutuelles affiliées') }}</h2>
-        <p class="mt-1 text-xs text-ink/55">{{ __('Une demande devient une affiliation seulement quand l’administrateur de la mutuelle l’accepte, dans son espace (Paramètres → Affiliations). La fédération ne verra que des chiffres agrégés, jamais de données nominatives ni médicales.') }}</p>
+        @if ($org->isFederation())
+          <h2 class="text-lg font-bold text-navy">{{ __('Mutuelles affiliées') }}</h2>
+          <p class="mt-1 text-xs text-ink/55">{{ __('Une demande devient une affiliation seulement quand l’administrateur de la mutuelle l’accepte, dans son espace (Paramètres → Affiliations). La fédération ne verra que des chiffres agrégés, jamais de données nominatives ni médicales.') }}</p>
+        @else
+          <h2 class="text-lg font-bold text-navy">{{ __('Mutuelles partenaires') }}</h2>
+          <p class="mt-1 text-xs text-ink/55">{{ __('Proposez à une mutuelle d’accueillir le contrat collectif de cette entreprise. Une fois la proposition acceptée par son administrateur (Paramètres → Affiliations), la mutuelle enregistre le contrat et les salariés dans son back-office.') }}</p>
+        @endif
       </div>
       @if ($links->isEmpty())
         <p class="px-5 py-4 text-sm text-ink/55 sm:px-6">{{ __('Aucune mutuelle rattachée pour le moment.') }}</p>
@@ -52,14 +57,14 @@
         </ul>
       @endif
       @if ($canEdit && $org->status === 'active' && $mutuals->isEmpty())
-        <p class="border-t border-ink/5 px-5 py-4 text-xs text-ink/55 sm:px-6">{{ __('Toutes les mutuelles agréées sont déjà rattachées à cette fédération ou ont une demande en cours.') }}</p>
+        <p class="border-t border-ink/5 px-5 py-4 text-xs text-ink/55 sm:px-6">{{ $org->isFederation() ? __('Toutes les mutuelles agréées sont déjà rattachées à cette fédération ou ont une demande en cours.') : __('Toutes les mutuelles agréées sont déjà partenaires de cette entreprise ou ont une demande en cours.') }}</p>
       @elseif ($canEdit && $org->status === 'active')
         <form method="POST" action="{{ route('network.organizations.links.request', $org->id) }}" class="grid gap-3 border-t border-ink/5 px-5 py-4 sm:grid-cols-3 sm:px-6">@csrf
           <label class="block text-sm font-medium">{{ __('Mutuelle agréée') }}
             <select name="mutual_id" required class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm">@foreach ($mutuals as $m)<option value="{{ $m->id }}">{{ $m->name }}</option>@endforeach</select></label>
           <label class="block text-sm font-medium">{{ __('Message à la mutuelle') }} <span class="font-normal text-ink/50">{{ __('(facultatif)') }}</span>
             <input name="note" maxlength="1000" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
-          <div class="flex items-end"><button class="h-10 rounded-xl bg-navy px-4 text-sm font-semibold text-white">{{ __('Demander l’affiliation') }}</button></div>
+          <div class="flex items-end"><button class="h-10 rounded-xl bg-navy px-4 text-sm font-semibold text-white">{{ $org->isFederation() ? __('Demander l’affiliation') : __('Proposer le partenariat') }}</button></div>
         </form>
       @endif
     </section>

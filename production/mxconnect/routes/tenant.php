@@ -452,6 +452,17 @@ Route::middleware([
         Route::post('hospitalisations/{stay}/sortie', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'discharge'])->name('stays.discharge')->whereNumber('stay');
         Route::post('hospitalisations/{stay}/annulation', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'cancel'])->name('stays.cancel')->whereNumber('stay');
         // Renouvellements à venir (lot P3, 2026-12-12)
+        // Contrats collectifs des entreprises partenaires (lot E1, 2026-12-19).
+        $cc = \App\Http\Controllers\Tenant\CollectiveContractController::class;
+        Route::get('contrats-collectifs', [$cc, 'index'])->name('collective.index');
+        Route::post('contrats-collectifs', [$cc, 'store'])->name('collective.store');
+        Route::get('contrats-collectifs/{contract}', [$cc, 'show'])->name('collective.show')->whereNumber('contract');
+        Route::post('contrats-collectifs/{contract}', [$cc, 'update'])->name('collective.update')->whereNumber('contract');
+        Route::post('contrats-collectifs/{contract}/statut', [$cc, 'status'])->name('collective.status')->whereNumber('contract');
+        Route::post('contrats-collectifs/{contract}/salaries', [$cc, 'attach'])->name('collective.attach')->whereNumber('contract');
+        Route::post('contrats-collectifs/{contract}/import', [$cc, 'import'])->name('collective.import')->whereNumber('contract')->middleware('throttle:10,1');
+        Route::get('contrats-collectifs/{contract}/export', [$cc, 'export'])->name('collective.export')->whereNumber('contract');
+        Route::post('contrats-collectifs/salaries/{worker}/sortie', [$cc, 'detach'])->name('collective.detach')->whereNumber('worker');
         Route::get('renouvellements', [\App\Http\Controllers\Tenant\RenewalController::class, 'index'])->name('renewals.index');
         Route::get('renouvellements/export.csv', [\App\Http\Controllers\Tenant\RenewalController::class, 'export'])->name('renewals.export');
         Route::post('renouvellements/rappels', [\App\Http\Controllers\Tenant\RenewalController::class, 'remind'])->name('renewals.remind');
