@@ -18,7 +18,7 @@ class CoverageLimit extends Model implements Auditable
     protected $guarded = [];
     protected $casts = ['rule_keys' => 'array', 'amount_minor' => 'integer', 'max_count' => 'integer', 'active' => 'boolean'];
 
-    public const SCOPES = ['act' => 'par acte', 'day' => 'par jour', 'month' => 'par mois', 'year' => 'par année civile'];
+    public const SCOPES = ['act' => 'par acte', 'day' => 'par jour', 'month' => 'par mois', 'year' => 'par année civile', 'stay' => 'par séjour'];
     public const HOLDERS = ['beneficiary' => 'par bénéficiaire', 'family' => 'par famille (adhérent et ayants droit)'];
 
     public function version() { return $this->belongsTo(GuaranteeVersion::class, 'guarantee_version_id'); }

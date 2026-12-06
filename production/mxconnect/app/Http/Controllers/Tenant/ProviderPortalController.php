@@ -21,6 +21,8 @@ use App\Services\Tenant\InvoiceDocumentService;
 use App\Services\Tenant\ProviderBillingService;
 use App\Services\AccountingRefusal;
 use App\Support\RightsStatus;
+use App\Models\Tenant\HospitalStay;
+use App\Services\Tenant\HospitalStayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -156,6 +158,15 @@ class ProviderPortalController extends Controller
             $dependentId = $member->dependents()->where('status', 'active')->whereKey((int) $data['beneficiary'])->value('id');
             abort_unless($dependentId, 422, __('Bénéficiaire inconnu.'));
         }
+        return $this->declareCare($request, $provider, $member, $dependentId, $data, null);
+    }
+
+    /**
+     * Enregistre une déclaration de soins (commun à la déclaration simple et aux soins d'un séjour,
+     * lot P4) : double saisie probable → confirmation ; droits refusés → rien n'est enregistré.
+     */
+    private function declareCare(Request $request, CareProvider $provider, Member $member, ?int $dependentId, array $data, ?\App\Models\Tenant\HospitalStay $stay)
+    {
         $total = $this->amount($data['total']);
         if ($total <= 0) {
             return back()->withInput()->withErrors(['total' => __('Indiquez le montant total des soins.')]);
@@ -178,13 +189,13 @@ class ProviderPortalController extends Controller
         // Recours + prestation créés ensemble ; droits refusés => rien n'est enregistré.
         $reasons = [];
         try {
-            $p = DB::transaction(function () use ($member, $dependentId, $data, $provider, $request, $total, &$reasons) {
+            $p = DB::transaction(function () use ($member, $dependentId, $data, $provider, $request, $total, $stay, &$reasons) {
                 $claim = CareClaim::create(['member_id' => $member->id, 'dependent_id' => $dependentId, 'opened_on' => $data['care_date'], 'status' => 'open']);
                 $result = $this->capture->capture($claim, [
                     'act_type_id' => (int) $data['act_type_id'], 'provider_id' => $provider->id,
                     'care_date'   => $data['care_date'], 'total_minor' => $this->currency()->toMinor($total),
-                    'emergency'   => $request->boolean('emergency'), 'accident' => $request->boolean('accident'),
-                ], $request->user(), 'provider');
+                    'emergency'   => $request->boolean('emergency') || (bool) $stay?->emergency, 'accident' => $request->boolean('accident'),
+                ] + ($stay ? ['hospital_stay_id' => $stay->id] : []), $request->user(), 'provider');
                 if (! $result['ok']) {
                     $reasons = $result['reasons'];
                     throw new \RuntimeException('rights_refused');
@@ -200,9 +211,131 @@ class ProviderPortalController extends Controller
             return back()->withInput()->with('rights_block', $reasons);
         }
 
-        return redirect()->route('portal.claims')->with('success', sprintf(
-            'Prise en charge n° %d déclarée. Part mutuelle : %s ; à régler par le patient : %s. Elle sera validée par la mutuelle.',
-            $p->id, $this->currency()->format($p->mutual_part_minor), $this->currency()->format($p->beneficiary_part_minor)));
+        return redirect()->to($stay ? route('portal.stays.show', $stay->id) : route('portal.claims'))->with('success', __(
+            'Prise en charge n° :id déclarée. Part mutuelle : :mutual ; à régler par le patient : :patient. Elle sera validée par la mutuelle.',
+            ['id' => $p->id, 'mutual' => $this->currency()->format($p->mutual_part_minor), 'patient' => $this->currency()->format($p->beneficiary_part_minor)]));
+    }
+
+    // ------------------------------------------------------------------ hospitalisation et séjour (lot P4, 2026-12-13)
+
+    /** Séjours de CET établissement (en cours par défaut). */
+    public function stays(Request $request)
+    {
+        [$provider, $convention] = $this->context($request);
+        abort_unless(HospitalStayService::ready(), 404);
+        $status = in_array($request->get('statut'), ['open', 'discharged', 'cancelled', 'all'], true) ? $request->get('statut') : 'open';
+        $q = HospitalStay::with(['member', 'dependent'])->where('care_provider_id', $provider->id);
+        if ($status !== 'all') {
+            $q->where('status', $status);
+        }
+
+        return view('tenant.portal.stays', ['provider' => $provider, 'convention' => $convention, 'status' => $status,
+            'stays' => $q->orderByDesc('admitted_on')->orderByDesc('id')->paginate(25)->withQueryString(),
+            'openCount' => HospitalStay::where('care_provider_id', $provider->id)->where('status', 'open')->count()]);
+    }
+
+    public function stayCreate(Request $request, int $check)
+    {
+        [$provider, $convention] = $this->context($request, 'act');
+        abort_unless(HospitalStayService::ready(), 404);
+        $c = $this->usableCheck($request, $provider, $check);
+
+        return view('tenant.portal.stay-create', ['provider' => $provider, 'convention' => $convention, 'check' => $c, 'member' => $c->member,
+            'dependents' => $c->member->dependents()->where('status', 'active')->orderBy('first_name')->get(),
+            'checkedDependent' => RightsCheck::hasIdentificationColumns() ? $c->dependent_id : null]);
+    }
+
+    public function stayStore(Request $request, int $check, HospitalStayService $stays)
+    {
+        [$provider] = $this->context($request, 'act');
+        abort_unless(HospitalStayService::ready(), 404);
+        $c = $this->usableCheck($request, $provider, $check);
+        $d = $request->validate([
+            'beneficiary' => ['required', 'string'],
+            'kind'        => ['required', 'in:' . implode(',', array_keys(HospitalStay::KINDS))],
+            'admitted_on' => ['required', 'date'],
+            'emergency'   => ['nullable', 'boolean'],
+        ]);
+        $dependent = null;
+        if ($d['beneficiary'] !== 'member') {
+            $dependent = $c->member->dependents()->where('status', 'active')->whereKey((int) $d['beneficiary'])->first();
+            abort_unless($dependent, 422, __('Bénéficiaire inconnu.'));
+        }
+        try {
+            $stay = $stays->open($c->member, $dependent, $provider->id, $d + ['emergency' => $request->boolean('emergency')], $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('portal.stays.show', $stay->id)->with('success', __('Séjour :ref ouvert.', ['ref' => $stay->label()]));
+    }
+
+    public function stayShow(Request $request, int $stay, HospitalStayService $stays)
+    {
+        [$provider, $convention] = $this->context($request);
+        $s = $this->myStay($provider->id, $stay);
+
+        return view('tenant.portal.stay', ['provider' => $provider, 'convention' => $convention, 'stay' => $s,
+            'totals' => $stays->totals($s), 'currency' => $this->currency(),
+            'prestations' => $s->prestations()->with('actType')->orderBy('care_date')->orderBy('id')->get(),
+            'acts' => ActType::orderBy('label')->get(),
+            'declareProblem' => $s->status === 'cancelled' ? __('Ce séjour a été annulé.')
+                : ($s->discharged_on && $s->discharged_on->lt(now()->startOfDay()->subDays(HospitalStayService::DECLARE_AFTER_DISCHARGE_DAYS))
+                    ? __('Plus de 30 jours après la sortie : les soins de ce séjour se déclarent auprès de la mutuelle.') : null),
+            'canAct' => \App\Support\TenantAccess::can('portal.stays.declare', $request->user())]);
+    }
+
+    /** Soins d'un séjour : même personne, même établissement, datés pendant le séjour. */
+    public function stayDeclare(Request $request, int $stay, HospitalStayService $stays)
+    {
+        [$provider] = $this->context($request, 'act');
+        $s = $this->myStay($provider->id, $stay);
+        $data = $request->validate([
+            'act_type_id' => ['required', 'integer'],
+            'care_date'   => ['required', 'date', 'before_or_equal:today'],
+            'total'       => ['required', 'string', 'max:20'],
+        ], ['care_date.before_or_equal' => __('La date des soins ne peut pas être dans le futur.')]);
+        abort_unless(ActType::whereKey($data['act_type_id'])->exists(), 422, __('Acte inconnu.'));
+        if ($problem = $stays->attachProblem($s, (int) $s->member_id, $s->dependent_id ? (int) $s->dependent_id : null, $provider->id, $data['care_date'])) {
+            return back()->withInput()->with('error', $problem);
+        }
+
+        return $this->declareCare($request, $provider, $s->member, $s->dependent_id ? (int) $s->dependent_id : null, $data, $s);
+    }
+
+    public function stayDischarge(Request $request, int $stay, HospitalStayService $stays)
+    {
+        [$provider] = $this->context($request);
+        $s = $this->myStay($provider->id, $stay);
+        $d = $request->validate(['discharged_on' => ['required', 'date']]);
+        try {
+            $stays->discharge($s, $d['discharged_on'], $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Sortie enregistrée.'));
+    }
+
+    public function stayCancel(Request $request, int $stay, HospitalStayService $stays)
+    {
+        [$provider] = $this->context($request);
+        $s = $this->myStay($provider->id, $stay);
+        $d = $request->validate(['note' => ['required', 'string', 'max:300']]);
+        try {
+            $stays->cancel($s, $d['note'], $request->user());
+        } catch (AccountingRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Séjour annulé.'));
+    }
+
+    private function myStay(int $providerId, int $id): HospitalStay
+    {
+        abort_unless(HospitalStayService::ready(), 404);
+
+        return HospitalStay::with(['member', 'dependent'])->whereKey($id)->where('care_provider_id', $providerId)->firstOrFail();
     }
 
     // ------------------------------------------------------------------ accords préalables (2026-11-19)

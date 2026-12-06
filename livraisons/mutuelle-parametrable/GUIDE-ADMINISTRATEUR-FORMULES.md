@@ -278,3 +278,13 @@ Dans MX-CONNECT, une adhésion ne « s'arrête » pas à une date fixe : elle se
 - Une même échéance n'est **jamais rappelée deux fois**. La date du dernier rappel s'affiche sur la ligne.
 
 **Exporter (CSV)** donne la liste de la période (code, nom, téléphone, échéance, reste à régler, date de suspension, compte relié, dernier rappel) pour une campagne SMS ou d'appels.
+
+## 20. Hospitalisations et plafond par séjour (depuis le 13/12/2026)
+
+- **Gestion des adhérents → Hospitalisations** : les séjours ouverts par les établissements (entrée, sortie, durée, soins rattachés, part mutuelle). Accès : administrateur, contrôleur-validateur, gestionnaire des prestations, médecin-conseil. Aucun diagnostic n'est enregistré.
+- **À vérifier** : un séjour qui chevauche un autre séjour de la même personne dans un autre établissement est signalé sur sa fiche. Ce signal n'est jamais montré aux établissements.
+- **Corrections** (administrateur, gestionnaire des prestations) : enregistrer la sortie, ou annuler un séjour vide avec un motif.
+- **Plafond par séjour** :
+  - dans une formule à garanties, choisissez la période **« par séjour »** pour un plafond. Il s'applique à l'ensemble des soins rattachés à un même séjour ;
+  - un plafond « par séjour » d'une ancienne formule (sans garanties) est désormais réellement appliqué au séjour. Avant, il était traité comme un plafond par acte ;
+  - des soins déclarés hors séjour gardent le plafond entier, comme avant.

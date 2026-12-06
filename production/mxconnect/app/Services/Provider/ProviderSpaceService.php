@@ -72,6 +72,13 @@ class ProviderSpaceService
         'portal.cases.store'            => 'invoices.bill',
         'portal.cases.reply'            => 'invoices.bill',
         'portal.cases.withdraw'         => 'invoices.bill',
+        'portal.stays'                  => 'claims.view',
+        'portal.stays.show'             => 'claims.view',
+        'portal.stays.create'           => 'care.declare',
+        'portal.stays.store'            => 'care.declare',
+        'portal.stays.declare'          => 'care.declare',
+        'portal.stays.discharge'        => 'care.declare',
+        'portal.stays.cancel'           => 'care.declare',
     ];
 
     // --- Mutuelles de l'établissement ---

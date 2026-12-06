@@ -21,9 +21,9 @@ class ClaimAssessmentService
     /**
      * @return array{mutual_minor:int, beneficiary_minor:int, capped:bool, reason:?string}
      */
-    public function assess(GuaranteeVersion $version, int $actTypeId, int $totalMinor, int $memberId, string $careDate): array
+    public function assess(GuaranteeVersion $version, int $actTypeId, int $totalMinor, int $memberId, string $careDate, ?int $stayId = null): array
     {
-        $d = $this->detail($version, $actTypeId, $totalMinor, $memberId, $careDate);
+        $d = $this->detail($version, $actTypeId, $totalMinor, $memberId, $careDate, $stayId);
 
         return [
             'mutual_minor'      => $d['mutual_minor'],
@@ -41,7 +41,7 @@ class ClaimAssessmentService
      * @return array{base_minor:int, mutual_minor:int, beneficiary_minor:int, capped:bool, reason:?string,
      *               ceiling:?Ceiling, remaining_before:?int}
      */
-    public function detail(GuaranteeVersion $version, int $actTypeId, int $totalMinor, int $memberId, string $careDate): array
+    public function detail(GuaranteeVersion $version, int $actTypeId, int $totalMinor, int $memberId, string $careDate, ?int $stayId = null): array
     {
         // 1) Base split from the coverage rate (mutual's percentage share).
         $base = (int) round($totalMinor * ((float) $version->coverage_rate) / 100);
@@ -54,7 +54,7 @@ class ClaimAssessmentService
         $ceiling = $this->ceilingFor($version, $actTypeId);
 
         if ($ceiling) {
-            $remaining = $this->remainingCeiling($ceiling, $version->id, $actTypeId, $memberId, $careDate);
+            $remaining = $this->remainingCeiling($ceiling, $version->id, $actTypeId, $memberId, $careDate, $stayId);
             if ($mutual > $remaining) {
                 $mutual = max(0, $remaining);
                 $capped = true;
@@ -87,10 +87,21 @@ class ClaimAssessmentService
     }
 
     /** Remaining headroom under the ceiling for this member/act (minor units). */
-    private function remainingCeiling(Ceiling $ceiling, int $versionId, int $actTypeId, int $memberId, string $careDate): int
+    private function remainingCeiling(Ceiling $ceiling, int $versionId, int $actTypeId, int $memberId, string $careDate, ?int $stayId = null): int
     {
+        // Par séjour (lot P4, 2026-12-13) : soins rattachés à un séjour hospitalier → le plafond couvre
+        // l'ENSEMBLE du séjour (parts mutuelle déjà accordées ou réservées sur ce séjour déduites).
+        // Soins sans séjour : comportement d'origine (plafond entier, comme « par acte »).
+        if ($ceiling->period === 'per_stay' && $stayId) {
+            $used = Prestation::query()->whereIn('status', ['validated', 'captured', 'controlled'])
+                ->where('hospital_stay_id', $stayId)
+                ->when($ceiling->act_type_id, fn ($q) => $q->where('act_type_id', $actTypeId))
+                ->sum('mutual_part_minor');
+
+            return max(0, (int) $ceiling->ceiling_minor - (int) $used);
+        }
         if ($ceiling->period !== 'annual') {
-            return (int) $ceiling->ceiling_minor;   // per_act / per_stay: full ceiling each time
+            return (int) $ceiling->ceiling_minor;   // per_act (et per_stay sans séjour) : plafond entier à chaque fois
         }
 
         // Annual: subtract mutual parts already granted this calendar year — validated ones AND

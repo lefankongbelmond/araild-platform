@@ -434,3 +434,53 @@ Cinq tests antérieurs ont été adaptés au nouveau circuit : contrôle des lig
   - refus motivé, facture inchangée, avis envoyé ;
   - nouvelle réclamation possible ensuite, puis retrait.
 - **Cloisonnement** entre deux établissements (404 en lecture et en écriture).
+
+## 23. Hospitalisation et séjour (écosystème, phase 3, lot P4 — 13/12/2026)
+
+Migration TENANT `2026_12_13_000100_hospital_stays` (ajouts seulement) :
+
+- table `hospital_stays` : `reference` `SEJ-AAAA-NNNNN`, `care_provider_id`, `member_id`, `dependent_id`, `kind` full|day, `admitted_on`, `discharged_on`, `status` open|discharged|cancelled, `emergency`, `cancel_note`, `source`, `opened_by`, `closed_by` ; classée **RESET** dans `TestDataResetService` ;
+- colonne `prestations.hospital_stay_id` (nullable, indexée).
+
+**Aucune donnée médicale** : ni diagnostic, ni motif, ni service.
+
+Service `App\Services\Tenant\HospitalStayService` (refus = `AccountingRefusal`) :
+
+| Méthode | Règle |
+|---|---|
+| `open` | Entrée ni future ni à plus de 30 jours (portail) ; UN séjour en cours par personne et par établissement (verrou sur l'adhérent) |
+| `discharge` | Séjour en cours ; sortie ≥ entrée, pas future, pas avant un soin déjà déclaré ; hospitalisation de jour : sortie = jour d'entrée |
+| `cancel` | Séjour en cours sans soin non rejeté ; motif ≥ 5 caractères ; jamais supprimé |
+| `attachProblem` | Soin rattachable : séjour non annulé, même personne, même établissement, date entre l'entrée et la sortie (ou aujourd'hui) ; portail : au plus 30 jours après la sortie |
+| `overlaps` | Autres séjours non annulés de la même personne dans un AUTRE établissement, aux dates qui se chevauchent : signal montré à la mutuelle seulement |
+
+**Plafond « par séjour »** :
+
+- **Défaut A9 corrigé.** Ancien calcul (`ClaimAssessmentService`) : un plafond `per_stay` déduit désormais les parts mutuelle déjà accordées ou réservées (`captured`, `controlled`, `validated`) sur le même séjour, filtrées par acte si le plafond est propre à un acte. Les soins sans séjour gardent le comportement d'origine (plafond entier).
+- **Moteur** (`CoverageEngine`) : nouvelle portée `CoverageLimit::SCOPES['stay']`. La consommation porte sur les soins du même séjour (`hospital_stay_id`). Sans séjour, rien n'est consommé : chaque prise en charge compte comme un séjour à part.
+- **Transmission.** `ClaimCaptureService::capture` reçoit `hospital_stay_id` ; il le passe au calcul (`assess(..., $stayId)` ou `evaluate(..., ['hospital_stay_id' => …])`) et l'enregistre sur la prestation.
+
+**Portail** (`ProviderPortalController`, droits d'établissement dans `PORTAL_ROUTE_PERMS`) :
+
+- `portal.stays` (`/prestataire/sejours`) et `portal.stays.show` : claims.view ;
+- `portal.stays.create` et `.store` (`/prestataire/sejours/ouvrir/{check}`, depuis une vérification positive de moins de 12 h), `.declare` (`/prestataire/sejours/{id}/soins`), `.discharge`, `.cancel` : care.declare.
+
+La déclaration simple et les soins d'un séjour partagent `declareCare()` : double saisie probable → confirmation ; droits refusés → rien n'est enregistré. Un séjour d'un autre établissement → 404.
+
+**Mutuelle** (`Tenant\HospitalStayController`) :
+
+| Route | URL | Droit |
+|---|---|---|
+| `stays.index`, `stays.show` | `/hospitalisations` | A, C, B, D (une hospitalisation est une donnée de santé ; consultation tracée par `HealthAccessLog`) |
+| `stays.discharge`, `stays.cancel` | idem | A, B (corrections) |
+
+Module `benefits` (`stays.`). Menus : « Hospitalisations » dans Gestion des adhérents (mutuelle) et dans le portail.
+
+**Tests** : `tests/Feature/HospitalisationSejourTest.php` (3) :
+
+- parcours du portail : refus d'une entrée future, un séjour en cours seulement, soin daté avant l'entrée refusé ;
+- plafond par séjour : 12 000 puis 8 000 sur 20 000 ; hors séjour, plafond entier ;
+- sortie : refusée avant l'entrée ou avant un soin, acceptée ensuite ;
+- cloisonnement entre établissements ;
+- moteur : portée `stay` (20 000 puis 10 000 sur 30 000, hors séjour 20 000) et hospitalisation de jour ;
+- côté mutuelle : chevauchement signalé à la mutuelle seulement, droits (trésorier et auditeur refusés), annulation motivée, sortie par le gestionnaire.

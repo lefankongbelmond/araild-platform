@@ -115,6 +115,14 @@ Route::middleware([
                 Route::get('messages/{case}', 'caseShow')->name('cases.show')->whereNumber('case');
                 Route::post('messages/{case}', 'caseReply')->name('cases.reply')->whereNumber('case')->middleware('throttle:30,1');
                 Route::post('messages/{case}/retrait', 'caseWithdraw')->name('cases.withdraw')->whereNumber('case');
+                // Hospitalisation et séjour (lot P4, 2026-12-13)
+                Route::get('sejours', 'stays')->name('stays');
+                Route::get('sejours/ouvrir/{check}', 'stayCreate')->name('stays.create');
+                Route::post('sejours/ouvrir/{check}', 'stayStore')->name('stays.store')->middleware('throttle:30,1');
+                Route::get('sejours/{stay}', 'stayShow')->name('stays.show')->whereNumber('stay');
+                Route::post('sejours/{stay}/soins', 'stayDeclare')->name('stays.declare')->whereNumber('stay')->middleware('throttle:30,1');
+                Route::post('sejours/{stay}/sortie', 'stayDischarge')->name('stays.discharge')->whereNumber('stay');
+                Route::post('sejours/{stay}/annulation', 'stayCancel')->name('stays.cancel')->whereNumber('stay');
                 // L3 (2026-11-19) : accords préalables et délivrances en pharmacie.
                 Route::get('accords', 'preauths')->name('preauth');
                 Route::get('accords/demander/{check}', 'preauthCreate')->name('preauth.create');
@@ -425,6 +433,11 @@ Route::middleware([
         Route::get('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'index'])->name('official-docs.index');
         Route::post('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'store'])->name('official-docs.store');
         Route::get('documents-officiels/{document}', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'download'])->name('official-docs.download')->whereNumber('document');
+        // Hospitalisations (lot P4, 2026-12-13)
+        Route::get('hospitalisations', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'index'])->name('stays.index');
+        Route::get('hospitalisations/{stay}', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'show'])->name('stays.show')->whereNumber('stay');
+        Route::post('hospitalisations/{stay}/sortie', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'discharge'])->name('stays.discharge')->whereNumber('stay');
+        Route::post('hospitalisations/{stay}/annulation', [\App\Http\Controllers\Tenant\HospitalStayController::class, 'cancel'])->name('stays.cancel')->whereNumber('stay');
         // Renouvellements à venir (lot P3, 2026-12-12)
         Route::get('renouvellements', [\App\Http\Controllers\Tenant\RenewalController::class, 'index'])->name('renewals.index');
         Route::get('renouvellements/export.csv', [\App\Http\Controllers\Tenant\RenewalController::class, 'export'])->name('renewals.export');

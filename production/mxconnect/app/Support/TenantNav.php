@@ -60,6 +60,9 @@ class TenantNav
         'preauth.show'        => 'preauth.index',
         'pharmacy.policy'     => 'pharmacy.index',
         'portal.preauth.create' => 'portal.preauth',
+        'portal.stays.show'   => 'portal.stays',
+        'portal.stays.create' => 'portal.stays',
+        'stays.show'          => 'stays.index',
         'portal.pharmacy'     => 'portal.index',
     ];
 
@@ -72,6 +75,7 @@ class TenantNav
                 'portal.claims'   => ['Mes prises en charge', 'clipboard'],
                 'portal.invoices' => ['Mes factures', 'receipt'],
                 'portal.preauth'  => ['Accords préalables', 'shield'],
+                'portal.stays'    => ['Hospitalisations', 'stethoscope'],
                 'portal.cases'    => ['Messages et réclamations', 'message'],
             ],
             'Pilotage' => [
@@ -86,6 +90,7 @@ class TenantNav
                 'renewals.index'      => ['Renouvellements à venir', 'history'],
                 'claims.index'        => ['mxconnect.claim.plural', 'clipboard'],
                 'preauth.index'       => ['Accords préalables', 'shield'],
+                'stays.index'         => ['Hospitalisations', 'stethoscope'],
                 'pharmacy.index'      => ['Pharmacie', 'pill'],
                 'alerts.index'        => ['mxconnect.alert.plural', 'bell'],
             ],

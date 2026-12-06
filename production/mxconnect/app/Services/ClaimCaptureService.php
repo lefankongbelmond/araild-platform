@@ -25,6 +25,14 @@ class ClaimCaptureService
         private CoverageEngine $engine,
     ) {}
 
+    /** Colonne prestations.hospital_stay_id présente (migration du lot P4) ? */
+    public static function hasStayColumn(): bool
+    {
+        static $has = null;
+
+        return $has ??= \Illuminate\Support\Facades\Schema::hasColumn('prestations', 'hospital_stay_id');
+    }
+
     /** Version de garantie applicable à l'adhérent à une date (souscription validée), ou null. */
     public function versionFor(Member $member, string $careDate): ?GuaranteeVersion
     {
@@ -62,7 +70,8 @@ class ClaimCaptureService
         // Partage mutuelle / adhérent (plafonné).
         // Lignes non prises en charge (pharmacie : médicament exclu ou hors liste, 2026-11-19) : hors base de calcul.
         $excluded = min((int) ($data['excluded_minor'] ?? 0), (int) $data['total_minor']);
-        $split = $this->assessment->assess($version, (int) $data['act_type_id'], (int) $data['total_minor'] - $excluded, $member->id, $data['care_date']);
+        $stayId = isset($data['hospital_stay_id']) ? (int) $data['hospital_stay_id'] : null;   // séjour (lot P4, 2026-12-13)
+        $split = $this->assessment->assess($version, (int) $data['act_type_id'], (int) $data['total_minor'] - $excluded, $member->id, $data['care_date'], $stayId);
         $split['beneficiary_minor'] = (int) $data['total_minor'] - $split['mutual_minor'];
 
         $prestation = $claim->prestations()->create([
@@ -74,7 +83,8 @@ class ClaimCaptureService
             'mutual_part_minor'      => $split['mutual_minor'],
             'beneficiary_part_minor' => $split['beneficiary_minor'],
             'status'                 => 'captured',
-        ] + (Prestation::hasTraceColumns() ? ['captured_by' => $by->id, 'source' => $source] : []));
+        ] + ($stayId && self::hasStayColumn() ? ['hospital_stay_id' => $stayId] : [])
+          + (Prestation::hasTraceColumns() ? ['captured_by' => $by->id, 'source' => $source] : []));
 
         // Une version de garantie utilisée par un recours devient immuable.
         $version->update(['locked' => true]);
@@ -97,7 +107,8 @@ class ClaimCaptureService
             $dependent = $claim->dependent_id ? $claim->dependent()->first() : null;
             $eval = $this->engine->evaluate($member, $dependent, (int) $data['act_type_id'], (int) $data['total_minor'], $data['care_date'],
                 (int) $data['provider_id'], ['emergency' => (bool) ($data['emergency'] ?? false), 'accident' => (bool) ($data['accident'] ?? false),
-                    'excluded_minor' => (int) ($data['excluded_minor'] ?? 0), 'preauthorization_id' => $data['preauthorization_id'] ?? null]);
+                    'excluded_minor' => (int) ($data['excluded_minor'] ?? 0), 'preauthorization_id' => $data['preauthorization_id'] ?? null,
+                    'hospital_stay_id' => isset($data['hospital_stay_id']) ? (int) $data['hospital_stay_id'] : null]);
             if (! $eval['ok']) {
                 return ['ok' => false, 'reasons' => $eval['reasons'], 'prestation' => null, 'alerts' => [], 'status' => $eval['status'],
                     'waiting_until' => $eval['waiting_until'] ?? null, 'evaluation' => $eval];
@@ -125,7 +136,8 @@ class ClaimCaptureService
             ] + (\Illuminate\Support\Facades\Schema::hasColumn('prestations', 'preauthorization_id') ? [
                 'preauthorization_id'    => $eval['authorization']?->id,
                 'authorization_missing'  => (bool) $eval['authorization_missing'],
-            ] : []) + (Prestation::hasTraceColumns() ? ['captured_by' => $by->id, 'source' => $source] : []));
+            ] : []) + (! empty($data['hospital_stay_id']) && self::hasStayColumn() ? ['hospital_stay_id' => (int) $data['hospital_stay_id']] : [])
+              + (Prestation::hasTraceColumns() ? ['captured_by' => $by->id, 'source' => $source] : []));
 
             // Accord préalable consommé par ces soins (un accord ne sert qu'une fois).
             if ($eval['authorization']) {

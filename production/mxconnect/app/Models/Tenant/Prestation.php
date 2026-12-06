@@ -52,6 +52,7 @@ class Prestation extends Model implements Auditable
     }
 
     public function careClaim()       { return $this->belongsTo(CareClaim::class); }
+    public function hospitalStay()    { return $this->belongsTo(HospitalStay::class); }   // séjour (lot P4, 2026-12-13)
     public function actType()         { return $this->belongsTo(ActType::class); }
     public function guaranteeVersion(){ return $this->belongsTo(GuaranteeVersion::class); }
     public function medicines()       { return $this->hasMany(PrescribedMedicine::class); }

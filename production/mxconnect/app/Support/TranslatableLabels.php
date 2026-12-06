@@ -78,6 +78,8 @@ class TranslatableLabels
         [\App\Models\Tenant\GovernanceMeeting::class, 'KINDS'],
         [\App\Models\Tenant\GovernanceMeeting::class, 'STATUSES'],
         [\App\Models\Tenant\OfficialDocument::class, 'CATEGORIES'],
+        [\App\Models\Tenant\HospitalStay::class, 'KINDS'],
+        [\App\Models\Tenant\HospitalStay::class, 'STATUSES'],
         [\App\Models\Tenant\CaseMessage::class, 'SYSTEM'],
     ];
 

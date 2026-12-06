@@ -118,7 +118,7 @@ class CoverageEngine
             'coverage_start' => $this->coverageStart($member, $dependent, $ms['subscription'], $version),
             'emergency' => (bool) ($opt['emergency'] ?? false), 'accident' => (bool) ($opt['accident'] ?? false),
             'exceptions' => $this->exceptions($member, $dependent, $date),
-            'consumed' => fn (CoverageLimit $l, CoverageRule $r) => $this->consumed($l, $member, $dependent, $date, $version, $opt['exclude_prestation'] ?? null),
+            'consumed' => fn (CoverageLimit $l, CoverageRule $r) => $this->consumed($l, $member, $dependent, $date, $version, $opt['exclude_prestation'] ?? null, $opt['hospital_stay_id'] ?? null),
             'excluded' => (int) ($opt['excluded_minor'] ?? 0),
             'skip_authorization' => (bool) ($opt['skip_authorization'] ?? false),
             'authorization' => fn (CoverageRule $r) => $this->authorizationFor($member, $dependent, $act, $r, $date, $providerId, $opt['preauthorization_id'] ?? null),
@@ -398,14 +398,20 @@ class CoverageEngine
      *
      * @return array{0:int,1:int}
      */
-    public function consumed(CoverageLimit $l, Member $member, ?Dependent $dependent, string $date, GuaranteeVersion $version, ?int $excludePrestation = null): array
+    public function consumed(CoverageLimit $l, Member $member, ?Dependent $dependent, string $date, GuaranteeVersion $version, ?int $excludePrestation = null, ?int $stayId = null): array
     {
+        // Plafond « par séjour » (lot P4, 2026-12-13) : consommation = soins du MÊME séjour hospitalier.
+        // Soins sans séjour : chaque prise en charge compte comme un séjour à part (rien de consommé).
+        if ($l->scope === 'stay' && ! $stayId) {
+            return [0, 0];
+        }
         $d = Carbon::parse($date);
         $q = Prestation::query()->whereIn('status', self::CONSUMING)
             ->when($excludePrestation, fn ($w) => $w->where('id', '!=', $excludePrestation))
             ->whereHas('careClaim', fn ($w) => $w->where('member_id', $member->id)
                 ->when($l->holder === 'beneficiary', fn ($x) => $dependent ? $x->where('dependent_id', $dependent->id) : $x->whereNull('dependent_id')));
         match ($l->scope) {
+            'stay'  => $q->where('hospital_stay_id', $stayId),
             'day'   => $q->whereDate('care_date', $d->toDateString()),
             'month' => $q->whereYear('care_date', $d->year)->whereMonth('care_date', $d->month),
             default => $q->whereYear('care_date', $d->year),

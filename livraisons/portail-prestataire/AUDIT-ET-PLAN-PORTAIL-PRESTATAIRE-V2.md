@@ -36,7 +36,7 @@ Le portail n'est pas une application séparée. C'est un espace du back-office d
 | A6 | Convention arrivée à échéance : le prestataire ne pouvait plus facturer des soins faits et validés pendant la convention. | Moyenne | **Corrigé** : facturation des soins déjà validés possible tant que la mutuelle n'a pas suspendu la convention |
 | A7 | Un établissement désactivé dans le registre central gardait l'usage du portail. | Moyenne | **Corrigé** |
 | A8 | `copay_rate` (ticket modérateur) est enregistré mais jamais utilisé : la part patient = total − part mutuelle. | Info | **Affiché (phase 3)** à la vérification et dans l'estimation ; le calcul reste fondé sur le taux de couverture (aucun taux inventé) |
-| A9 | Plafond « par séjour » traité comme « par acte ». | Info | Phase 4 (hospitalisation) |
+| A9 | Plafond « par séjour » traité comme « par acte ». | Info | **Corrigé (13/12/2026)** : soins rattachés à un séjour hospitalier, plafond appliqué à l'ensemble du séjour |
 | A10 | Le montant déclaré n'est pas comparé au tarif conventionnel de l'acte (`act_types.tariff_minor`). | Moyenne | **Corrigé (phase 3)** : signal « montant supérieur au tarif » (à examiner), avertissement dans l'estimation, jamais de correction automatique |
 | A11 | Une déclaration du portail = une prise en charge = une facture : pas de regroupement par bordereau. | Info | Phase 5 — corrigé le 26/11/2026 |
 | A12 | Le statut `controlled` des prestations existe mais n'est jamais posé. | Info | Phase 4 (circuit d'accord préalable) |

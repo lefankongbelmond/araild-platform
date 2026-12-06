@@ -218,6 +218,9 @@
                 <a href="{{ route('portal.declare', $result['check']->id) }}" class="inline-block rounded-md bg-pine px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy">{{ __('Déclarer une prise en charge') }}</a>
                 <a href="{{ route('portal.pharmacy', $result['check']->id) }}" class="inline-block rounded-md border border-pine px-5 py-2.5 text-sm font-semibold text-pine hover:bg-mist">{{ __('Délivrer une ordonnance') }}</a>
                 <a href="{{ route('portal.preauth.create', $result['check']->id) }}" class="inline-block rounded-md border border-ink/15 px-5 py-2.5 text-sm font-semibold text-ink/80 hover:bg-mist">{{ __('Demander un accord préalable') }}</a>
+                @if (Route::has('portal.stays.create') && \App\Services\Tenant\HospitalStayService::ready())
+                  <a href="{{ route('portal.stays.create', $result['check']->id) }}" class="inline-block rounded-md border border-ink/15 px-5 py-2.5 text-sm font-semibold text-ink/80 hover:bg-mist">{{ __('Ouvrir un séjour (hospitalisation)') }}</a>
+                @endif
               </div>
               <p class="mt-2 text-xs text-ink/50">{{ __('Déclaration possible pendant 12 heures à partir de cette vérification.') }}</p>
             @else<p class="text-xs text-ink/50">{{ __('Votre rôle dans l’établissement ne comprend pas la déclaration des soins.') }}</p>@endif

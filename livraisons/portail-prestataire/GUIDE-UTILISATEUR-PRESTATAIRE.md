@@ -217,3 +217,19 @@ Vous ne voyez que les avis utiles à votre rôle : par exemple, un médecin ne v
 - **Décision** : la mutuelle accepte ou refuse la réclamation ; un refus est toujours motivé. Si une correction est accordée, elle apparaît ensuite dans la facture (ligne revue, paiement).
 - **Retrait** : tant qu'elle est en cours, vous pouvez retirer votre réclamation.
 - **Pas d'information médicale** : n'écrivez jamais de diagnostic ou de traitement dans un message ; indiquez seulement les références (facture, n° de prestation, date des soins).
+
+## 14. Hospitalisations (depuis le 13/12/2026)
+
+1. **Vérifiez les droits** du patient, puis choisissez **Ouvrir un séjour (hospitalisation)**.
+2. Indiquez :
+   - la personne hospitalisée ;
+   - le type de séjour (hospitalisation complète ou de jour) ;
+   - la date d'entrée (jusqu'à 30 jours en arrière) ;
+   - « Admission en urgence » si c'est le cas.
+
+   **N'indiquez aucun diagnostic.**
+3. Sur la fiche du séjour (**Hospitalisations** dans le menu), **déclarez les soins** au fur et à mesure ou à la sortie. Ils sont datés entre l'entrée et la sortie. Le plafond « par séjour » de la garantie s'applique à leur ensemble.
+4. **Enregistrez la sortie.** Une hospitalisation de jour se termine le jour de l'entrée. Vous avez ensuite 30 jours pour déclarer les derniers soins.
+5. Un séjour ouvert par erreur et sans soins peut être **annulé** avec un motif.
+
+La facturation ne change pas : les soins validés par la mutuelle se facturent dans « Mes factures ».
