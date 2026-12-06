@@ -35,5 +35,14 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - « Mes espaces » : `SpaceService::openSessions` (kind `organization`), `linkOpenSession`, `openUrl` ; `AccountLink::KINDS['organization']` ; `/se-connecter` : carte « Fédération ou entreprise ».
 - Libellés des rôles dans `TranslatableLabels::extra()`.
 
-## 8. Suite (phase 4)
-F2 tableau de bord agrégé de la fédération (seuil de confidentialité), F3 missions de supervision, E1–E3 entreprise (contrat collectif dans la mutuelle, espace RH, tableau de bord RH).
+## 8. Indicateurs du réseau (lot F2, VERSION 2026.12.17)
+- Routes `org.indicators` (`/espace-organisation/indicateurs?annee=AAAA`) et `org.indicators.export` (`?format=csv`, sinon .xlsx via `App\Support\SimpleXlsx`, repli CSV si l'extension zip manque) : fédération, tous les rôles. Menu « Indicateurs du réseau ».
+- `App\Services\Organization\FederationIndicatorsService::build($org, $year)` : mutuelles dont le lien `federation_member` est `active` ; pour chacune, `PilotageService::build(1er janvier, aujourd'hui ou 31/12, [])` exécuté DANS la mutuelle (`$mutual->run()`), mêmes définitions que son tableau de pilotage. Seuls des totaux sortent : adhérents couverts (actifs + suspendus), bénéficiaires, en attente ; cotisations attendues / réglées sur la période / encaissées / arriérés ; prestations validées, en attente, facturé, pris en charge, tickets modérateurs ; évolution mensuelle. Rien sur les formules, garanties, prestataires, pharmacie, plafonds ni adhérents.
+- **Seuil `THRESHOLD = 10`** adhérents couverts : en dessous, ligne `state = masked`, aucun chiffre, et EXCLUE des totaux (pas de déduction par soustraction). Mutuelle illisible : `state = error`, exclue, `report()`.
+- Totaux : effectifs additionnés ; montants **par devise** (`by_currency[currency_id]`), jamais additionnés entre devises ni convertis. Taux = `rate(num, den)` (une décimale, null si dénominateur nul) : recouvrement = réglé sur échéances de la période ÷ attendu ; sinistralité = pris en charge ÷ encaissé.
+- Cache fichier 300 s, clé `org.fed.{id}.{année}` (`forget()`), années = courante et deux précédentes.
+- Transparence : la page « Affiliations » de la mutuelle explique ce que la fédération voit et le seuil.
+- Tests `IndicateursFederationTest` (2).
+
+## 9. Suite (phase 4)
+F3 missions de supervision, E1–E3 entreprise (contrat collectif dans la mutuelle, espace RH, tableau de bord RH).

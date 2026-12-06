@@ -14,7 +14,7 @@
       <label class="block text-sm font-medium">{{ __('E-mail (identifiant)') }}<input type="email" name="email" required maxlength="180" value="{{ old('email') }}" class="{{ $f }}"></label>
       <label class="block text-sm font-medium">{{ __('Téléphone') }}<input name="phone" maxlength="30" value="{{ old('phone') }}" class="{{ $f }}"></label>
       <label class="block text-sm font-medium">{{ __('Rôle') }}<select name="role" class="{{ $f }}">@foreach ($roles as $k => $v)<option value="{{ $k }}" @selected(old('role') === $k)>{{ __($v) }}</option>@endforeach</select></label>
-      <div class="sm:col-span-2 lg:col-span-3"><button class="rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Ajouter') }}</button>
+      <div class="sm:col-span-2"><button class="rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Ajouter') }}</button>
         <p class="mt-2 text-xs text-ink/50">{{ __('Un mot de passe provisoire est généré et affiché une seule fois. Si la personne a déjà un compte d’organisation, elle est simplement rattachée.') }}</p></div>
     </form>
   </x-tenant.panel>
@@ -45,7 +45,7 @@
               </form>
             </div>
             @unless ($isMe)
-              <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                 <form method="POST" action="{{ route('org.team.toggle', $mb->id) }}">@csrf
                   <button class="text-sm {{ $mb->active ? 'text-clay' : 'text-pine' }} hover:underline">{{ $mb->active ? __('Désactiver l’accès') : __('Rétablir l’accès') }}</button></form>
                 <form method="POST" action="{{ route('org.team.password', $mb->id) }}" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Créer un nouveau mot de passe provisoire pour cette personne ?')) }})">@csrf

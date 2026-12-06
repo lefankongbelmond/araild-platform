@@ -36,7 +36,7 @@
     @endforeach
   </div>
   <div class="relative overflow-x-auto">
-  <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Évolution mensuelle : {{ implode(', ', array_column($series, 0)) }}. Valeurs détaillées dans le tableau ci-dessous."
+  <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="{{ __('Évolution mensuelle : :series. Valeurs détaillées dans le tableau ci-dessous.', ['series' => implode(', ', array_column($series, 0))]) }}"
        style="display:block;width:100%;min-width:560px;height:auto;margin-top:8px;font-family:inherit">
     @for ($v = 0; $v <= $top; $v += $step)
       <line x1="{{ $L }}" x2="{{ $W - 8 }}" y1="{{ $y($v) }}" y2="{{ $y($v) }}" stroke="#E6E8EC" stroke-width="1"/>

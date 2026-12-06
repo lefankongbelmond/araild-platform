@@ -9,6 +9,7 @@
   $nav = [
     __('Mon organisation') => [
       ['org.dashboard', __('Tableau de bord'), 'chart'],
+      ['org.indicators', __('Indicateurs du réseau'), 'pie'],
       ['org.mutuals', __('Mutuelles affiliées'), 'library'],
     ],
     __('Gestion') => [

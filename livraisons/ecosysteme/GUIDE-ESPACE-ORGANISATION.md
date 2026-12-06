@@ -30,7 +30,21 @@ Une même personne peut appartenir à plusieurs organisations : un sélecteur «
 ## 4. Ce que contient l'espace aujourd'hui
 - **Tableau de bord** : nombre de mutuelles affiliées (fédération), affiliations en attente, membres de l'équipe.
 - **Mutuelles affiliées** (fédération seulement) : nom, localisation et statut de chaque affiliation. Une affiliation est demandée par l'équipe MX-CONNECT et ne devient effective qu'avec **l'accord de la mutuelle**.
-- **Aucune donnée d'adhérent ni de santé** n'est visible dans cet espace. Les indicateurs agrégés des fédérations arriveront au lot F2, toujours sans donnée individuelle.
+- **Indicateurs du réseau** (fédération seulement, tous les rôles) : voir § 4 bis.
+- **Aucune donnée d'adhérent ni de santé** n'est visible dans cet espace.
+
+## 4 bis. Indicateurs du réseau (fédération)
+Menu **Indicateurs du réseau** :
+- **Année** : l'année en cours (du 1er janvier à aujourd'hui) ou l'une des deux précédentes.
+- **Chiffres** de chaque mutuelle affiliée (affiliation acceptée par la mutuelle), calculés dans la mutuelle avec les mêmes définitions que son propre tableau de pilotage :
+  - adhérents couverts (dont suspendus) et bénéficiaires (adhérents et ayants droit) ;
+  - cotisations attendues, taux de recouvrement, cotisations encaissées, arriérés ;
+  - montant facturé, pris en charge par les mutuelles, tickets modérateurs, sinistralité ;
+  - évolution mois par mois (graphique et tableau).
+- **Montants par devise** : jamais additionnés entre devises ni convertis.
+- **Confidentialité** : une mutuelle de **moins de 10 adhérents** est affichée sans aucun chiffre et n'est pas comptée dans les totaux.
+- **Export** Excel ou CSV : une feuille de synthèse et une ligne par mutuelle.
+- Les chiffres sont recalculés toutes les 5 minutes au plus.
 
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :

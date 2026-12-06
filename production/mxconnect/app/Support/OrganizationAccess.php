@@ -35,6 +35,8 @@ final class OrganizationAccess
         'org.settings.update'=> ['federation' => '*', 'employer' => '*'],
         'org.settings.password' => ['federation' => '*', 'employer' => '*'],
         'org.mutuals'        => ['federation' => '*'],
+        'org.indicators'     => ['federation' => '*'],
+        'org.indicators.export' => ['federation' => '*'],
         'org.team'           => ['federation' => ['admin'], 'employer' => ['admin']],
         'org.team.store'     => ['federation' => ['admin'], 'employer' => ['admin']],
         'org.team.update'    => ['federation' => ['admin'], 'employer' => ['admin']],

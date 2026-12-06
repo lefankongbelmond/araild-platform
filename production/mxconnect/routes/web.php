@@ -150,6 +150,8 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('/', [$space, 'dashboard'])->name('dashboard');
         Route::post('organisation-en-cours', [$space, 'switch'])->name('switch');
         Route::get('mutuelles', [$space, 'mutuals'])->name('mutuals');
+        Route::get('indicateurs', [$space, 'indicators'])->name('indicators')->middleware('throttle:30,1');
+        Route::get('indicateurs/export', [$space, 'exportIndicators'])->name('indicators.export')->middleware('throttle:10,1');
 
         $team = \App\Http\Controllers\Organization\TeamController::class;
         Route::get('equipe', [$team, 'index'])->name('team');

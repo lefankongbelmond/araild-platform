@@ -21,8 +21,11 @@
     <h2 class="text-lg font-bold text-[#0B1F3A]">{{ __('Ce que contient cet espace aujourd’hui') }}</h2>
     @if ($fed)
       <p class="mt-1 text-sm text-ink/60">{{ __('La liste de vos mutuelles affiliées et la gestion de votre équipe. Les affiliations sont demandées par l’équipe MX-CONNECT et ne deviennent effectives qu’avec l’accord de chaque mutuelle.') }}</p>
-      <p class="mt-2 text-sm text-ink/60">{{ __('Les indicateurs agrégés de votre réseau (adhésions, cotisations, prestations) seront ajoutés dans une prochaine version, sans jamais montrer de donnée individuelle d’adhérent.') }}</p>
-      @if (OrganizationAccess::can('org.mutuals'))<a href="{{ route('org.mutuals') }}" class="mt-4 inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir les mutuelles affiliées') }}</a>@endif
+      <p class="mt-2 text-sm text-ink/60">{{ __('Les indicateurs du réseau rassemblent les chiffres agrégés de vos mutuelles (adhésions, cotisations, prestations, sinistralité), sans aucune donnée individuelle d’adhérent. Une mutuelle de moins de :n adhérents n’y est pas chiffrée.', ['n' => \App\Services\Organization\FederationIndicatorsService::THRESHOLD]) }}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        @if (OrganizationAccess::can('org.indicators'))<a href="{{ route('org.indicators') }}" class="inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir les indicateurs du réseau') }}</a>@endif
+        @if (OrganizationAccess::can('org.mutuals'))<a href="{{ route('org.mutuals') }}" class="inline-block rounded-md border border-ink/15 px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-mist">{{ __('Voir les mutuelles affiliées') }}</a>@endif
+      </div>
     @else
       <p class="mt-1 text-sm text-ink/60">{{ __('La gestion de votre équipe. Le suivi du contrat collectif de vos salariés avec leur mutuelle (salariés couverts, demandes d’ajout ou de retrait, appels de cotisation) sera ajouté dans une prochaine version.') }}</p>
     @endif

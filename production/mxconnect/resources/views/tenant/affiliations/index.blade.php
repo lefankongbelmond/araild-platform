@@ -15,7 +15,7 @@
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay">{{ $errors->first() }}</div>@endif
 
   <div class="mt-6 rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/70">
-    {{ __('Une affiliation ne donne à la fédération AUCUN accès à vos adhérents ni à leurs soins. Elle pourra seulement consulter des chiffres agrégés de la mutuelle (par exemple le nombre d’adhérents ou le taux de recouvrement), quand ce service sera ouvert. Vous pouvez mettre fin à une affiliation à tout moment.') }}
+    {{ __('Une affiliation ne donne à la fédération AUCUN accès à vos adhérents ni à leurs soins. Tant qu’elle est en vigueur, la fédération consulte seulement des chiffres agrégés de votre mutuelle (adhérents, cotisations, prestations, sinistralité), calculés comme dans votre tableau de pilotage, et rien du tout tant que votre mutuelle compte moins de :n adhérents. Vous pouvez mettre fin à une affiliation à tout moment.', ['n' => \App\Services\Organization\FederationIndicatorsService::THRESHOLD]) }}
   </div>
 
   @if ($links->isEmpty())
