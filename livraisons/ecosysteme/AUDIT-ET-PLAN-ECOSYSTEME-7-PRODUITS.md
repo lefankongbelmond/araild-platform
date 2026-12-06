@@ -276,7 +276,7 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 |---|---|---|
 | Phase 1 | Audit et plan (ce document) | Fait (06/12/2026) |
 | Phase 2 · S1 | Rôles et droits du super-admin : matrice `NetworkAccess`, 6 rôles, « Équipe du réseau », mot de passe provisoire, page d'arrivée par rôle, double authentification pour tous | Fait (VERSION 2026.12.06, `LISEZMOI-20261206.md`) |
-| Phase 2 · S2 | Organisations centrales typées (fédération, entreprise, partenaire) et appartenances | À faire |
+| Phase 2 · S2 | Organisations centrales typées (fédération, entreprise, partenaire), fiche et historique ; affiliation d'une mutuelle à une fédération, effective seulement avec l'accord de la mutuelle (Paramètres → Affiliations) | Fait (VERSION 2026.12.07, `LISEZMOI-20261207.md`). Reste pour plus tard : comptes de personnes rattachés à une organisation (avec S4), ce que la fédération consulte (phase 4) |
 | Phase 2 · S3 | Catalogue des produits et modules, abonnements multi-produits, contrôle d'accès, lecture seule en cas de suspension | À faire |
 | Phase 2 · S4 | Sélecteur « Mes espaces » et page d'accueil par produit ; multilingue M5 (super-admin) | À faire |
 

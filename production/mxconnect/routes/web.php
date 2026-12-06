@@ -152,6 +152,14 @@ Route::middleware('auth:network')->group(function () {
         Route::post('mon-mot-de-passe', [\App\Http\Controllers\Network\TeamController::class, 'updatePassword'])->name('account.password.update')->middleware('throttle:5,1');
 
         Route::get('mutuelles', [MutualController::class, 'index'])->name('mutuals.index');
+        // Organisations du réseau et affiliations des mutuelles (écosystème, lot S2 — 2026-12-07)
+        Route::get('organisations', [\App\Http\Controllers\Network\OrganizationController::class, 'index'])->name('organizations.index');
+        Route::post('organisations', [\App\Http\Controllers\Network\OrganizationController::class, 'store'])->name('organizations.store');
+        Route::get('organisations/{organization}', [\App\Http\Controllers\Network\OrganizationController::class, 'show'])->name('organizations.show')->whereNumber('organization');
+        Route::post('organisations/{organization}', [\App\Http\Controllers\Network\OrganizationController::class, 'update'])->name('organizations.update')->whereNumber('organization');
+        Route::post('organisations/{organization}/statut', [\App\Http\Controllers\Network\OrganizationController::class, 'status'])->name('organizations.status')->whereNumber('organization');
+        Route::post('organisations/{organization}/affiliations', [\App\Http\Controllers\Network\OrganizationController::class, 'requestLink'])->name('organizations.links.request')->whereNumber('organization');
+        Route::post('organisations/affiliations/{link}/fin', [\App\Http\Controllers\Network\OrganizationController::class, 'endLink'])->name('organizations.links.end')->whereNumber('link');
         // Application Android (2026-11-09) : documents légaux, retours bêta, réglages
         Route::get('android/documents', [\App\Http\Controllers\Network\AndroidAdminController::class, 'legal'])->name('android.legal');
         Route::post('android/documents', [\App\Http\Controllers\Network\AndroidAdminController::class, 'saveLegal'])->name('android.legal.save');

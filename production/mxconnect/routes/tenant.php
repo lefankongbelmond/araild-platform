@@ -215,6 +215,10 @@ Route::middleware([
         Route::get('parametres', [\App\Http\Controllers\Tenant\SettingsController::class, 'index'])->name('settings.index');
         Route::get('parametres/identite', [\App\Http\Controllers\Tenant\SettingsController::class, 'identity'])->name('settings.identity');
         Route::put('parametres/identite', [\App\Http\Controllers\Tenant\SettingsController::class, 'updateIdentity'])->name('settings.identity.update');
+        // Affiliations à une fédération (écosystème, lot S2 — 2026-12-07)
+        Route::get('parametres/affiliations', [\App\Http\Controllers\Tenant\AffiliationController::class, 'index'])->name('affiliations.index');
+        Route::post('parametres/affiliations/{link}/decision', [\App\Http\Controllers\Tenant\AffiliationController::class, 'decide'])->name('affiliations.decide')->whereNumber('link');
+        Route::post('parametres/affiliations/{link}/fin', [\App\Http\Controllers\Tenant\AffiliationController::class, 'end'])->name('affiliations.end')->whereNumber('link');
         Route::get('parametres/antennes', [AntennaController::class, 'index'])->name('antennas.index');
         Route::post('parametres/antennes', [AntennaController::class, 'store'])->name('antennas.store');
         Route::put('parametres/antennes/{antenna}', [AntennaController::class, 'update'])->name('antennas.update');

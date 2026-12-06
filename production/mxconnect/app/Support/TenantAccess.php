@@ -166,6 +166,9 @@ class TenantAccess
             'settings.index'          => self::STAFF,     // page « Paramètres » en cartes : chaque carte filtrée par son propre droit (2026-11-30)
             'settings.identity'       => [$A],            // fiche « Identité et langue » : administrateur seul
             'settings.identity.update' => [$A],
+            'affiliations.index'      => [$A, $C, $U],    // affiliations à une fédération (lot S2, 2026-12-07) : lecture
+            'affiliations.decide'     => [$A],            // accepter / refuser / mettre fin : administrateur seul
+            'affiliations.end'        => [$A],
             'guarantees.index'        => [$A, $E, $C, $B, $T],
             'guarantees.show'         => [$A, $E, $C, $B, $T],
             'antennas.index'          => [$A, $E, $C, $B, $T],

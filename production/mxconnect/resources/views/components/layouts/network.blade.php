@@ -10,6 +10,9 @@
           ['network.health.index', __('Santé des espaces'), 'pulse', 'network.health.*'],
           ['network.consolidation.index', __('Consolidation'), 'chart', 'network.consolidation.*'],
       ],
+      __('Organisations') => [
+          ['network.organizations.index', __('Fédérations, employeurs, partenaires'), 'network', 'network.organizations.*'],
+      ],
       __('Commercial') => [
           ['network.billing.index', __('Facturation'), 'receipt', 'network.billing.index'],
           ['network.billing.plans', __('Plans et tarifs'), 'tag', 'network.billing.plans*'],
@@ -58,6 +61,7 @@
       'coins' => '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4"/>',
       'language' => '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
       'phone' => '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+      'network' => '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4M12 12l-5 4.5M12 12l5 4.5"/>',
       'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
       'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
       'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',

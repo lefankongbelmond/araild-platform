@@ -38,6 +38,7 @@ class TenantNav
     /** Écrans sans entrée propre dans le menu : entrée à mettre en évidence. */
     public const ACTIVE_ALIASES = [
         'settings.identity' => 'settings.index',
+        'affiliations.index' => 'settings.index',
         'accounting.ledger' => 'accounting.balance',
         'accounting.income' => 'accounting.balance',
         'accounting.sheet'  => 'accounting.balance',

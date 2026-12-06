@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Http\Controllers\Network;
+
+use App\Http\Controllers\Controller;
+use App\Models\Central\Country;
+use App\Models\Central\Mutual;
+use App\Models\Central\Organization;
+use App\Models\Central\OrganizationMutualLink;
+use App\Services\OrganizationRefusal;
+use App\Services\OrganizationService;
+use App\Support\NetworkAccess;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Organisations du réseau (écosystème, phase 2, lot S2 — 2026-12-07) : fédérations ou réseaux
+ * mutualistes, entreprises ou employeurs, partenaires commerciaux. Base des futurs produits
+ * MX-CONNECT FEDERATION, ENTREPRISE et PARTNERS.
+ * Droits (NetworkAccess) : consultation S/A/SEC/AN ; création, modification, suspension et
+ * demandes d'affiliation S/A. L'affiliation ne devient effective qu'avec l'accord de la mutuelle.
+ */
+class OrganizationController extends Controller
+{
+    public function __construct(private OrganizationService $service)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $type = $request->query('type');
+        $type = array_key_exists((string) $type, Organization::TYPES) ? $type : null;
+        $q = trim((string) $request->query('q', ''));
+
+        $orgs = Organization::with('country')
+            ->withCount(['links as active_links_count' => fn ($l) => $l->where('status', 'active'),
+                'links as pending_links_count' => fn ($l) => $l->where('status', 'requested')])
+            ->when($type, fn ($b) => $b->where('type', $type))
+            ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('name', 'like', '%' . $q . '%')->orWhere('short_name', 'like', '%' . $q . '%')))
+            ->orderBy('name')->paginate(30)->withQueryString();
+
+        $counts = Organization::selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type');
+
+        return view('network.organizations.index', [
+            'orgs' => $orgs, 'type' => $type, 'q' => $q, 'counts' => $counts,
+            'countries' => Country::where('active', true)->orderBy('name')->get(['id', 'name']),
+            'canEdit' => NetworkAccess::can($request->user('network'), 'network.organizations.store'),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+        $by = $request->user('network');
+        $org = new Organization($data + ['status' => 'active', 'created_by' => $by->id]);
+        $org->log('created', $by->name);
+        $org->save();
+
+        return redirect()->route('network.organizations.show', $org->id)->with('success', __('Organisation enregistrée.'));
+    }
+
+    public function show(Request $request, int $organization)
+    {
+        $org = Organization::with('country')->findOrFail($organization);
+        $links = OrganizationMutualLink::with('mutual')->where('organization_id', $org->id)
+            ->orderByRaw("case status when 'requested' then 0 when 'active' then 1 else 2 end")->orderByDesc('id')->get();
+        $busy = $links->whereIn('status', ['requested', 'active'])->pluck('mutual_id')->all();
+
+        return view('network.organizations.show', [
+            'org' => $org, 'links' => $links,
+            'mutuals' => Mutual::where('status', 'approved')->whereNotIn('id', $busy)->orderBy('name')->get(['id', 'name']),
+            'countries' => Country::where('active', true)->orderBy('name')->get(['id', 'name']),
+            'canEdit' => NetworkAccess::can($request->user('network'), 'network.organizations.update'),
+        ]);
+    }
+
+    public function update(Request $request, int $organization)
+    {
+        $org = Organization::findOrFail($organization);
+        $data = $this->validated($request, $org);
+        $org->fill($data);
+        if ($org->isDirty()) {
+            $org->log('updated', $request->user('network')->name, implode(', ', array_keys($org->getDirty())));
+            $org->save();
+        }
+
+        return back()->with('success', __('Fiche de l’organisation enregistrée.'));
+    }
+
+    public function status(Request $request, int $organization)
+    {
+        $org = Organization::findOrFail($organization);
+        $data = $request->validate(['status' => ['required', Rule::in(array_keys(Organization::STATUSES))], 'note' => ['nullable', 'string', 'max:500']]);
+
+        try {
+            $this->service->setStatus($org, $data['status'], $request->user('network')->name, $data['note'] ?? null);
+        } catch (OrganizationRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', $data['status'] === 'suspended' ? __('Organisation suspendue.') : __('Organisation réactivée.'));
+    }
+
+    public function requestLink(Request $request, int $organization)
+    {
+        $org = Organization::findOrFail($organization);
+        $data = $request->validate(['mutual_id' => ['required', 'string', 'max:64'], 'note' => ['nullable', 'string', 'max:1000']]);
+        $mutual = Mutual::find($data['mutual_id']);
+        if (! $mutual) {
+            return back()->with('error', __('Mutuelle introuvable.'));
+        }
+
+        try {
+            $this->service->requestAffiliation($org, $mutual, $request->user('network')->name, $data['note'] ?? null);
+        } catch (OrganizationRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Demande d’affiliation envoyée : elle sera effective quand l’administrateur de :mutual l’aura acceptée.', ['mutual' => $mutual->name]));
+    }
+
+    public function endLink(Request $request, int $link)
+    {
+        $l = OrganizationMutualLink::findOrFail($link);
+        $data = $request->validate(['note' => ['required', 'string', 'min:5', 'max:500']], ['note.*' => __('Indiquez le motif (5 caractères au moins).')]);
+
+        try {
+            $this->service->end($l, $request->user('network')->name, $data['note']);
+        } catch (OrganizationRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Affiliation terminée.'));
+    }
+
+    private function validated(Request $request, ?Organization $org = null): array
+    {
+        $rules = [
+            'name' => ['required', 'string', 'max:180'],
+            'short_name' => ['nullable', 'string', 'max:40'],
+            'level' => ['nullable', Rule::in(array_keys(Organization::LEVELS))],
+            'country_id' => ['nullable', 'integer', Rule::exists('central.countries', 'id')],
+            'region' => ['nullable', 'string', 'max:120'],
+            'department' => ['nullable', 'string', 'max:120'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'registration_number' => ['nullable', 'string', 'max:120'],
+            'contact_name' => ['nullable', 'string', 'max:160'],
+            'contact_email' => ['nullable', 'email', 'max:180'],
+            'contact_phone' => ['nullable', 'string', 'max:30'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ];
+        // Le type est fixé à la création (il détermine le produit) : il ne change pas ensuite.
+        if (! $org) {
+            $rules['type'] = ['required', Rule::in(array_keys(Organization::TYPES))];
+        }
+        $data = $request->validate($rules, ['type.in' => __('Choisissez un type de la liste.'), 'contact_email.email' => __('Adresse e-mail invalide.')]);
+
+        return array_map(fn ($v) => is_string($v) ? (trim($v) === '' ? null : trim($v)) : $v, $data);
+    }
+}

@@ -58,6 +58,12 @@ class TranslatableLabels
         [\App\Http\Controllers\Provider\EstablishmentController::class, 'DAYS'],
         // Équipe du réseau (écosystème, phase 2, lot S1)
         [\App\Support\NetworkAccess::class, 'ROLES'],
+        // Organisations et affiliations (lot S2, 2026-12-07)
+        [\App\Models\Central\Organization::class, 'TYPES'],
+        [\App\Models\Central\Organization::class, 'LEVELS'],
+        [\App\Models\Central\Organization::class, 'STATUSES'],
+        [\App\Models\Central\OrganizationMutualLink::class, 'STATUSES'],
+        [\App\Models\Central\OrganizationMutualLink::class, 'KINDS'],
     ];
 
     /** Tous les textes (chaînes) de ces listes, à plat et sans doublon. */

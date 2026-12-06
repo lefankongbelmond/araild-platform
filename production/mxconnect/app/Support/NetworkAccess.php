@@ -28,11 +28,11 @@ final class NetworkAccess
     /** Rôles du réseau : libellé et description (affichés dans « Équipe du réseau »). */
     public const ROLES = [
         self::S   => ['Super administrateur MX-CONNECT', 'Tous les écrans, la configuration technique et l’équipe du réseau.'],
-        self::A   => ['Administrateur ARAILD', 'Mutuelles (création, agrément, suspension), réseau social, applications, démonstrations, consolidation.'],
-        self::SEC => ['Administrateur sécurité', 'Consultation des mutuelles, de la consolidation et de la configuration.'],
+        self::A   => ['Administrateur ARAILD', 'Mutuelles (création, agrément, suspension), organisations et affiliations, réseau social, applications, démonstrations, consolidation.'],
+        self::SEC => ['Administrateur sécurité', 'Consultation des mutuelles, des organisations, de la consolidation et de la configuration.'],
         self::M   => ['Modérateur communautaire', 'Signalements, pages, comptes suspendus, sponsorisations, projets, réglages du réseau social.'],
         self::COM => ['Administrateur commercial', 'Abonnements, factures, plans et tarifs, demandes de démonstration.'],
-        self::AN  => ['Analyste', 'Lecture seule : liste des mutuelles et consolidation du réseau.'],
+        self::AN  => ['Analyste', 'Lecture seule : mutuelles, organisations et consolidation du réseau.'],
     ];
 
     /** Rôles qu'un compte peut recevoir depuis l'écran « Équipe du réseau ». */
@@ -64,6 +64,10 @@ final class NetworkAccess
             'network.health.*'              => [$S],
             'network.dr.*'                  => [$S],
             'network.consolidation.*'       => [$S, $A, $SEC, $AN],
+            // Organisations : fédérations, employeurs, partenaires (lot S2, 2026-12-07)
+            'network.organizations.index'   => [$S, $A, $SEC, $AN],
+            'network.organizations.show'    => [$S, $A, $SEC, $AN],
+            'network.organizations.*'       => [$S, $A],
             // Commercial
             'network.billing.*'             => [$S, $COM],
             'network.demos.*'               => [$S, $A, $COM],

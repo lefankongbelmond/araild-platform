@@ -8,6 +8,8 @@
       [__('Mutuelles : rétablir l’accès administrateur, mutuelle test'), 'network.mutuals.admin'],
       [__('Santé des espaces, plan de reprise'), 'network.health.index'],
       [__('Consolidation du réseau'), 'network.consolidation.index'],
+      [__('Organisations : consulter'), 'network.organizations.index'],
+      [__('Organisations : créer, modifier, demander une affiliation'), 'network.organizations.store'],
       [__('Facturation, plans et tarifs'), 'network.billing.index'],
       [__('Demandes de démo'), 'network.demos.index'],
       [__('Réseau social : modération et réglages'), 'network.moderation.index'],
@@ -73,9 +75,9 @@
             </div>
           </div>
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <form method="POST" action="{{ route('network.team.role', $u->id) }}" class="flex flex-wrap items-center gap-2">@csrf
+            <form method="POST" action="{{ route('network.team.role', $u->id) }}" class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">@csrf
               <label class="sr-only" for="r{{ $u->id }}">{{ __('Rôle') }}</label>
-              <select id="r{{ $u->id }}" name="role" class="h-9 rounded-xl border border-ink/10 bg-white px-3 text-sm">@foreach ($roles as $k => [$label])<option value="{{ $k }}" @selected($role === $k)>{{ __($label) }}</option>@endforeach</select>
+              <select id="r{{ $u->id }}" name="role" class="h-9 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm sm:w-auto">@foreach ($roles as $k => [$label])<option value="{{ $k }}" @selected($role === $k)>{{ __($label) }}</option>@endforeach</select>
               <button class="h-9 rounded-xl bg-navy px-3 text-sm font-semibold text-white">{{ __('Enregistrer le rôle') }}</button>
             </form>
             @unless ($isMe)
