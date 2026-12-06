@@ -59,7 +59,11 @@ Route::middleware('central.only')->group(function () {
     Route::post('applications/mutuelle', [\App\Http\Controllers\AppCenter\AppCenterController::class, 'mutual'])->name('appcenter.mutual')->middleware('throttle:social-auth');
     Route::post('applications/evenement', [\App\Http\Controllers\AppCenter\AppCenterController::class, 'event'])->name('appcenter.event')->middleware('throttle:60,1');
     Route::get('applications/{key}/android.apk', [\App\Http\Controllers\AppCenter\AppCenterController::class, 'apk'])->name('appcenter.apk')->whereIn('key', ['mutuelle', 'social'])->middleware('throttle:20,1');
-    Route::get('applications/{key}/icone.png', [\App\Http\Controllers\AppCenter\AppCenterController::class, 'icon'])->name('appcenter.icon')->whereIn('key', ['mutuelle', 'social']);
+    Route::get('applications/{key}/icone.png', [\App\Http\Controllers\AppCenter\AppCenterController::class, 'icon'])->name('appcenter.icon')->whereIn('key', ['mutuelle', 'social', 'provider']);
+
+    // MX-CONNECT PRO installable (lot P6, 2026-12-15) : page d'installation et manifeste (portée /espace-prestataire).
+    Route::get('espace-prestataire/installer', [\App\Http\Controllers\AppCenter\ProviderInstallController::class, 'show'])->name('pro-app.install');
+    Route::get('espace-prestataire/app.webmanifest', [\App\Http\Controllers\AppCenter\ProviderInstallController::class, 'manifest'])->name('pro-app.manifest');
 
     // --- Espace prestataire central (Portail prestataire V2, phase 2 — 2026-11-16) ---
     // Établissements de soins : un compte par personne, rôles dans l'établissement, plusieurs
@@ -179,9 +183,9 @@ Route::middleware('auth:network')->group(function () {
         Route::post('android/reglages', [\App\Http\Controllers\Network\AndroidAdminController::class, 'saveSettings'])->name('android.settings.save');
         // App Center (2026-11-13) : applications installables, APK signé, statistiques anonymes
         Route::get('app-center', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'index'])->name('appcenter.index');
-        Route::get('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'edit'])->name('appcenter.edit')->whereIn('key', ['mutuelle', 'social']);
-        Route::post('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'update'])->name('appcenter.update')->whereIn('key', ['mutuelle', 'social']);
-        Route::post('app-center/{key}/icone', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'icon'])->name('appcenter.icon')->whereIn('key', ['mutuelle', 'social']);
+        Route::get('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'edit'])->name('appcenter.edit')->whereIn('key', ['mutuelle', 'social', 'provider']);
+        Route::post('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'update'])->name('appcenter.update')->whereIn('key', ['mutuelle', 'social', 'provider']);
+        Route::post('app-center/{key}/icone', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'icon'])->name('appcenter.icon')->whereIn('key', ['mutuelle', 'social', 'provider']);
         Route::post('app-center/{key}/apk', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'apk'])->name('appcenter.apk')->whereIn('key', ['mutuelle', 'social']);
         Route::post('app-center/{key}/apk/retirer', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'removeApk'])->name('appcenter.apk.remove')->whereIn('key', ['mutuelle', 'social']);
         Route::get('mutuelles/creer', [MutualController::class, 'create'])->name('mutuals.create');

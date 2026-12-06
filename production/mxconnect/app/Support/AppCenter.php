@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * App Center (2026-11-13) : les deux applications installables de l'écosystème et leurs
+ * App Center (2026-11-13) : les applications installables de l'écosystème et leurs
  * statistiques ANONYMES.
  *  - « mutuelle » : l'espace de gestion d'une mutuelle, installable depuis SON sous-domaine
  *    (une application par mutuelle : une application web ne couvre qu'une seule adresse) ;
- *  - « social » : le réseau social, installable depuis le domaine principal.
+ *  - « social » : le réseau social, installable depuis le domaine principal ;
+ *  - « provider » : MX-CONNECT PRO, l'espace prestataire central (portée /espace-prestataire, lot P6).
  * Statistiques : compteurs journaliers par application / événement / système / navigateur /
  * version, et une ligne par installation confirmée (empreinte d'un identifiant aléatoire tiré
  * par l'appareil). Aucun compte, aucune adresse IP, aucune donnée de santé.
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class AppCenter
 {
-    public const KEYS = ['mutuelle', 'social'];
+    public const KEYS = ['mutuelle', 'social', 'provider'];   // provider = MX-CONNECT PRO (lot P6, 2026-12-15)
     public const EVENTS = ['click_pc', 'click_android', 'prompt', 'accepted', 'dismissed', 'installed', 'launched', 'guide', 'apk_download', 'open', 'qr'];
     public const OS = ['windows', 'macos', 'linux', 'android', 'ios', 'chromeos', 'other'];
     public const BROWSERS = ['chrome', 'edge', 'firefox', 'safari', 'samsung', 'opera', 'other'];
@@ -108,6 +109,14 @@ class AppCenter
                     'Gestion des prestations et remboursements', 'Gestion des formations sanitaires partenaires',
                     'Suivi des droits des bénéficiaires', 'Gestion administrative et financière',
                     'Rapports et tableaux de bord', 'Gestion des utilisateurs et des rôles'],
+            ],
+            'provider' => [
+                'name' => 'MX-CONNECT PRO',
+                'tagline' => 'L’espace des établissements de soins conventionnés',
+                'description' => 'L’application des hôpitaux, cliniques, centres de santé, pharmacies et laboratoires conventionnés : vérification des droits des patients, prises en charge, hospitalisations, factures et avis de toutes leurs mutuelles, au même endroit.',
+                'features' => ['Vérification des droits (carte, QR code, recherche encadrée)', 'Déclaration des soins et des hospitalisations',
+                    'Accords préalables et pharmacie', 'Bordereaux, factures et suivi des paiements', 'Messages et réclamations sur les factures',
+                    'Ruptures de stock', 'Avis des mutuelles', 'Personnel et droits de l’établissement', 'Plusieurs mutuelles, un seul compte'],
             ],
             'social' => [
                 'name' => 'MX-CONNECT SOCIAL',

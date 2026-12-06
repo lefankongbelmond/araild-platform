@@ -76,6 +76,9 @@ body.ac{margin:0;background:var(--ac-bg);color:var(--ac-text);font:16px/1.55 Int
 .ac-card__visual{position:relative;height:250px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding-top:26px}
 .ac-card--mutuelle .ac-card__visual{background:linear-gradient(150deg,#E8F0FF 0%,#DDE9FF 55%,#EAF7EF 100%)}
 .ac-card--social .ac-card__visual{background:linear-gradient(150deg,#E9F7EE 0%,#E3F0FF 60%,#F1F5FF 100%)}
+/* MX-CONNECT PRO (lot P6, 2026-12-15) : 3e carte, sur toute la largeur. */
+.ac-card--provider .ac-card__visual{background:linear-gradient(150deg,#E6F6F4 0%,#E3F0FF 60%,#EEF8F3 100%)}
+@media (min-width:981px){.ac-apps .ac-card--provider{grid-column:1/-1}}
 .ac-card__visual::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1.5px dashed rgba(47,111,219,.25);top:30px;left:50%;transform:translateX(-50%);animation:ac-spin 60s linear infinite}
 @keyframes ac-spin{to{transform:translateX(-50%) rotate(360deg)}}
 .ac-laptop{position:relative;z-index:1;width:min(360px,76%);transition:transform .35s ease}

@@ -248,3 +248,17 @@ Menu **Ruptures de stock** du portail de chaque mutuelle :
 La mutuelle voit vos ruptures dès leur enregistrement, pour orienter ses adhérents.
 
 Si vous délivrez un médicament que vous avez déclaré en rupture, la mutuelle reçoit un signal à vérifier. Pensez à clore la rupture dès le retour en stock.
+
+## 16. Installer l'application MX-CONNECT PRO (depuis le 15/12/2026)
+
+L'espace prestataire s'installe comme une application, sur ordinateur ou sur Android :
+
+1. Ouvrez **https://m.araild.com/applications** (carte « MX-CONNECT PRO ») ou directement **https://m.araild.com/espace-prestataire/installer**.
+2. Touchez **INSTALLER SUR PC** ou **INSTALLER SUR ANDROID**, puis confirmez dans la fenêtre du navigateur. Si la fenêtre ne s'ouvre pas, un guide adapté à votre appareil s'affiche (avec un QR code pour passer de l'ordinateur au téléphone).
+3. L'icône **MX-CONNECT PRO** (logo avec la pastille « PRO ») apparaît sur le bureau ou l'écran d'accueil. Elle s'ouvre sur la connexion à l'espace prestataire, avec la double authentification habituelle.
+
+Bon à savoir :
+
+- MX-CONNECT PRO et MX-CONNECT SOCIAL peuvent être installées toutes les deux sur le même appareil.
+- Les pages d'une mutuelle (vérification des droits, déclarations) s'ouvrent dans la même fenêtre, avec une barre d'adresse.
+- Sans Internet, une page « Pas de connexion » s'affiche. **Aucun droit ne se vérifie hors ligne** et aucune donnée de patient n'est conservée sur l'appareil.

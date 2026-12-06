@@ -3,7 +3,8 @@
  * fenêtre NATIVE du navigateur quand elle existe, sinon guide adapté ; détection d'une
  * application déjà installée ; statistiques anonymes (aucun compte, aucune adresse IP).
  * Une application web ne s'installe QUE depuis la page dont elle dépend : le réseau social
- * depuis le domaine principal, l'espace d'une mutuelle depuis le sous-domaine de la mutuelle.
+ * depuis le domaine principal, l'espace d'une mutuelle depuis le sous-domaine de la mutuelle,
+ * l'espace prestataire (MX-CONNECT PRO) depuis /espace-prestataire/installer (portée /espace-prestataire).
  * Rien ici ne télécharge un exécutable ; l'APK Android n'est proposé que s'il a été déposé
  * et vérifié (signature officielle) dans l'espace super-admin. */
 (function () {
@@ -265,8 +266,10 @@
   });
 
   // Enregistre le service worker de l'application liée à la page (contexte sécurisé uniquement).
-  function registerWorker(url) {
-    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(url).catch(function () {});
+  // scope (facultatif) : portée plus étroite que le dossier du script. MX-CONNECT PRO (2026-12-15) s'enregistre
+  // sur « /espace-prestataire » pour ne JAMAIS remplacer le service worker du réseau social (portée « / »).
+  function registerWorker(url, scope) {
+    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(url, scope ? { scope: scope } : undefined).catch(function () {});
   }
 
   window.MXApp = { env: env, detect: detect, labels: { os: LABEL_OS, browser: LABEL_BR }, track: track, launch: launch, install: install,

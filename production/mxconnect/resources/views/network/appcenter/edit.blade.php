@@ -4,6 +4,8 @@
   <p class="mt-1 text-sm text-ink/60">
     @if ($app->key === 'mutuelle')
       {{ __('Installée depuis le sous-domaine de chaque mutuelle (page') }} <code>/installer</code>{{ __(') : chaque mutuelle a sa propre application, qui s’ouvre sur sa page de connexion.') }}
+    @elseif ($app->key === 'provider')
+      {{ __('Installée depuis') }} <code>/espace-prestataire/installer</code>{{ __(' : l’espace prestataire central, limité à /espace-prestataire (installable à côté de MX-CONNECT SOCIAL sur le même appareil).') }}
     @else
       {{ __('Installée depuis le domaine principal ; c’est aussi le contenu de l’application Android (TWA).') }}
     @endif
@@ -45,7 +47,7 @@
       <h2 class="text-base font-semibold">{{ __('Icône') }}</h2>
       <div class="mt-3 flex items-center gap-3">
         <img src="{{ route('appcenter.icon', $app->key) }}?v={{ optional($app->updated_at)->timestamp }}" alt="{{ __('Icône actuelle') }}" class="h-16 w-16 rounded-xl border border-ink/10">
-        <p class="text-ink/60">{{ $app->icon_path ? __('Icône personnalisée.') : __('Icône MX-CONNECT par défaut.') }} {{ $app->key === 'mutuelle' ? __('Utilisée sur la carte de l’App Center et dans l’application installée.') : __('Utilisée sur la carte de l’App Center.') }}</p>
+        <p class="text-ink/60">{{ $app->icon_path ? __('Icône personnalisée.') : __('Icône MX-CONNECT par défaut.') }} {{ in_array($app->key, ['mutuelle', 'provider'], true) ? __('Utilisée sur la carte de l’App Center et dans l’application installée.') : __('Utilisée sur la carte de l’App Center.') }}</p>
       </div>
       <form method="POST" action="{{ route('network.appcenter.icon', $app->key) }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-3">
         @csrf
@@ -57,6 +59,7 @@
       @endif
     </section>
 
+    @if ($app->key !== 'provider')
     <section class="rounded-lg border border-ink/10 bg-white p-5 text-sm">
       <h2 class="text-base font-semibold">{{ __('APK Android officiel (facultatif)') }}</h2>
       <p class="mt-1 text-ink/60">{{ __('Le fichier est refusé s’il n’est pas signé avec une clé déclarée dans') }} <a class="text-pine hover:underline" href="{{ route('network.android.settings') }}">{{ __('Application Android → Réglages') }}</a>{{ __('. Un APK de débogage n’est jamais publié.') }}</p>
@@ -82,5 +85,6 @@
         <div><button class="rounded-md bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-navy" @disabled(! $fingerprints)>{{ __('Vérifier et publier') }}</button></div>
       </form>
     </section>
+    @endif
   </div>
 </x-layouts.network>

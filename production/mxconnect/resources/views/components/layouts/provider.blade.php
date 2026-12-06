@@ -34,7 +34,7 @@
   $memberships = $providerMemberships ?? collect();
 @endphp
 <!DOCTYPE html>
-<html {!! \App\Support\Locales::htmlAttributes() !!}>
+<html {!! \App\Support\Locales::htmlAttributes() !!} data-app="provider" data-app-endpoint="{{ route('appcenter.event') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,6 +42,10 @@
     <meta name="robots" content="noindex">
     <title>{{ __(':title · MX-CONNECT Prestataire', ['title' => $title ?? __('Espace prestataire')]) }}</title>
     <link rel="icon" href="{{ $base }}/brand/favicon.png" type="image/png">
+    {{-- MX-CONNECT PRO installable (lot P6, 2026-12-15) : manifeste limité à /espace-prestataire. --}}
+    <meta name="theme-color" content="#0F766E">
+    <link rel="apple-touch-icon" href="{{ $base }}/brand/pro/apple-touch-icon.png">
+    @if (Route::has('pro-app.manifest'))<link rel="manifest" href="{{ route('pro-app.manifest') }}">@endif
     <link rel="preload" href="{{ $base }}/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $base }}/css/mx-tenant.css?v={{ config('mxconnect.asset_version') }}">
     @if (\App\Support\Locales::isRtl())<link rel="stylesheet" href="{{ $base }}/css/mx-rtl.css?v={{ config('mxconnect.asset_version') }}">@endif
@@ -171,5 +175,15 @@
   </div>
 @endif
 {{ $scripts ?? '' }}
+{{-- MX-CONNECT PRO : service worker sur la portée /espace-prestataire seulement (jamais « / », celle du réseau social) ;
+     ouverture en mode application comptée seulement si l'application PRO a été lancée (?source=pwa-pro). --}}
+<script src="{{ $base }}/js/mx-appcenter.js?v={{ config('mxconnect.asset_version') }}" defer></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+  if (!window.MXApp) return;
+  MXApp.registerWorker('/sw-pro.js', '/espace-prestataire');
+  try { if (/[?&]source=pwa-pro\b/.test(location.search)) sessionStorage.setItem('mx_pro_app', '1'); } catch (e) {}
+  var pro = false; try { pro = sessionStorage.getItem('mx_pro_app') === '1'; } catch (e) {}
+  if (pro) MXApp.launch('provider', document.documentElement.getAttribute('data-app-endpoint'));
+});</script>
 </body>
 </html>

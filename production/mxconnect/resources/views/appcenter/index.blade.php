@@ -1,7 +1,7 @@
 @php
   /** App Center (2026-11-13) — page publique du domaine principal. */
   $v = config('mxconnect.asset_version');
-  $mut = $apps['mutuelle'] ?? null; $soc = $apps['social'] ?? null;
+  $mut = $apps['mutuelle'] ?? null; $soc = $apps['social'] ?? null; $pro = $apps['provider'] ?? null;
   $store = \App\Support\AndroidApp::storeUrl();
   $fmtDate = fn ($a) => $a?->released_on ? $a->released_on->translatedFormat('d F Y') : null;
   $cfg = [
@@ -9,6 +9,9 @@
           'note' => $soc->guide_note, 'apk' => $apk['social'] ?? null, 'store' => $store, 'qr' => $qr['social'] ?? null] : null,
       'mutuelle' => $mut ? ['app' => 'mutuelle', 'name' => $mut->name, 'endpoint' => route('appcenter.event'), 'note' => $mut->guide_note,
           'apk' => $apk['mutuelle'] ?? null, 'store' => null, 'qr' => $qr['mutuelle'] ?? null] : null,
+      // MX-CONNECT PRO (lot P6, 2026-12-15) : s'installe depuis /espace-prestataire/installer (manifeste propre).
+      'provider' => $pro ? ['app' => 'provider', 'name' => $pro->name, 'endpoint' => route('appcenter.event'), 'note' => $pro->guide_note,
+          'apk' => null, 'store' => null, 'qr' => $qr['provider'] ?? null, 'installUrl' => route('pro-app.install')] : null,
   ];
   $ico = [
       'pc' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
@@ -68,7 +71,7 @@
 
   <div class="ac-wrap">
     <section class="ac-apps" id="applications" aria-label="{{ __('Nos applications') }}">
-      @foreach (['mutuelle' => $mut, 'social' => $soc] as $key => $app)
+      @foreach (['mutuelle' => $mut, 'social' => $soc, 'provider' => $pro] as $key => $app)
         @continue(! $app)
         <article class="ac-card ac-card--{{ $key }} @if (! $app->enabled) is-off @endif" id="{{ $key }}" data-app-card="{{ $key }}">
           <div class="ac-card__visual" aria-hidden="true">
@@ -76,6 +79,10 @@
               <span class="ac-float ac-float--a"><b style="background:#2E9E4F">✓</b> {{ __('Droits vérifiés') }}</span>
               <span class="ac-float ac-float--b"><b style="background:#2F6FDB">≡</b> {{ __('Comptes SYSCOHADA') }}</span>
               <div class="ac-laptop"><div class="ac-laptop__screen"><img src="/brand/appcenter/mutuelle-ecran.jpg" alt="" width="960" height="600" loading="lazy"></div><div class="ac-laptop__base"></div></div>
+            @elseif ($key === 'provider')
+              <span class="ac-float ac-float--a"><b style="background:#2E9E4F">✓</b> {{ __('Droits vérifiés') }}</span>
+              <span class="ac-float ac-float--b"><b style="background:#0F766E">≡</b> {{ __('Factures') }}</span>
+              <div class="ac-laptop"><div class="ac-laptop__screen"><img src="/brand/appcenter/pro-ecran.jpg" alt="" width="960" height="600" loading="lazy"></div><div class="ac-laptop__base"></div></div>
             @else
               <span class="ac-float ac-float--a"><b style="background:#E07B24">♥</b> {{ __('Réactions') }}</span>
               <span class="ac-float ac-float--b"><b style="background:#2E9E4F">✉</b> {{ __('Messagerie') }}</span>
@@ -100,6 +107,7 @@
               <span>{{ __('Version') }} <b>{{ $app->version }}</b></span>
               @if ($fmtDate($app))<span>{{ __('Mise à jour le') }} <b>{{ $fmtDate($app) }}</b></span>@endif
               @if ($key === 'mutuelle')<span>{{ __('Réservée au personnel des mutuelles') }}</span>@endif
+              @if ($key === 'provider')<span>{{ __('Réservée aux établissements de soins conventionnés') }}</span>@endif
             </div>
             <div class="ac-actions">
               <button type="button" class="ac-btn ac-btn--blue" data-install="{{ $key }}" data-target="pc" @disabled(! $app->enabled)>{!! $ico['pc'] !!} {{ __('INSTALLER SUR PC') }}</button>
@@ -108,6 +116,8 @@
             <p class="ac-muted" style="margin:0">
               @if ($key === 'social')
                 {{ __('Ou') }} <a href="{{ route('social.home') }}">{{ __('utiliser le réseau social dans le navigateur') }}</a>.
+              @elseif ($key === 'provider')
+                {{ __('Ou') }} <a href="{{ route('pro.login') }}">{{ __('se connecter à l’espace prestataire dans le navigateur') }}</a>.
               @else
                 {{ __('Déjà installée ?') }} <a href="{{ route('home.login') }}">{{ __('Se connecter à ma mutuelle') }}</a>.
               @endif
@@ -118,17 +128,17 @@
     </section>
 
     <section class="ac-sec" id="fonctionnalites">
-      <h2 class="ac-title">{{ __('Deux applications, un même écosystème') }}</h2>
+      <h2 class="ac-title">{{ __('Trois applications, un même écosystème') }}</h2>
       <p class="ac-lead">{{ __('Chaque application s’installe séparément, avec son propre nom, son icône et sa fenêtre. Vos données restent cloisonnées : chaque mutuelle n’accède qu’à ses propres données, et aucune donnée médicale ne circule sur le réseau social.') }}</p>
       <div class="ac-table-scroll">
         <table class="ac-compare">
-          <thead><tr><th scope="col"></th><th scope="col">{{ $mut?->name ?? 'MX-CONNECT MUTUELLE' }}</th><th scope="col">{{ $soc?->name ?? 'MX-CONNECT SOCIAL' }}</th></tr></thead>
+          <thead><tr><th scope="col"></th><th scope="col">{{ $mut?->name ?? 'MX-CONNECT MUTUELLE' }}</th><th scope="col">{{ $soc?->name ?? 'MX-CONNECT SOCIAL' }}</th><th scope="col">{{ $pro?->name ?? 'MX-CONNECT PRO' }}</th></tr></thead>
           <tbody>
-            <tr><td>{{ __('Pour qui') }}</td><td>{{ __('Le personnel des mutuelles de santé') }}</td><td>{{ __('Citoyens, membres, organisations, associations') }}</td></tr>
-            <tr><td>{{ __('Rôle') }}</td><td>{{ __('Gestion des mutuelles, adhérents, cotisations, prestations') }}</td><td>{{ __('Réseau social, publications et actualités') }}</td></tr>
-            <tr><td>{{ __('Suivi') }}</td><td>{{ __('Rapports, états comptables, statistiques') }}</td><td>{{ __('Messagerie, groupes et communautés') }}</td></tr>
-            <tr><td>{{ __('Sécurité') }}</td><td>{{ __('Double authentification, rôles séparés, contrôle à quatre yeux') }}</td><td>{{ __('Interactions et notifications maîtrisées, signalements') }}</td></tr>
-            <tr><td>{{ __('Adresse') }}</td><td>{{ __('Celle de votre mutuelle (votre-mutuelle.:value)', ['value' => config('mxconnect.tenant_base_domain')]) }}</td><td>{{ parse_url(config('app.url'), PHP_URL_HOST) }}</td></tr>
+            <tr><td>{{ __('Pour qui') }}</td><td>{{ __('Le personnel des mutuelles de santé') }}</td><td>{{ __('Citoyens, membres, organisations, associations') }}</td><td>{{ __('Hôpitaux, cliniques, centres de santé, pharmacies, laboratoires') }}</td></tr>
+            <tr><td>{{ __('Rôle') }}</td><td>{{ __('Gestion des mutuelles, adhérents, cotisations, prestations') }}</td><td>{{ __('Réseau social, publications et actualités') }}</td><td>{{ __('Droits des patients, soins, hospitalisations, factures') }}</td></tr>
+            <tr><td>{{ __('Suivi') }}</td><td>{{ __('Rapports, états comptables, statistiques') }}</td><td>{{ __('Messagerie, groupes et communautés') }}</td><td>{{ __('Avis des mutuelles, paiements, messages sur les factures') }}</td></tr>
+            <tr><td>{{ __('Sécurité') }}</td><td>{{ __('Double authentification, rôles séparés, contrôle à quatre yeux') }}</td><td>{{ __('Interactions et notifications maîtrisées, signalements') }}</td><td>{{ __('Double authentification, droits par personne dans l’établissement') }}</td></tr>
+            <tr><td>{{ __('Adresse') }}</td><td>{{ __('Celle de votre mutuelle (votre-mutuelle.:value)', ['value' => config('mxconnect.tenant_base_domain')]) }}</td><td>{{ parse_url(config('app.url'), PHP_URL_HOST) }}</td><td>{{ parse_url(config('app.url'), PHP_URL_HOST) }}/espace-prestataire</td></tr>
           </tbody>
         </table>
       </div>
@@ -138,7 +148,7 @@
       <h2 class="ac-title" id="ac-how">{{ __('Comment ça marche') }}</h2>
       <p class="ac-lead">{{ __('Les applications MX-CONNECT sont des applications web installables : pas de fichier exécutable à télécharger, des mises à jour automatiques à chaque ouverture.') }}</p>
       <div class="ac-steps">
-        <div class="ac-step"><span class="ac-step__n">1</span><h3>{{ __('Choisissez l’application') }}</h3><p>{{ __('MX-CONNECT MUTUELLE pour le personnel des mutuelles, MX-CONNECT SOCIAL pour tous.') }}</p></div>
+        <div class="ac-step"><span class="ac-step__n">1</span><h3>{{ __('Choisissez l’application') }}</h3><p>{{ __('MX-CONNECT MUTUELLE pour le personnel des mutuelles, MX-CONNECT PRO pour les établissements de soins, MX-CONNECT SOCIAL pour tous.') }}</p></div>
         <div class="ac-step"><span class="ac-step__n">2</span><h3>{{ __('Touchez « Installer »') }}</h3><p>{{ __('Votre navigateur ouvre sa fenêtre d’installation, ou un guide adapté à votre appareil s’affiche.') }}</p></div>
         <div class="ac-step"><span class="ac-step__n">3</span><h3>{{ __('Ouvrez-la comme une application') }}</h3><p>{{ __('Une icône apparaît sur le bureau, dans le menu Démarrer ou sur l’écran d’accueil.') }}</p></div>
       </div>
@@ -228,6 +238,12 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-install]'); if (!b || b.disabled) return;
     var key = b.dataset.install, target = b.dataset.target, c = cfg[key]; if (!c) return;
+    if (key === 'provider') {
+      // MX-CONNECT PRO : installée depuis sa propre page (manifeste limité à /espace-prestataire).
+      M.track(c.endpoint, 'provider', target === 'android' ? 'click_android' : 'click_pc');
+      if ((target === 'android' && env.os !== 'android') || (target === 'pc' && env.mobile)) { M.guide(Object.assign({}, c, { target: target })); return; }
+      location.href = c.installUrl + '?appareil=' + target; return;
+    }
     if (key === 'mutuelle') {
       M.track(c.endpoint, 'mutuelle', target === 'android' ? 'click_android' : 'click_pc');
       if ((target === 'android' && env.os !== 'android') || (target === 'pc' && env.mobile)) {

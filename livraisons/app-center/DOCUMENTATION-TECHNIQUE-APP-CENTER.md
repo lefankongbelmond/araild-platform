@@ -187,3 +187,34 @@ Le schéma est prêt à évoluer : une colonne `exe_*` ou une table de fichiers 
 ## 10. Rapport de tests
 
 Voir `LISEZMOI-20261113.md`, section « Tests réalisés », pour le détail et pour ce qui n’a pas pu être vérifié.
+
+## MX-CONNECT PRO : l'espace prestataire installable (15/12/2026, lot P6)
+
+**Adresse.** L'espace prestataire central est sur le domaine principal (`/espace-prestataire`), la même adresse que le réseau social, dont la portée est `/`. Pour que les deux applications puissent être installées sur le même appareil, MX-CONNECT PRO a :
+
+- un **identifiant propre** : `/espace-prestataire?app=mx-pro` ;
+- une **portée** limitée à `/espace-prestataire` (le démarrage et les raccourcis y restent) ;
+- un **service worker** `/sw-pro.js` enregistré avec `{ scope: '/espace-prestataire' }`. Il ne remplace **jamais** `/sw-social.js` (portée `/`) : `MXApp.registerWorker(url, scope)` accepte désormais une portée.
+
+| Élément | MX-CONNECT PRO |
+|---|---|
+| Page d'installation | `/espace-prestataire/installer` (`pro-app.install`, `ProviderInstallController::show`) |
+| Manifeste | `/espace-prestataire/app.webmanifest` (`pro-app.manifest`, dynamique : nom, description et icône de l'App Center) |
+| Démarrage | `/espace-prestataire?source=pwa-pro` → connexion ou tableau de bord |
+| Service worker | `/sw-pro.js` (statique). Cache : page hors ligne, logo, icônes. **Jamais une page de l'espace.** À changer à chaque livraison, comme `sw-social.js` et `sw-mutuelle.js` |
+| Page hors ligne | `/hors-ligne-pro.html` : aucun droit vérifié hors ligne |
+| Icônes | `brand/pro/` (logo officiel + pastille « PRO »), dont une version masquable (zone de sécurité respectée) |
+| Gabarit | `layouts/provider` : manifeste, `theme-color`, enregistrement du service worker, ouverture comptée seulement après un lancement par l'application (`?source=pwa-pro` mémorisé pour l'onglet) |
+| App Center | 3e clé `provider` (`AppCenter::KEYS`, ligne créée automatiquement avec des textes de départ modifiables), carte sur toute la largeur, comparaison à trois colonnes, QR PC → Android vers la page d'installation |
+| Super-admin | `/reseau/app-center/provider` : textes, version, icône ; **pas d'APK** (application web seulement) |
+
+**Pages des mutuelles.** Celles ouvertes depuis l'espace (entrée par jeton sur `<mutuelle>.m.araild.com`) sont hors de la portée de l'application. Le navigateur les affiche dans la même fenêtre, avec une barre d'adresse : comportement normal d'une application web.
+
+**Tests** : `tests/Feature/AppCenterProTest.php` (4) :
+
+- manifeste : portée, identifiant, démarrage et raccourcis dans la portée ; identifiant distinct de `/fil` ; fichiers présents ;
+- page d'installation et gabarit : service worker sur `/espace-prestataire` seulement ;
+- carte de l'App Center, statistiques, désactivation (404) ;
+- administration sans APK.
+
+Contrôle navigateur : le service worker a été réellement enregistré, sur la portée `http://…/espace-prestataire` seulement (Chromium, origine locale traitée comme sécurisée).

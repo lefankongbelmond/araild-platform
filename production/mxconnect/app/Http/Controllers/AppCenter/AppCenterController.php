@@ -29,7 +29,8 @@ class AppCenterController extends Controller
             ->whereIn('id', Domain::query()->select('mutual_id'))->orderBy('name')->get(['id', 'name', 'slug']);
 
         $qr = [];
-        foreach (['social' => route('appcenter.index', ['installer' => 'social']) . '#social', 'mutuelle' => route('appcenter.index', ['installer' => 'mutuelle']) . '#mutuelle'] as $k => $url) {
+        foreach (['social' => route('appcenter.index', ['installer' => 'social']) . '#social', 'mutuelle' => route('appcenter.index', ['installer' => 'mutuelle']) . '#mutuelle',
+            'provider' => route('pro-app.install', ['appareil' => 'android'])] as $k => $url) {
             try {
                 $qr[$k] = (string) \F9WebLtd\QrCode\Facades\QrCode::size(180)->margin(1)->generate($url);
             } catch (\Throwable) {
@@ -110,7 +111,7 @@ class AppCenterController extends Controller
             ]);
         }
 
-        return redirect('/brand/icon-512.png');
+        return redirect($key === 'provider' ? '/brand/pro/icon-512.png' : '/brand/icon-512.png');
     }
 
     public static function apkInfo($app): ?array
