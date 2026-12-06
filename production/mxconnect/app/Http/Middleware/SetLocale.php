@@ -59,6 +59,7 @@ class SetLocale
         $name = (string) $request->route()?->getName();
         $guard = match (true) {
             str_starts_with($name, 'pro.') => 'provider',
+            str_starts_with($name, 'org.') => 'org',
             str_starts_with($name, 'network.') => 'network',
             default => 'member',
         };

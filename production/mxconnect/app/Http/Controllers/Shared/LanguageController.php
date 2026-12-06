@@ -19,7 +19,7 @@ class LanguageController extends Controller
     {
         abort_unless(Locales::isActive($code), 404);
 
-        $guards = function_exists('tenancy') && tenancy()->initialized ? ['web'] : ['member', 'provider', 'network'];
+        $guards = function_exists('tenancy') && tenancy()->initialized ? ['web'] : ['member', 'provider', 'network', 'org'];
         foreach ($guards as $guard) {
             try {
                 $user = auth($guard)->user();

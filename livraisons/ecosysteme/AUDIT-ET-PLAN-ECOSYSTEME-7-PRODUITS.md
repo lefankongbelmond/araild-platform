@@ -285,10 +285,46 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 | Phase 3 · P4 | Hospitalisation et séjour : séjours ouverts par l'établissement (entrée, sortie, hospitalisation complète ou de jour, urgence), soins rattachés, plafond « par séjour » réellement appliqué (ancien calcul) et nouvelle portée « par séjour » du moteur, fiche mutuelle avec signal de chevauchement, sans aucun diagnostic | Fait (VERSION 2026.12.13, `LISEZMOI-20261213.md`). Reste : nombre de journées prises en charge par séjour, lien avec l'accord préalable, CIM-10 (décision n° 5) |
 | Phase 3 · P5 | Ruptures de stock déclarées par les établissements (début, retour prévu, fin), vue de la mutuelle par médicament avec la part des pharmacies conventionnées touchées, signal « délivré pendant une rupture déclarée » | Fait (VERSION 2026.12.14, `LISEZMOI-20261214.md`). Reste : déclaration unique pour toutes les mutuelles depuis l'espace central, ruptures visibles dans le portail adhérent |
 | Phase 3 · P6 | Application installable PROVIDER : MX-CONNECT PRO (espace prestataire central, portée `/espace-prestataire`, à côté de MX-CONNECT SOCIAL), page d'installation, carte et statistiques dans l'App Center, page hors ligne sans aucune donnée | Fait (VERSION 2026.12.15, `LISEZMOI-20261215.md`). **Phase 3 terminée**, sauf les examens de laboratoire (décision n° 5 en attente) |
+| Phase 4 · F1 | Espace organisation (fédérations et entreprises) : comptes, double authentification, rôles, équipe, premier accès par le super-admin, mutuelles affiliées | Fait (VERSION 2026.12.16, `LISEZMOI-20261216.md`) |
 
 Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 
 ---
+
+## 8 ter. Phase 4 (FÉDÉRATION et ENTREPRISE) : diagnostic et découpage (15/12/2026)
+
+**Point de départ.** Ce qui existe déjà, issu de la phase 2 :
+
+- les organisations typées (fédération, entreprise, partenaire), créées par le super-admin ;
+- l'affiliation d'une mutuelle à une fédération, effective seulement avec l'accord de la mutuelle ;
+- la consolidation du super-admin (`ConsolidationService`, par devise) ;
+- le rattachement d'un adhérent à un groupe (`member_groups`) ;
+- l'import d'adhérents et l'encaissement multi-échéances au guichet.
+
+**Ce qui manque à tout :** les fédérations et les entreprises n'ont **aucun compte** ni aucun espace. C'est le premier lot.
+
+**Décisions appliquées par défaut** (recommandations du § 8, validées par « continuer ») :
+
+- n° 1 : la fédération ne voit que des **agrégats**, jamais de donnée nominative ni médicale ;
+- n° 2 : le contrat collectif et les travailleurs sont enregistrés **dans la mutuelle choisie**, sans dupliquer les adhérents ;
+- n° 4 : comptes séparés par espace, reliés par « Mes espaces », sans SSO.
+
+**Découpage proposé**
+
+| Lot | Contenu | Données visibles |
+|---|---|---|
+| **F1** | **Espace organisation** `/espace-organisation`, commun aux fédérations et aux entreprises : comptes propres (garde `org`), double authentification obligatoire, mot de passe provisoire, rôles par type d'organisation, équipe gérée par l'administrateur de l'organisation, premier accès créé par le super-admin, lien « Mes espaces ». Fédération : liste de ses mutuelles affiliées | Nom et état des affiliations seulement |
+| **F2** | **Tableau de bord de la fédération** : agrégats par mutuelle affiliée active et totaux par devise (adhérents, souscriptions, cotisations encaissées, prestations prises en charge, sinistralité), filtres région, ville et année, comparaisons, export Excel ; **seuil de confidentialité** (aucun chiffre pour une mutuelle de moins de 10 adhérents) | Agrégats, jamais nominatif ni médical |
+| **F3** | **Missions de supervision et recommandations** : la fédération ouvre une mission auprès d'une mutuelle affiliée ; échanges et pièces ; recommandations suivies jusqu'à la clôture ; la mutuelle répond depuis son back-office | Ce que la mutuelle choisit de transmettre |
+| **E1** | **Contrat collectif dans la mutuelle** : un employeur (organisation centrale) est relié à une mutuelle qui l'accepte ; contrat collectif (formule, part patronale en %, échéancier) ; matricule et rattachement des travailleurs (adhérents existants ou importés) | Dans la mutuelle seulement |
+| **E2** | **Espace RH** : liste des travailleurs couverts et statut de couverture (ouvert ou suspendu, sans motif médical), demandes d'ajout et de retrait appliquées par la mutuelle, appel de cotisation groupé ; paiement **enregistré par la mutuelle** (hors plateforme) | Statut de couverture et cotisations |
+| **E3** | **Tableau de bord RH** et exports : effectifs couverts, cotisations appelées, payées et dues, échéances | Agrégats de l'entreprise |
+
+**À confirmer par le fondateur** (sans bloquer F1) :
+
+1. Le **rôle exact de FENAMUSCAM** : premier client fédération, relecteur, ou appui technique seulement.
+2. Pour F2 : la fédération voit-elle **les chiffres de chaque mutuelle** (recommandé, puisque la mutuelle a accepté l'affiliation), ou **seulement les totaux** ? Et le seuil de 10 adhérents convient-il ?
+3. Pour E1 : la **part patronale** se règle-t-elle en pourcentage de la cotisation (recommandé), ou en montant fixe par travailleur ?
 
 ## 9. Ce qui ne sera pas fait sans conditions préalables
 

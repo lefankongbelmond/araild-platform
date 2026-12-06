@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Organization\OrganizationMembership;
+
+/**
+ * Droits dans l'espace organisation (phase 4, lot F1 — 2026-12-16) : SOURCE UNIQUE.
+ * Les rôles dépendent du type d'organisation (fédération, entreprise). Chaque route `org.*` protégée
+ * reçoit ici la liste des rôles autorisés ; une route non classée est REFUSÉE (test de couverture).
+ */
+final class OrganizationAccess
+{
+    /** Rôles par type d'organisation. Le premier est le rôle « administrateur » (gère l'équipe). */
+    public const ROLES = [
+        'federation' => [
+            'admin'      => 'Administrateur de la fédération',
+            'analyst'    => 'Analyste (tableaux de bord)',
+            'supervisor' => 'Superviseur (missions auprès des mutuelles)',
+        ],
+        'employer' => [
+            'admin'  => 'Administrateur de l’entreprise',
+            'hr'     => 'Gestionnaire RH',
+            'viewer' => 'Lecture seule',
+        ],
+    ];
+
+    public const ADMIN = 'admin';
+
+    /** Route => types d'organisation autorisés => rôles (« * » = tous les rôles du type). */
+    public const ROUTES = [
+        'org.dashboard'      => ['federation' => '*', 'employer' => '*'],
+        'org.switch'         => ['federation' => '*', 'employer' => '*'],
+        'org.settings'       => ['federation' => '*', 'employer' => '*'],
+        'org.settings.update'=> ['federation' => '*', 'employer' => '*'],
+        'org.settings.password' => ['federation' => '*', 'employer' => '*'],
+        'org.mutuals'        => ['federation' => '*'],
+        'org.team'           => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team.store'     => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team.update'    => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team.toggle'    => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team.password'  => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team.mfa'       => ['federation' => ['admin'], 'employer' => ['admin']],
+    ];
+
+    public static function roles(?string $type): array
+    {
+        return self::ROLES[$type] ?? [];
+    }
+
+    public static function roleLabel(?string $type, ?string $role): string
+    {
+        return __(self::ROLES[$type][$role] ?? (string) $role);
+    }
+
+    public static function canRoute(string $route, ?OrganizationMembership $m): bool
+    {
+        if (! $m || ! $m->organization) {
+            return false;
+        }
+        $rule = self::ROUTES[$route][$m->organization->type] ?? null;
+
+        return $rule === '*' || (is_array($rule) && in_array($m->role, $rule, true));
+    }
+
+    public static function can(string $route): bool
+    {
+        return self::canRoute($route, app()->bound('org.membership') ? app('org.membership') : null);
+    }
+
+    public static function current(): ?OrganizationMembership
+    {
+        return app()->bound('org.membership') ? app('org.membership') : null;
+    }
+}

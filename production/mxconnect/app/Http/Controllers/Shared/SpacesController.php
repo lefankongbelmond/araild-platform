@@ -27,7 +27,7 @@ class SpacesController extends Controller
         $links = $me ? $this->spaces->links($me) : collect();
         $linked = $links->map(fn ($l) => $l->kind . ':' . $l->target_id)->all();
         // Espaces ouverts maintenant, pas encore reliés au compte personnel.
-        $linkable = $me ? array_values(array_filter($open, fn ($s) => in_array($s['kind'], ['network', 'provider'], true)
+        $linkable = $me ? array_values(array_filter($open, fn ($s) => in_array($s['kind'], ['network', 'provider', 'organization'], true)
             && ! in_array($s['kind'] . ':' . $s['id'], $linked, true))) : [];
 
         return view('spaces.index', [
@@ -42,7 +42,7 @@ class SpacesController extends Controller
 
     public function link(Request $request)
     {
-        $data = $request->validate(['kind' => ['required', 'in:network,provider']]);
+        $data = $request->validate(['kind' => ['required', 'in:network,provider,organization']]);
         try {
             $l = $this->spaces->linkOpenSession($request->user('member'), $data['kind']);
         } catch (OrganizationRefusal $e) {

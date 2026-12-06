@@ -3,7 +3,8 @@
   use App\Models\Central\OrganizationMutualLink;
   $tones = ['requested' => 'bg-amber-50 text-amber-700', 'active' => 'bg-leaf-50 text-leaf-700', 'rejected' => 'bg-mist text-ink/60', 'ended' => 'bg-mist text-ink/60'];
   $events = ['created' => __('Création'), 'updated' => __('Modification'), 'suspended' => __('Suspension'), 'reactivated' => __('Réactivation'),
-      'requested' => __('Demande'), 'approved' => __('Acceptée par la mutuelle'), 'rejected' => __('Refusée par la mutuelle'), 'ended' => __('Fin')];
+      'requested' => __('Demande'), 'approved' => __('Acceptée par la mutuelle'), 'rejected' => __('Refusée par la mutuelle'), 'ended' => __('Fin'),
+      'access_added' => __('Accès à l’espace organisation ouvert'), 'access_reset' => __('Accès réinitialisé')];
 @endphp
 <x-layouts.network :title="$org->name">
   <div>
@@ -68,6 +69,47 @@
         {{ __('Les contrats collectifs des employeurs seront gérés avec le produit MX-CONNECT ENTREPRISE, dans la mutuelle choisie par l’employeur.') }}
       @else
         {{ __('Le suivi des partenaires commerciaux (clients apportés, commissions sur factures payées) sera géré avec le produit MX-CONNECT PARTNERS.') }}
+      @endif
+    </section>
+  @endif
+
+  @if (! empty($accessRoles))
+    <section class="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-ink/[.06]">
+      <div class="px-5 py-4 sm:px-6">
+        <h2 class="text-lg font-bold text-navy">{{ __('Accès à l’espace organisation') }}</h2>
+        <p class="mt-1 text-sm text-ink/60">{{ __('Ouvrez le premier accès (administrateur de l’organisation) : il gère ensuite lui-même son équipe depuis :url.', ['url' => route('org.login')]) }}</p>
+      </div>
+      @include('organization._temp-password')
+      @if ($access->isEmpty())
+        <p class="px-5 py-3 text-sm text-ink/55 sm:px-6">{{ __('Aucun accès ouvert pour le moment.') }}</p>
+      @else
+        <ul class="divide-y divide-ink/5 border-t border-ink/5">
+          @foreach ($access as $ac)
+            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm sm:px-6 {{ $ac->active ? '' : 'text-ink/45' }}">
+              <div class="min-w-0"><b>{{ $ac->account?->name }}</b>
+                <div class="break-all text-xs text-ink/55">{{ $ac->account?->email }} · {{ $ac->roleLabel() }}@unless($ac->active) · {{ __('Désactivé') }}@endunless
+                  · {{ __('Dernière connexion : :date', ['date' => $ac->account?->last_login_at?->format('d/m/Y H:i') ?? __('jamais')]) }}</div></div>
+              @if ($canEdit)
+                <div class="flex flex-wrap gap-2">
+                  <form method="POST" action="{{ route('network.organizations.access.toggle', $ac->id) }}">@csrf
+                    <button class="h-9 rounded-xl border border-ink/15 px-3 text-sm {{ $ac->active ? 'text-clay' : 'text-navy' }}">{{ $ac->active ? __('Désactiver') : __('Rétablir') }}</button></form>
+                  <form method="POST" action="{{ route('network.organizations.access.reset', $ac->id) }}" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Réinitialiser le mot de passe et la double authentification de cette personne ?')) }})">@csrf
+                    <button class="h-9 rounded-xl border border-ink/15 px-3 text-sm text-clay">{{ __('Réinitialiser l’accès') }}</button></form>
+                </div>
+              @endif
+            </li>
+          @endforeach
+        </ul>
+      @endif
+      @if ($canEdit && $org->status === 'active')
+        <form method="POST" action="{{ route('network.organizations.access.store', $org->id) }}" class="grid gap-3 border-t border-ink/5 px-5 py-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">@csrf
+          <label class="text-sm">{{ __('Prénom') }}<input name="first_name" required maxlength="120" value="{{ old('first_name') }}" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+          <label class="text-sm">{{ __('Nom') }}<input name="last_name" required maxlength="120" value="{{ old('last_name') }}" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+          <label class="text-sm">{{ __('E-mail (identifiant)') }}<input type="email" name="email" required maxlength="180" value="{{ old('email') }}" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+          <label class="text-sm">{{ __('Téléphone') }}<input name="phone" maxlength="30" value="{{ old('phone') }}" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+          <label class="text-sm">{{ __('Rôle') }}<select name="role" class="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm">@foreach ($accessRoles as $k => $v)<option value="{{ $k }}" @selected(old('role', 'admin') === $k)>{{ __($v) }}</option>@endforeach</select></label>
+          <div class="flex items-end"><button class="h-10 rounded-xl bg-navy px-4 text-sm font-semibold text-white">{{ __('Ouvrir l’accès') }}</button></div>
+        </form>
       @endif
     </section>
   @endif

@@ -14,6 +14,7 @@ class AccountLink extends Model
     public const KINDS = [
         'network'      => 'Administration du réseau',
         'provider'     => 'Espace prestataire',
+        'organization' => 'Espace organisation',
         'mutual_staff' => 'Personnel d’une mutuelle',
     ];
 

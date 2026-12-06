@@ -36,6 +36,9 @@ class SpaceService
         if ($p = auth('provider')->user()) {
             $out[] = ['kind' => 'provider', 'product' => 'MX-CONNECT PROVIDER', 'title' => __('Espace prestataire'), 'name' => $p->name, 'url' => route('pro.dashboard'), 'id' => $p->id];
         }
+        if ($o = auth('org')->user()) {
+            $out[] = ['kind' => 'organization', 'product' => 'MX-CONNECT FEDERATION · ENTREPRISE', 'title' => __('Espace organisation'), 'name' => $o->name, 'url' => route('org.dashboard'), 'id' => $o->id];
+        }
         if ($n = auth('network')->user()) {
             $out[] = ['kind' => 'network', 'product' => 'MX-CONNECT', 'title' => __('Administration du réseau'), 'name' => $n->name, 'url' => NetworkAccess::home($n), 'id' => $n->id];
         }
@@ -48,12 +51,13 @@ class SpaceService
         return AccountLink::with('mutual')->where('public_account_id', $a->id)->orderBy('kind')->orderBy('label')->get();
     }
 
-    /** Relier l'espace réseau ou prestataire ouvert en même temps dans ce navigateur. */
+    /** Relier l'espace réseau, prestataire ou organisation ouvert en même temps dans ce navigateur. */
     public function linkOpenSession(PublicAccount $a, string $kind): AccountLink
     {
         $user = match ($kind) {
             'network' => auth('network')->user(),
             'provider' => auth('provider')->user(),
+            'organization' => auth('org')->user(),
             default => null,
         };
         if (! $user) {
@@ -110,6 +114,7 @@ class SpaceService
         return match ($l->kind) {
             'network' => route('network.login'),
             'provider' => route('pro.dashboard'),
+            'organization' => route('org.dashboard'),
             default => $this->mutualUrl($l->mutual),
         };
     }

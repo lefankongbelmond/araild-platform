@@ -41,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
             $request->routeIs('social.*', 'spaces.*')                  => route('social.login'),
             $request->routeIs('pro.*')                                 => route('pro.login'),
+            $request->routeIs('org.*')                                 => route('org.login'),
             function_exists('tenancy') && tenancy()->initialized        => route('tenant.login'),
             default                                                     => route('network.login'),
         });
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => match (true) {
             $request->routeIs('social.*') => route('social.home'),
             $request->routeIs('pro.*')    => route('pro.dashboard'),
+            $request->routeIs('org.*')    => route('org.dashboard'),
             default                       => '/',
         });
 

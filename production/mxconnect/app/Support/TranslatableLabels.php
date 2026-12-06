@@ -146,6 +146,10 @@ class TranslatableLabels
         foreach (array_keys(ProviderAccess::PERMISSIONS) as $group) {
             $out[] = $group;
         }
+        // Rôles de l'espace organisation, par type d'organisation (lot F1).
+        foreach (\App\Support\OrganizationAccess::ROLES as $roles) {
+            array_push($out, ...array_values($roles));
+        }
 
         return $out;
     }

@@ -77,7 +77,7 @@
             @foreach ($links as $row)
               @php $l = $row['link']; @endphp
               <div class="h-login-card">
-                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#2E9E4F">{{ $l->kind === 'provider' ? 'MX-CONNECT PROVIDER' : ($l->kind === 'network' ? 'MX-CONNECT' : 'MX-CONNECT MUTUELLE') }}</span>
+                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#2E9E4F">{{ match ($l->kind) { 'provider' => 'MX-CONNECT PROVIDER', 'network' => 'MX-CONNECT', 'organization' => 'MX-CONNECT FEDERATION · ENTREPRISE', default => 'MX-CONNECT MUTUELLE' } }}</span>
                 <h2>{{ $l->kind === 'mutual_staff' ? ($l->mutual?->name ?? '—') : __(\App\Models\Central\AccountLink::KINDS[$l->kind]) }}</h2>
                 <p>{{ $l->kind === 'mutual_staff' ? __('Personnel de la mutuelle') . ' · ' : '' }}{{ $l->label }}</p>
                 <a class="h-btn h-btn--grad" href="{{ route('spaces.open', $l->id) }}">{{ __('Ouvrir') }}</a>

@@ -71,7 +71,59 @@ class OrganizationController extends Controller
             'mutuals' => Mutual::where('status', 'approved')->whereNotIn('id', $busy)->orderBy('name')->get(['id', 'name']),
             'countries' => Country::where('active', true)->orderBy('name')->get(['id', 'name']),
             'canEdit' => NetworkAccess::can($request->user('network'), 'network.organizations.update'),
+            // Espace organisation (lot F1) : accès des personnes de l'organisation.
+            'access' => \App\Models\Organization\OrganizationMembership::with('account')->where('organization_id', $org->id)
+                ->orderByDesc('active')->orderBy('id')->get(),
+            'accessRoles' => \App\Support\OrganizationAccess::roles($org->type),
         ]);
+    }
+
+    // --- Espace organisation (phase 4, lot F1 — 2026-12-16) : premier accès et dépannage ---
+
+    public function storeAccess(Request $request, int $organization, \App\Services\Organization\OrganizationAccountService $accounts)
+    {
+        $org = Organization::findOrFail($organization);
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:120'], 'last_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email:rfc', 'max:180'], 'phone' => ['nullable', 'string', 'max:30'],
+            'role' => ['required', 'string', 'max:24'],
+        ]);
+        try {
+            [, $temp] = $accounts->add($org, $data, $request->user('network')->name);
+        } catch (OrganizationRefusal $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+        $org->log('access_added', $request->user('network')->name, \Illuminate\Support\Str::lower(trim($data['email'])));
+        $org->save();
+
+        return back()->with('success', $temp ? __('Accès créé. Transmettez les informations ci-dessous à la personne.')
+                : __('Accès ajouté : cette personne a déjà un compte et retrouvera l’organisation après sa prochaine connexion.'))
+            ->with('temp_password', $temp ? ['email' => \Illuminate\Support\Str::lower(trim($data['email'])), 'password' => $temp] : null);
+    }
+
+    public function toggleAccess(Request $request, int $membership, \App\Services\Organization\OrganizationAccountService $accounts)
+    {
+        $m = \App\Models\Organization\OrganizationMembership::with('organization')->findOrFail($membership);
+        try {
+            $on = $accounts->toggle($m, $request->user('network')->name);
+        } catch (OrganizationRefusal $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', $on ? __('Accès rétabli.') : __('Accès désactivé.'));
+    }
+
+    /** Mot de passe provisoire ET double authentification réinitialisés (personne qui a perdu l'accès). */
+    public function resetAccess(Request $request, int $membership, \App\Services\Organization\OrganizationAccountService $accounts)
+    {
+        $m = \App\Models\Organization\OrganizationMembership::with('account', 'organization')->findOrFail($membership);
+        $temp = $accounts->resetPassword($m);
+        $accounts->resetMfa($m);
+        $m->organization->log('access_reset', $request->user('network')->name, $m->account->email);
+        $m->organization->save();
+
+        return back()->with('success', __('Mot de passe et double authentification réinitialisés pour :name.', ['name' => $m->account->name]))
+            ->with('temp_password', ['email' => $m->account->email, 'password' => $temp]);
     }
 
     public function update(Request $request, int $organization)

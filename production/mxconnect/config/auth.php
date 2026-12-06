@@ -32,6 +32,11 @@ return [
             'driver' => 'session',
             'provider' => 'provider_accounts',
         ],
+        // Espace organisation : fédérations et entreprises (phase 4, lot F1 — 2026-12-16).
+        'org' => [
+            'driver' => 'session',
+            'provider' => 'organization_accounts',
+        ],
     ],
 
     'providers' => [
@@ -50,6 +55,10 @@ return [
         'provider_accounts' => [
             'driver' => 'eloquent',
             'model' => App\Models\Provider\ProviderAccount::class,
+        ],
+        'organization_accounts' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Organization\OrganizationAccount::class,
         ],
     ],
 
@@ -79,6 +88,14 @@ return [
             'provider' => 'provider_accounts',
             'connection' => 'central',
             'table' => 'provider_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        // Espace organisation (lien par e-mail, 60 min).
+        'organization_accounts' => [
+            'provider' => 'organization_accounts',
+            'connection' => 'central',
+            'table' => 'organization_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

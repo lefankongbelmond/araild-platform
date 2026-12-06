@@ -123,6 +123,48 @@ Route::middleware('central.only')->group(function () {
     });
 });
 
+// --- Espace organisation (écosystème, phase 4, lot F1 — 2026-12-16) ---
+// Fédérations et entreprises : comptes propres (garde « org »), double authentification obligatoire,
+// rôles par type d'organisation (App\Support\OrganizationAccess), premier accès créé par le super-admin.
+Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->group(function () {
+    $auth = \App\Http\Controllers\Organization\AuthController::class;
+    Route::middleware('guest:org')->group(function () use ($auth) {
+        Route::get('connexion', [$auth, 'showLogin'])->name('login');
+        Route::post('connexion', [$auth, 'login'])->name('login.store')->middleware('throttle:5,1');
+        Route::get('mot-de-passe-oublie', [$auth, 'forgot'])->name('forgot');
+        Route::post('mot-de-passe-oublie', [$auth, 'sendReset'])->name('forgot.send')->middleware('throttle:5,10');
+        Route::get('reinitialiser/{token}', [$auth, 'showReset'])->name('reset');
+        Route::post('reinitialiser', [$auth, 'reset'])->name('reset.update')->middleware('throttle:5,10');
+    });
+    Route::middleware('auth:org')->group(function () use ($auth) {
+        Route::post('deconnexion', [$auth, 'logout'])->name('logout');
+        Route::get('mot-de-passe', [$auth, 'showPassword'])->name('password');
+        Route::post('mot-de-passe', [$auth, 'updatePassword'])->name('password.update')->middleware('throttle:5,1');
+        Route::get('double-authentification', [$auth, 'enroll'])->name('mfa.enroll');
+        Route::post('double-authentification', [$auth, 'confirm'])->name('mfa.confirm')->middleware('throttle:10,1');
+        Route::get('verification', [$auth, 'challenge'])->name('mfa.challenge');
+        Route::post('verification', [$auth, 'verify'])->name('mfa.verify')->middleware('throttle:10,1');
+    });
+    Route::middleware(['auth:org', \App\Http\Middleware\OrganizationSpaceGuard::class])->group(function () use ($auth) {
+        $space = \App\Http\Controllers\Organization\SpaceController::class;
+        Route::get('/', [$space, 'dashboard'])->name('dashboard');
+        Route::post('organisation-en-cours', [$space, 'switch'])->name('switch');
+        Route::get('mutuelles', [$space, 'mutuals'])->name('mutuals');
+
+        $team = \App\Http\Controllers\Organization\TeamController::class;
+        Route::get('equipe', [$team, 'index'])->name('team');
+        Route::post('equipe', [$team, 'store'])->name('team.store')->middleware('throttle:20,1');
+        Route::post('equipe/{membership}/role', [$team, 'update'])->name('team.update')->whereNumber('membership');
+        Route::post('equipe/{membership}/acces', [$team, 'toggle'])->name('team.toggle')->whereNumber('membership');
+        Route::post('equipe/{membership}/mot-de-passe', [$team, 'password'])->name('team.password')->whereNumber('membership')->middleware('throttle:10,1');
+        Route::post('equipe/{membership}/double-authentification', [$team, 'mfa'])->name('team.mfa')->whereNumber('membership')->middleware('throttle:10,1');
+
+        Route::get('parametres', [$auth, 'settings'])->name('settings');
+        Route::post('parametres', [$auth, 'updateSettings'])->name('settings.update');
+        Route::post('parametres/mot-de-passe', [$auth, 'changePassword'])->name('settings.password')->middleware('throttle:5,1');
+    });
+});
+
 // Ancienne page de présentation : remplacée par la nouvelle page d'accueil.
 Route::get('/presentation', fn () => redirect()->route('home', [], 301))->name('welcome');
 
@@ -173,6 +215,9 @@ Route::middleware('auth:network')->group(function () {
         Route::post('organisations/{organization}/statut', [\App\Http\Controllers\Network\OrganizationController::class, 'status'])->name('organizations.status')->whereNumber('organization');
         Route::post('organisations/{organization}/affiliations', [\App\Http\Controllers\Network\OrganizationController::class, 'requestLink'])->name('organizations.links.request')->whereNumber('organization');
         Route::post('organisations/affiliations/{link}/fin', [\App\Http\Controllers\Network\OrganizationController::class, 'endLink'])->name('organizations.links.end')->whereNumber('link');
+        Route::post('organisations/{organization}/acces', [\App\Http\Controllers\Network\OrganizationController::class, 'storeAccess'])->name('organizations.access.store')->whereNumber('organization')->middleware('throttle:20,1');
+        Route::post('organisations/acces/{membership}/activation', [\App\Http\Controllers\Network\OrganizationController::class, 'toggleAccess'])->name('organizations.access.toggle')->whereNumber('membership');
+        Route::post('organisations/acces/{membership}/reinitialiser', [\App\Http\Controllers\Network\OrganizationController::class, 'resetAccess'])->name('organizations.access.reset')->whereNumber('membership')->middleware('throttle:10,1');
         // Application Android (2026-11-09) : documents légaux, retours bêta, réglages
         Route::get('android/documents', [\App\Http\Controllers\Network\AndroidAdminController::class, 'legal'])->name('android.legal');
         Route::post('android/documents', [\App\Http\Controllers\Network\AndroidAdminController::class, 'saveLegal'])->name('android.legal.save');

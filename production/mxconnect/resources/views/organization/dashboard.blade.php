@@ -1,0 +1,30 @@
+@php
+  use App\Support\OrganizationAccess;
+  $fed = $org->type === 'federation';
+  $place = collect([$org->city, $org->region, $org->country?->name])->filter()->implode(', ');
+@endphp
+<x-layouts.organization title="{{ __('Tableau de bord') }}">
+  <x-tenant.hero icon="chart" kicker="{{ $org->typeLabel() }}" tone="teal">
+    <x-slot:title>{{ $org->name }}@if($org->short_name) ({{ $org->short_name }})@endif</x-slot:title>
+    <x-slot:subtitle>@if($fed && $org->level){{ __(\App\Models\Central\Organization::LEVELS[$org->level] ?? $org->level) }} · @endif{{ $place ?: __('Localisation non renseignée') }} — {{ __('votre rôle : :role', ['role' => OrganizationAccess::current()->roleLabel()]) }}</x-slot:subtitle>
+  </x-tenant.hero>
+
+  <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+    @if ($fed)
+      <x-tenant.kpi label="{{ __('Mutuelles affiliées') }}" :value="$affiliated" icon="library" tone="leaf" hint="{{ __('Affiliations acceptées par chaque mutuelle') }}"/>
+      <x-tenant.kpi label="{{ __('Affiliations en attente') }}" :value="$requested" icon="history" tone="amber" hint="{{ __('En attente de l’accord de la mutuelle') }}"/>
+    @endif
+    <x-tenant.kpi label="{{ __('Membres de l’équipe') }}" :value="$team" icon="users" tone="brand" hint="{{ __('Accès actifs à cet espace') }}"/>
+  </div>
+
+  <x-tenant.panel class="mt-6 p-6">
+    <h2 class="text-lg font-bold text-[#0B1F3A]">{{ __('Ce que contient cet espace aujourd’hui') }}</h2>
+    @if ($fed)
+      <p class="mt-1 text-sm text-ink/60">{{ __('La liste de vos mutuelles affiliées et la gestion de votre équipe. Les affiliations sont demandées par l’équipe MX-CONNECT et ne deviennent effectives qu’avec l’accord de chaque mutuelle.') }}</p>
+      <p class="mt-2 text-sm text-ink/60">{{ __('Les indicateurs agrégés de votre réseau (adhésions, cotisations, prestations) seront ajoutés dans une prochaine version, sans jamais montrer de donnée individuelle d’adhérent.') }}</p>
+      @if (OrganizationAccess::can('org.mutuals'))<a href="{{ route('org.mutuals') }}" class="mt-4 inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir les mutuelles affiliées') }}</a>@endif
+    @else
+      <p class="mt-1 text-sm text-ink/60">{{ __('La gestion de votre équipe. Le suivi du contrat collectif de vos salariés avec leur mutuelle (salariés couverts, demandes d’ajout ou de retrait, appels de cotisation) sera ajouté dans une prochaine version.') }}</p>
+    @endif
+  </x-tenant.panel>
+</x-layouts.organization>

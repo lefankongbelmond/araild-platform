@@ -38,6 +38,12 @@
           <a href="{{ route('pro.register') }}" style="text-align:center;font-size:14px">{{ __('Inscrire mon établissement') }}</a>
         </div>
         <div class="h-login-card">
+          <span class="h-mod__ico h-mod__ico--g"><x-mx.icon name="users" :size="22"/></span>
+          <h2>{{ __('Fédération ou entreprise') }}</h2>
+          <p>{{ __('Fédérations de mutuelles et employeurs partenaires : accès ouvert par l’équipe MX-CONNECT, puis équipe gérée par votre administrateur (double authentification).') }}</p>
+          <a class="h-btn h-btn--ghost" href="{{ route('org.login') }}">{{ __('Espace organisation') }}</a>
+        </div>
+        <div class="h-login-card">
           <span class="h-mod__ico h-mod__ico--b"><x-mx.icon name="shield" :size="22"/></span>
           <h2>{{ __('Administration du réseau') }}</h2>
           <p>{{ __('Réservé à l’équipe MX-CONNECT et aux administrateurs du réseau (double authentification).') }}</p>
