@@ -10,6 +10,7 @@
     __('Mon organisation') => [
       ['org.dashboard', __('Tableau de bord'), 'chart'],
       ['org.indicators', __('Indicateurs du réseau'), 'pie'],
+      ['org.missions', __('Missions de supervision'), 'shield'],
       ['org.mutuals', __('Mutuelles affiliées'), 'library'],
     ],
     __('Gestion') => [

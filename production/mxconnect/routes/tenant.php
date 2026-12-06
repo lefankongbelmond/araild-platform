@@ -424,6 +424,12 @@ Route::middleware([
         Route::post('factures-prestataires/{invoice}/paiement', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'pay'])->name('invoices.pay')->whereNumber('invoice');
         Route::get('factures-prestataires/{invoice}/piece', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'document'])->name('invoices.document')->whereNumber('invoice');
         // Vie institutionnelle et documents officiels (lot P2, 2026-12-11)
+        // Missions de supervision de la fédération (lot F3, 2026-12-18) : tables centrales filtrées sur la mutuelle.
+        Route::get('missions-federation', [\App\Http\Controllers\Tenant\SupervisionController::class, 'index'])->name('supervision.index');
+        Route::get('missions-federation/{mission}', [\App\Http\Controllers\Tenant\SupervisionController::class, 'show'])->name('supervision.show')->whereNumber('mission');
+        Route::post('missions-federation/{mission}/messages', [\App\Http\Controllers\Tenant\SupervisionController::class, 'reply'])->name('supervision.reply')->whereNumber('mission')->middleware('throttle:30,1');
+        Route::post('missions-federation/recommandations/{recommendation}', [\App\Http\Controllers\Tenant\SupervisionController::class, 'respond'])->name('supervision.respond')->whereNumber('recommendation');
+        Route::get('missions-federation/{mission}/pieces/{message}', [\App\Http\Controllers\Tenant\SupervisionController::class, 'file'])->name('supervision.file')->whereNumber(['mission', 'message']);
         Route::get('vie-institutionnelle', [\App\Http\Controllers\Tenant\GovernanceController::class, 'index'])->name('governance.index');
         Route::post('vie-institutionnelle/organes', [\App\Http\Controllers\Tenant\GovernanceController::class, 'storeBody'])->name('governance.bodies.store');
         Route::get('vie-institutionnelle/organes/{body}', [\App\Http\Controllers\Tenant\GovernanceController::class, 'show'])->name('governance.show')->whereNumber('body');

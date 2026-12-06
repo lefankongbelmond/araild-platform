@@ -287,6 +287,7 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 | Phase 3 · P6 | Application installable PROVIDER : MX-CONNECT PRO (espace prestataire central, portée `/espace-prestataire`, à côté de MX-CONNECT SOCIAL), page d'installation, carte et statistiques dans l'App Center, page hors ligne sans aucune donnée | Fait (VERSION 2026.12.15, `LISEZMOI-20261215.md`). **Phase 3 terminée**, sauf les examens de laboratoire (décision n° 5 en attente) |
 | Phase 4 · F1 | Espace organisation (fédérations et entreprises) : comptes, double authentification, rôles, équipe, premier accès par le super-admin, mutuelles affiliées | Fait (VERSION 2026.12.16, `LISEZMOI-20261216.md`) |
 | Phase 4 · F2 | Indicateurs du réseau de la fédération : chiffres agrégés calculés dans chaque mutuelle (mêmes définitions que son pilotage), seuil de confidentialité de 10 adhérents, montants par devise, évolution mensuelle, export Excel/CSV | Fait (VERSION 2026.12.17, `LISEZMOI-20261217.md`) ; recommandations du § 8 ter appliquées par défaut |
+| Phase 4 · F3 | Missions de supervision : ouverture auprès d'une mutuelle affiliée, échanges et PDF, recommandations suivies (en cours, réalisée, levée, rouverte, retirée), clôture avec conclusions ; la mutuelle répond depuis son back-office | Fait (VERSION 2026.12.18, `LISEZMOI-20261218.md`) |
 
 Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 

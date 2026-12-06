@@ -42,6 +42,7 @@ class TenantNav
         'settings.subscription' => 'settings.index',
         'cases.show'          => 'cases.index',
         'governance.show'     => 'governance.index',
+        'supervision.show'    => 'supervision.index',
         'governance.meetings.show' => 'governance.index',
         'portal.cases.show'   => 'portal.cases',
         'accounting.ledger' => 'accounting.balance',
@@ -113,6 +114,7 @@ class TenantNav
             'Vie de la mutuelle' => [
                 'governance.index'    => ['Organes et réunions', 'users'],
                 'official-docs.index' => ['Documents officiels', 'file'],
+                'supervision.index'   => ['Missions de la fédération', 'shield'],
             ],
             'Conformité et qualité' => [
                 'audit.index'         => ['mxconnect.audit.title', 'history'],

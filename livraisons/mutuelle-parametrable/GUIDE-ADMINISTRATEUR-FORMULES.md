@@ -301,3 +301,12 @@ Dans MX-CONNECT, une adhésion ne « s'arrête » pas à une date fixe : elle se
 Accès : administrateur, contrôleur-validateur, gestionnaire des prestations, médecin-conseil, auditeur.
 
 Une délivrance d'un médicament que la pharmacie avait déclaré en rupture crée une alerte « à surveiller » (menu Alertes).
+
+## 22. Missions de la fédération (depuis le 18/12/2026)
+Menu **Vie de la mutuelle → Missions de la fédération** (administrateur et contrôleur ; l'auditeur lit seulement).
+- Une fédération à laquelle votre mutuelle est **affiliée** (affiliation acceptée par vous) peut ouvrir une **mission de supervision** : objet, thème, période prévue.
+- **Échanges** : vous répondez par message et pouvez joindre des **PDF** (10 Mo au plus). Vous choisissez ce que vous transmettez : jamais de liste nominative d'adhérents ni de donnée de santé.
+- **Recommandations** numérotées (R1, R2…), avec priorité et échéance : pour chacune, indiquez « en cours de mise en œuvre » ou « réalisée », avec ce qui a été fait. La fédération la **lève** ou la **rouvre** avec un motif.
+- La fédération **clôture** la mission avec ses conclusions, visibles ici, seulement quand toutes les recommandations sont levées ou retirées.
+- Si vous mettez fin à l'affiliation, les missions passent en **lecture seule**.
+- La fédération n'a **aucun accès** à votre base : elle ne voit que ce que vous écrivez ou joignez dans la mission.

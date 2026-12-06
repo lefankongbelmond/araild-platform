@@ -30,6 +30,15 @@ return [
             'throw' => false,
         ],
 
+        // Pièces des missions de supervision (lot F3, 2026-12-18) : disque CENTRAL privé, jamais suffixé
+        // par la mutuelle (absent de tenancy.filesystem.disks) car lu des deux côtés.
+        'org_private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private-organizations'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         'social' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

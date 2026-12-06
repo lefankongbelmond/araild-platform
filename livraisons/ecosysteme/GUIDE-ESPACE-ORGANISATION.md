@@ -46,6 +46,16 @@ Menu **Indicateurs du réseau** :
 - **Export** Excel ou CSV : une feuille de synthèse et une ligne par mutuelle.
 - Les chiffres sont recalculés toutes les 5 minutes au plus.
 
+## 4 ter. Missions de supervision (fédération)
+Menu **Missions de supervision** (lecture : tous les rôles ; actions : administrateur et superviseur).
+1. **Ouvrir une mission** auprès d'une mutuelle dont l'affiliation est **en vigueur** : thème, intitulé, objet, période prévue (facultative). Référence `MIS-AAAA-NNNN`.
+2. **Échanger** avec la mutuelle : messages et documents PDF (10 Mo au plus). La mutuelle répond depuis son back-office ; elle choisit ce qu'elle transmet.
+3. **Recommandations** : texte, priorité, échéance facultative. La mutuelle indique « en cours » ou « réalisée ». Vous la **levez** (note facultative), la **rouvrez** (motif) ou la **retirez** (motif).
+4. **Clôturer** avec vos conclusions, quand toutes les recommandations sont levées ou retirées ; ou **annuler** avec un motif.
+- Un badge indique les nouveautés de la mutuelle depuis votre dernière visite.
+- Si l'affiliation prend fin ou si la fédération est suspendue, la mission passe en lecture seule.
+- Ne demandez jamais de données nominatives d'adhérents ni de données de santé.
+
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :
 - **Ajouter une personne** : prénom, nom, e-mail, rôle. Un mot de passe provisoire est affiché **une seule fois** : le transmettre à la personne. Si elle a déjà un compte d'organisation, elle est simplement rattachée.

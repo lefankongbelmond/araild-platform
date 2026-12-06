@@ -44,5 +44,13 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Transparence : la page « Affiliations » de la mutuelle explique ce que la fédération voit et le seuil.
 - Tests `IndicateursFederationTest` (2).
 
-## 9. Suite (phase 4)
-F3 missions de supervision, E1–E3 entreprise (contrat collectif dans la mutuelle, espace RH, tableau de bord RH).
+## 9. Missions de supervision (lot F3, VERSION 2026.12.18)
+- Tables CENTRALES (migration `2026_12_18_000100_create_supervision_missions`) : `supervision_missions` (réf. `MIS-AAAA-NNNN`, organisation, mutuelle, thème, objet, période prévue, `status` open|closed|cancelled, `report`, `cancel_note`, `federation_unread`/`mutual_unread`, `history`), `supervision_recommendations` (numéro par mission, priorité low|normal|high, échéance, `status` open|in_progress|done_declared|closed|cancelled, réponse de la mutuelle, `review_note`, `history`), `supervision_messages` (`side` federation|mutual|system ; phrases système stockées en français, traduites par `displayBody()` ; pièce PDF : chemin, nom, taille, sha256).
+- `App\Services\SupervisionService` (refus = `OrganizationRefusal`) : `open` (fédération active + lien `federation_member` ACTIF, numéro sous verrou), `message` (texte et/ou PDF `%PDF-` ≤ 10 Mo sur le disque CENTRAL `org_private` = `storage/app/private-organizations`, absent de `tenancy.filesystem.disks` donc lisible des deux côtés), `recommend`, `respond` (mutuelle : in_progress|done_declared, réponse ≥ 5), `review` (fédération : close seulement après done_declared, reopen motivé, cancel motivé), `close` (rapport ≥ 20, refusé s'il reste une recommandation en attente), `cancel` (motif, possible même affiliation terminée), `blocker()` (mission non en cours, fédération suspendue ou affiliation terminée = lecture seule), `markRead`, `download` (sandbox, no-store).
+- Fédération : `Organization\MissionController`, routes `org.missions*` (lecture et pièces : tous les rôles de la fédération ; écriture : admin, superviseur) ; missions toujours filtrées sur l'organisation en cours (404).
+- Mutuelle : `Tenant\SupervisionController`, routes `supervision.index/show/file` [A,C,U], `supervision.reply/respond` [A,C] (`/missions-federation`) ; missions toujours filtrées sur `tenant('id')` (404) ; l'auditeur ne remet pas les non-lus à zéro ; menu « Vie de la mutuelle → Missions de la fédération ».
+- Vues communes `resources/views/supervision/_header`, `_recommendations`, `_thread`.
+- Tests `MissionsSupervisionTest` (2).
+
+## 10. Suite (phase 4)
+E1–E3 entreprise (contrat collectif dans la mutuelle, espace RH, tableau de bord RH).

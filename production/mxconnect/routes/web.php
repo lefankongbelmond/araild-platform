@@ -153,6 +153,18 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('indicateurs', [$space, 'indicators'])->name('indicators')->middleware('throttle:30,1');
         Route::get('indicateurs/export', [$space, 'exportIndicators'])->name('indicators.export')->middleware('throttle:10,1');
 
+        // Missions de supervision (lot F3, 2026-12-18).
+        $mis = \App\Http\Controllers\Organization\MissionController::class;
+        Route::get('missions', [$mis, 'index'])->name('missions');
+        Route::post('missions', [$mis, 'store'])->name('missions.store')->middleware('throttle:20,1');
+        Route::get('missions/{mission}', [$mis, 'show'])->name('missions.show')->whereNumber('mission');
+        Route::post('missions/{mission}/messages', [$mis, 'message'])->name('missions.message')->whereNumber('mission')->middleware('throttle:30,1');
+        Route::post('missions/{mission}/recommandations', [$mis, 'recommend'])->name('missions.recommend')->whereNumber('mission')->middleware('throttle:30,1');
+        Route::post('missions/recommandations/{recommendation}/decision', [$mis, 'review'])->name('missions.review')->whereNumber('recommendation');
+        Route::post('missions/{mission}/cloture', [$mis, 'close'])->name('missions.close')->whereNumber('mission');
+        Route::post('missions/{mission}/annulation', [$mis, 'cancel'])->name('missions.cancel')->whereNumber('mission');
+        Route::get('missions/{mission}/pieces/{message}', [$mis, 'file'])->name('missions.file')->whereNumber(['mission', 'message']);
+
         $team = \App\Http\Controllers\Organization\TeamController::class;
         Route::get('equipe', [$team, 'index'])->name('team');
         Route::post('equipe', [$team, 'store'])->name('team.store')->middleware('throttle:20,1');

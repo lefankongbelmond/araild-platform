@@ -175,6 +175,11 @@ class TenantAccess
             'affiliations.end'        => [$A],
             'settings.subscription'   => [$A, $C, $T, $U],
             // Vie institutionnelle et documents officiels (lot P2, 2026-12-11)
+            'supervision.index'          => [$A, $C, $U],   // missions de la fédération (lot F3, 2026-12-18)
+            'supervision.show'           => [$A, $C, $U],
+            'supervision.file'           => [$A, $C, $U],
+            'supervision.reply'          => [$A, $C],
+            'supervision.respond'        => [$A, $C],
             'governance.index'           => [$A, $C, $T, $U],
             'governance.show'            => [$A, $C, $T, $U],
             'governance.meetings.show'   => [$A, $C, $T, $U],

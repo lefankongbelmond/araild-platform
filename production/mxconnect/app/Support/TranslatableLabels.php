@@ -64,6 +64,9 @@ class TranslatableLabels
         [\App\Models\Central\Organization::class, 'STATUSES'],
         [\App\Models\Central\OrganizationMutualLink::class, 'STATUSES'],
         [\App\Models\Central\OrganizationMutualLink::class, 'KINDS'],
+        [\App\Models\Central\SupervisionMission::class, 'THEMES'], [\App\Models\Central\SupervisionMission::class, 'STATUSES'],
+        [\App\Models\Central\SupervisionRecommendation::class, 'STATUSES'], [\App\Models\Central\SupervisionRecommendation::class, 'PRIORITIES'],
+        [\App\Models\Central\SupervisionMessage::class, 'SYSTEM'],
         // Produits, modules et abonnements (lot S3, 2026-12-08)
         [\App\Support\ProductCatalog::class, 'STATES'],
         [\App\Models\Central\BillingSubscription::class, 'STATUSES'],
