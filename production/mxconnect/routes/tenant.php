@@ -410,6 +410,21 @@ Route::middleware([
         Route::post('factures-prestataires/{invoice}/lignes', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'decideLines'])->name('invoices.lines.decide')->whereNumber('invoice');
         Route::post('factures-prestataires/{invoice}/paiement', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'pay'])->name('invoices.pay')->whereNumber('invoice');
         Route::get('factures-prestataires/{invoice}/piece', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'document'])->name('invoices.document')->whereNumber('invoice');
+        // Vie institutionnelle et documents officiels (lot P2, 2026-12-11)
+        Route::get('vie-institutionnelle', [\App\Http\Controllers\Tenant\GovernanceController::class, 'index'])->name('governance.index');
+        Route::post('vie-institutionnelle/organes', [\App\Http\Controllers\Tenant\GovernanceController::class, 'storeBody'])->name('governance.bodies.store');
+        Route::get('vie-institutionnelle/organes/{body}', [\App\Http\Controllers\Tenant\GovernanceController::class, 'show'])->name('governance.show')->whereNumber('body');
+        Route::post('vie-institutionnelle/organes/{body}', [\App\Http\Controllers\Tenant\GovernanceController::class, 'updateBody'])->name('governance.bodies.update')->whereNumber('body');
+        Route::post('vie-institutionnelle/organes/{body}/mandats', [\App\Http\Controllers\Tenant\GovernanceController::class, 'storeMandate'])->name('governance.mandates.store')->whereNumber('body');
+        Route::post('vie-institutionnelle/mandats/{mandate}/fin', [\App\Http\Controllers\Tenant\GovernanceController::class, 'endMandate'])->name('governance.mandates.end')->whereNumber('mandate');
+        Route::post('vie-institutionnelle/organes/{body}/reunions', [\App\Http\Controllers\Tenant\GovernanceController::class, 'storeMeeting'])->name('governance.meetings.store')->whereNumber('body');
+        Route::get('vie-institutionnelle/reunions/{meeting}', [\App\Http\Controllers\Tenant\GovernanceController::class, 'meeting'])->name('governance.meetings.show')->whereNumber('meeting');
+        Route::post('vie-institutionnelle/reunions/{meeting}/tenue', [\App\Http\Controllers\Tenant\GovernanceController::class, 'held'])->name('governance.meetings.held')->whereNumber('meeting');
+        Route::post('vie-institutionnelle/reunions/{meeting}/annulation', [\App\Http\Controllers\Tenant\GovernanceController::class, 'cancel'])->name('governance.meetings.cancel')->whereNumber('meeting');
+        Route::get('vie-institutionnelle/reunions/{meeting}/proces-verbal', [\App\Http\Controllers\Tenant\GovernanceController::class, 'minutes'])->name('governance.meetings.minutes')->whereNumber('meeting');
+        Route::get('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'index'])->name('official-docs.index');
+        Route::post('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'store'])->name('official-docs.store');
+        Route::get('documents-officiels/{document}', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'download'])->name('official-docs.download')->whereNumber('document');
         // Messages et réclamations des établissements (lot P1, 2026-12-10)
         Route::get('factures-prestataires/messages', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'index'])->name('cases.index');
         Route::get('factures-prestataires/messages/{case}', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'show'])->name('cases.show')->whereNumber('case');

@@ -644,3 +644,36 @@ Exemple, avec N = 15 : une échéance du 01/11 impayée laisse les droits ouvert
 - le délai de 15 jours : droits maintenus, dernier jour, lendemain suspendu, réouverture après paiement ;
 - le retard financier toujours visible ;
 - les droits de l'écran de réglage.
+
+## 26. Vie institutionnelle et documents officiels (écosystème, phase 3, lot P2)
+
+Migration TENANT `2026_12_11_000100_governance` (tables nouvelles seulement, classées `KEEP` dans `TestDataResetService` : ce sont des données d'organisation, pas des données de test) :
+
+| Table | Contenu |
+|---|---|
+| `governance_bodies` | `kind` (`GovernanceBody::KINDS`), `name`, `description`, `active` |
+| `body_mandates` | `governance_body_id`, `person_name`, `member_id` (facultatif), `role` (`BodyMandate::ROLES`), `started_on`, `ends_on`, `ended_on`, `end_note` — jamais supprimé |
+| `governance_meetings` | `reference` `REU-AAAA-NNNN`, `kind` ordinary/extraordinary, `scheduled_at`, `place`, `agenda`, `status` planned/held/cancelled, `attendees_count`, `quorum_required`, `decisions`, `cancel_note`, `minutes_path`, `created_by`, `recorded_by`, `recorded_at` |
+| `official_documents` | `category` (`OfficialDocument::CATEGORIES`), `title`, `version_label`, `effective_on`, `file_path`, `file_size`, `sha256`, `status` current/archived, `replaces_id`, `uploaded_by`, `archived_at` |
+
+Service `App\Services\Tenant\GovernanceService` ; refus = `AccountingRefusal` (message affiché tel quel) :
+
+- `addMandate` : échéance postérieure au début, code adhérent existant s'il est saisi ; `endMandate` : une seule fois ;
+- `planMeeting` ; `recordHeld` : refusé avant la date prévue ou si la réunion est annulée ; un nouveau PV remplace l'ancien fichier ; `cancelMeeting` : réunion prévue seulement, motif ≥ 5 caractères ;
+- `storeDocument` : nouvelle version sous verrou (`lockForUpdate`), seule la version en vigueur se remplace, l'ancienne passe `archived` ;
+- `storePdf` : en-tête `%PDF-` contrôlé (en plus de la règle `mimetypes`), 10 Mo, disque privé `local` de la mutuelle, empreinte sha256 ;
+- `download` : téléchargement forcé, `Content-Security-Policy: sandbox`, `Cache-Control: no-store` ;
+- `mandateAlerts` : mandats en cours dont l'échéance tombe dans les 90 jours ou est dépassée.
+
+Routes et droits (`TenantAccess`) :
+
+| Route | URL | Droit |
+|---|---|---|
+| `governance.index`, `governance.show`, `governance.meetings.show`, `governance.meetings.minutes` | `/vie-institutionnelle`, `…/organes/{id}`, `…/reunions/{id}`, `…/reunions/{id}/proces-verbal` | A, C, T, U |
+| autres `governance.*` (organes, mandats, réunions : écriture) | idem | A |
+| `official-docs.index`, `official-docs.download` | `/documents-officiels`, `/documents-officiels/{id}` | tout le personnel (STAFF) |
+| `official-docs.store` | `/documents-officiels` (POST) | A |
+
+Menu : groupe « Vie de la mutuelle » (`TenantNav`), avant « Conformité et qualité ». Module de l'abonnement : `core` (toujours inclus). Libellés : `TranslatableLabels::LISTS`.
+
+**Tests** : `tests/Feature/VieInstitutionnelleTest.php` (3) : organes, mandats et alertes ; réunion prévue, annulée, tenue avec PV (PDF contrôlé, en-têtes de téléchargement) ; versions des documents et droits par rôle.

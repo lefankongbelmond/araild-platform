@@ -171,6 +171,15 @@ class TenantAccess
             'affiliations.decide'     => [$A],            // accepter / refuser / mettre fin : administrateur seul
             'affiliations.end'        => [$A],
             'settings.subscription'   => [$A, $C, $T, $U],
+            // Vie institutionnelle et documents officiels (lot P2, 2026-12-11)
+            'governance.index'           => [$A, $C, $T, $U],
+            'governance.show'            => [$A, $C, $T, $U],
+            'governance.meetings.show'   => [$A, $C, $T, $U],
+            'governance.meetings.minutes' => [$A, $C, $T, $U],
+            'governance.*'               => [$A],
+            'official-docs.index'        => self::STAFF,
+            'official-docs.download'     => self::STAFF,
+            'official-docs.*'            => [$A],
             // Messages et réclamations des établissements (lot P1, 2026-12-10)
             'cases.index'             => [$A, $C, $B, $T, $U],
             'cases.show'              => [$A, $C, $B, $T, $U],

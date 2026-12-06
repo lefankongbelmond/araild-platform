@@ -241,3 +241,23 @@ Pendant le délai :
 - le prestataire voit « droits maintenus jusqu'au … » et l'adhérent « vos droits restent ouverts jusqu'au … ».
 
 À la fin du délai, les droits sont suspendus jusqu'au règlement.
+
+## 18. Vie de la mutuelle : organes, réunions et documents officiels (depuis le 11/12/2026)
+
+Nouveau groupe de menu **Vie de la mutuelle**.
+
+**Organes et réunions** (administrateur ; lecture pour le contrôleur-validateur, le trésorier-comptable et l'auditeur) :
+
+1. **Ajouter un organe** : assemblée générale, conseil d'administration, bureau exécutif, comité de contrôle ou autre.
+2. Sur la fiche de l'organe, **ajouter un membre** : nom, fonction (président(e), secrétaire, trésorier(ère)…), début du mandat, échéance facultative. Le code adhérent est facultatif ; s'il est saisi, il doit exister.
+3. **Clore un mandat** : date de fin (pas dans le futur) et motif facultatif. Le mandat reste dans « Anciens mandats » : rien n'est supprimé.
+4. Les mandats qui arrivent à échéance dans les **90 jours**, ou déjà échus, sont listés en tête de page (« Mandats à renouveler »).
+5. **Prévoir une réunion** : date et heure, session ordinaire ou extraordinaire, lieu, ordre du jour. Elle reçoit une référence `REU-AAAA-NNNN`.
+6. À partir de sa date, **déclarer la réunion tenue** : nombre de présents, quorum requis (facultatif ; la page indique s'il est atteint), décisions prises, procès-verbal signé en PDF (10 Mo au plus). On peut corriger ce compte rendu plus tard.
+7. Une réunion prévue peut être **annulée** avec un motif (5 caractères au moins).
+
+**Documents officiels** (tout le personnel lit et télécharge ; seul l'administrateur dépose) :
+
+- Déposez les statuts, le règlement intérieur, l'agrément, les rapports, les procédures : un vrai PDF de 10 Mo au plus.
+- **Nouvelle version** : la version en vigueur passe automatiquement dans les **versions archivées**, qui restent téléchargeables.
+- Les fichiers sont privés : ils ne sont jamais publiés sur le réseau social et se téléchargent seulement depuis le back-office.

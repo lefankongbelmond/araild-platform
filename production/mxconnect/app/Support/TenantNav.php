@@ -41,6 +41,8 @@ class TenantNav
         'affiliations.index' => 'settings.index',
         'settings.subscription' => 'settings.index',
         'cases.show'          => 'cases.index',
+        'governance.show'     => 'governance.index',
+        'governance.meetings.show' => 'governance.index',
         'portal.cases.show'   => 'portal.cases',
         'accounting.ledger' => 'accounting.balance',
         'accounting.income' => 'accounting.balance',
@@ -99,6 +101,10 @@ class TenantNav
                 'accounting.entries.index' => ['Opérations diverses', 'book'],
                 'accounting.balance'  => ['États comptables', 'book'],
                 'solvency.dashboard'  => ['mxconnect.solvency.nav', 'chart'],
+            ],
+            'Vie de la mutuelle' => [
+                'governance.index'    => ['Organes et réunions', 'users'],
+                'official-docs.index' => ['Documents officiels', 'file'],
             ],
             'Conformité et qualité' => [
                 'audit.index'         => ['mxconnect.audit.title', 'history'],

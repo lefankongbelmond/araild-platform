@@ -73,6 +73,11 @@ class TranslatableLabels
         [\App\Models\Tenant\CaseThread::class, 'KINDS'],
         [\App\Models\Tenant\CaseThread::class, 'CATEGORIES'],
         [\App\Models\Tenant\CaseThread::class, 'STATUSES'],
+        [\App\Models\Tenant\GovernanceBody::class, 'KINDS'],
+        [\App\Models\Tenant\BodyMandate::class, 'ROLES'],
+        [\App\Models\Tenant\GovernanceMeeting::class, 'KINDS'],
+        [\App\Models\Tenant\GovernanceMeeting::class, 'STATUSES'],
+        [\App\Models\Tenant\OfficialDocument::class, 'CATEGORIES'],
         [\App\Models\Tenant\CaseMessage::class, 'SYSTEM'],
     ];
 

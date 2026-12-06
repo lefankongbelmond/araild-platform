@@ -34,6 +34,8 @@ class TestDataResetService
         'migrations', 'users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'role_has_permissions',
         'password_reset_tokens', 'personal_access_tokens', 'accounts', 'act_types', 'medicines', 'service_categories',
         'antennas', 'provider_conventions', 'mutual_settings', 'audits', 'audit_logs',
+        // Vie institutionnelle et documents officiels (lot P2, 2026-12-11) : conservés, comme l'équipe.
+        'governance_bodies', 'body_mandates', 'governance_meetings', 'official_documents',
     ];
 
     /** Formules et garanties : conservées sauf si l'option « formules » est cochée. */
