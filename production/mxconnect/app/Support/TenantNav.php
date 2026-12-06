@@ -83,6 +83,7 @@ class TenantNav
                 'member-notifications.index' => ['Notifications aux membres', 'send'],
                 'member-requests.index' => ['Demandes des adhérents', 'inbox'],
                 'subscriptions.index' => ['mxconnect.subscription.plural', 'file'],
+                'renewals.index'      => ['Renouvellements à venir', 'history'],
                 'claims.index'        => ['mxconnect.claim.plural', 'clipboard'],
                 'preauth.index'       => ['Accords préalables', 'shield'],
                 'pharmacy.index'      => ['Pharmacie', 'pill'],

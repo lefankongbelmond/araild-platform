@@ -107,7 +107,10 @@ class TenantAccess
             'contributions.cancel.reject'  => [$A, $C],
             'contributions.fee'       => [$A, $T, $K],
             'contributions.policy'    => [$A, $C, $T, $U, $K],   // règle de suspension (délai de grâce, 2026-11-24) : consulter
-            'contributions.policy.update' => [$A],               // … la modifier               // appeler le droit d'adhésion
+            'contributions.policy.update' => [$A],
+            'renewals.index'          => [$A, $E, $C, $T, $U, $K],   // renouvellements à venir (lot P3, 2026-12-12)
+            'renewals.export'         => [$A, $E, $C, $T, $U, $K],
+            'renewals.remind'         => [$A, $T, $K],               // … la modifier               // appeler le droit d'adhésion
             'payments.initiate'       => [$A, $E, $T],
             'treasury.dashboard'      => [$A, $C, $T, $U],
             'treasury.movements'      => [$A, $C, $T, $U],
@@ -241,7 +244,7 @@ class TenantAccess
         'Souscriptions' => ['subscriptions.index' => 'Consulter', 'subscriptions.store' => 'Saisir', 'subscriptions.validate' => 'Valider'],
         'Recours et prestations (santé)' => ['claims.index' => 'Consulter', 'capacite.donnees-sante' => 'Voir le détail médical', 'claims.prestations.store' => 'Saisir', 'claims.prestations.validate' => 'Valider ou rejeter', 'alerts.index' => 'Alertes anti-fraude'],
         'Facturation et paiements' => ['billing.dashboard' => 'Facturation, quote-part', 'invoices.index' => 'Registre des factures des prestataires', 'invoices.reject' => 'Rejeter une facture', 'invoices.lines.decide' => 'Contrôler les lignes d’une facture', 'invoices.pay' => 'Enregistrer le paiement d’une facture', 'claims.invoice.create' => 'Préparer une facture (tiers payant)', 'claims.reimbursement.pay' => 'Payer remboursements et factures'],
-        'Cotisations' => ['contributions.index' => 'Consulter, relevé par adhérent, export CSV', 'contributions.collect' => 'Encaisser (partiel ou plusieurs échéances)', 'contributions.refresh' => 'Actualiser les échéanciers', 'contributions.cancel.request' => 'Demander l’annulation d’un encaissement', 'contributions.cancel.approve' => 'Valider ou refuser une annulation', 'contributions.fee' => 'Appeler le droit d’adhésion', 'contributions.policy.update' => 'Régler le délai de grâce avant suspension', 'payments.initiate' => 'Lancer un paiement en ligne'],
+        'Cotisations' => ['contributions.index' => 'Consulter, relevé par adhérent, export CSV', 'contributions.collect' => 'Encaisser (partiel ou plusieurs échéances)', 'contributions.refresh' => 'Actualiser les échéanciers', 'contributions.cancel.request' => 'Demander l’annulation d’un encaissement', 'contributions.cancel.approve' => 'Valider ou refuser une annulation', 'contributions.fee' => 'Appeler le droit d’adhésion', 'contributions.policy.update' => 'Régler le délai de grâce avant suspension', 'renewals.index' => 'Renouvellements à venir : consulter, exporter', 'renewals.remind' => 'Envoyer les rappels de cotisation', 'payments.initiate' => 'Lancer un paiement en ligne'],
         'Trésorerie et comptabilité' => ['treasury.dashboard' => 'Consulter', 'treasury.movements.store' => 'Saisir, comptabiliser, arrêter la caisse',
             'accounting.entries.store' => 'Opérations diverses : saisir, préparer une extourne', 'accounting.entries.validate' => 'Opérations diverses : valider ou rejeter',
             'accounting.accounts.store' => 'Plan comptable : ajouter, renommer', 'accounting.closing.close' => 'Clôturer un exercice', 'accounting.closing.reopen' => 'Rouvrir un exercice', 'budget.index' => 'Budget : consulter', 'budget.lines.update' => 'Budget : préparer', 'budget.adopt' => 'Budget : adopter', 'solvency.dashboard' => 'Solvabilité'],

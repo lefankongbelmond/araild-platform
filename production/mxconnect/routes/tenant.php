@@ -425,6 +425,10 @@ Route::middleware([
         Route::get('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'index'])->name('official-docs.index');
         Route::post('documents-officiels', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'store'])->name('official-docs.store');
         Route::get('documents-officiels/{document}', [\App\Http\Controllers\Tenant\OfficialDocumentController::class, 'download'])->name('official-docs.download')->whereNumber('document');
+        // Renouvellements à venir (lot P3, 2026-12-12)
+        Route::get('renouvellements', [\App\Http\Controllers\Tenant\RenewalController::class, 'index'])->name('renewals.index');
+        Route::get('renouvellements/export.csv', [\App\Http\Controllers\Tenant\RenewalController::class, 'export'])->name('renewals.export');
+        Route::post('renouvellements/rappels', [\App\Http\Controllers\Tenant\RenewalController::class, 'remind'])->name('renewals.remind');
         // Messages et réclamations des établissements (lot P1, 2026-12-10)
         Route::get('factures-prestataires/messages', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'index'])->name('cases.index');
         Route::get('factures-prestataires/messages/{case}', [\App\Http\Controllers\Tenant\CaseThreadController::class, 'show'])->name('cases.show')->whereNumber('case');

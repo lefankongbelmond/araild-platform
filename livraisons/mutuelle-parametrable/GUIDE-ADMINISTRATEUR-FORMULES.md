@@ -261,3 +261,20 @@ Nouveau groupe de menu **Vie de la mutuelle**.
 - Déposez les statuts, le règlement intérieur, l'agrément, les rapports, les procédures : un vrai PDF de 10 Mo au plus.
 - **Nouvelle version** : la version en vigueur passe automatiquement dans les **versions archivées**, qui restent téléchargeables.
 - Les fichiers sont privés : ils ne sont jamais publiés sur le réseau social et se téléchargent seulement depuis le back-office.
+
+## 19. Renouvellements à venir (depuis le 12/12/2026)
+
+Dans MX-CONNECT, une adhésion ne « s'arrête » pas à une date fixe : elle se renouvelle en réglant les échéances suivantes (l'échéancier est préparé 12 mois à l'avance). L'écran **Gestion des adhérents → Renouvellements à venir** montre ce qui arrive dans les **30, 60 ou 90 prochains jours** :
+
+1. **Échéances à régler**, par adhérent : date de la prochaine échéance, nombre d'échéances dans la période, reste à régler, et la date à partir de laquelle les droits seront **suspendus sans règlement** (elle tient compte du délai de grâce de votre mutuelle, § 17). Les adhérents déjà en retard sont signalés ; les retards eux-mêmes se traitent dans **Cotisations → En retard**.
+2. **Souscriptions qui se terminent** (par exemple après un changement de formule), avec l'indication « remplacée » ou « aucune souscription ne lui succède ».
+3. **Changements de catégorie d'âge** : adhérents et ayants droit qui auront 6 ans, 18 ans ou l'âge senior de leur formule. Seulement pour les formules à garanties, où la prise en charge peut changer selon l'âge.
+4. **Formules qui ne seront plus proposées** (fin de commercialisation), avec le nombre d'adhérents couverts.
+
+**Rappels** (administrateur, trésorier-comptable, gestionnaire des cotisations) : cochez les adhérents, puis **Envoyer un rappel aux adhérents cochés**.
+
+- Le rappel est une notification dans l'application MX-CONNECT (et un e-mail si l'adhérent l'accepte). Il indique seulement la date et le montant : aucune information médicale.
+- Seuls les adhérents **reliés à un compte MX-CONNECT** (portail adhérent) peuvent le recevoir. Les autres sont signalés « relancer par SMS ou appel ».
+- Une même échéance n'est **jamais rappelée deux fois**. La date du dernier rappel s'affiche sur la ligne.
+
+**Exporter (CSV)** donne la liste de la période (code, nom, téléphone, échéance, reste à régler, date de suspension, compte relié, dernier rappel) pour une campagne SMS ou d'appels.

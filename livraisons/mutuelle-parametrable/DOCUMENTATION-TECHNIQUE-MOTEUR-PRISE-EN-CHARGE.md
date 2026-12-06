@@ -677,3 +677,31 @@ Routes et droits (`TenantAccess`) :
 Menu : groupe « Vie de la mutuelle » (`TenantNav`), avant « Conformité et qualité ». Module de l'abonnement : `core` (toujours inclus). Libellés : `TranslatableLabels::LISTS`.
 
 **Tests** : `tests/Feature/VieInstitutionnelleTest.php` (3) : organes, mandats et alertes ; réunion prévue, annulée, tenue avec PV (PDF contrôlé, en-têtes de téléchargement) ; versions des documents et droits par rôle.
+
+## 27. Renouvellements à venir (écosystème, phase 3, lot P3)
+
+Principe : une souscription est **continue** (échéancier glissant, `ScheduleGenerationService::extend`). Aucune durée d'adhésion n'est inventée : l'écran est **dérivé** des données existantes.
+
+Service `App\Services\Tenant\RenewalService` (fenêtre `WINDOWS` = 30/60/90 jours) :
+
+| Méthode | Contenu |
+|---|---|
+| `dues($days, $q)` | Échéances `status != paid` dont `due_date` ∈ [aujourd'hui, +N], souscription `validated`, adhérent `active` ; une ligne par adhérent : 1re échéance, nombre, reste (paiements déduits), `suspended_from` = 1re échéance + `ArrearsPolicy::graceDays()` + 1 jour, `late` (échéance non réglée déjà passée), `linked` (`member_links` de cette mutuelle), dernier rappel, échéances jamais rappelées |
+| `endings($days)` | Souscriptions `validated` dont `ends_on` tombe dans la fenêtre ; `replaced` si une souscription a `migrated_from_id` = elle |
+| `ageChanges($days)` | Adhérents actifs et ayants droit actifs dont l'anniversaire de 6 ans, 18 ans ou `senior_age` (version en vigueur) tombe dans la fenêtre ; seulement si `GuaranteeVersion::hasCatalog()` ; seuils identiques à `CoverageEngine::categoriesFor` |
+| `salesEnding($days)` | Formules dont `sale_to` tombe dans la fenêtre, avec le nombre d'adhérents couverts |
+| `remind($ids, $days, $user, $currency)` | Rappel `MemberNotifier` (titre « Rappel de cotisation », date + montant, lien `cotisations` du portail) aux adhérents reliés ; une ligne `renewal_reminders` par échéance (`unique(schedule_id, channel)`, `insertOrIgnore` en transaction) → jamais deux rappels pour la même échéance ; 500 adhérents au plus par envoi ; renvoie [envoyés, sans compte, déjà rappelés] |
+
+Migration TENANT `2026_12_12_000100_renewal_reminders` (table nouvelle seulement, classée **RESET** dans `TestDataResetService`).
+
+Routes et droits (`TenantAccess`) :
+
+| Route | URL | Droit |
+|---|---|---|
+| `renewals.index` | `/renouvellements` (paramètres `jours` = 30, 60 ou 90 et `q`) | A, E, C, T, U, K |
+| `renewals.export` | `/renouvellements/export.csv` | A, E, C, T, U, K |
+| `renewals.remind` | `/renouvellements/rappels` (POST) | A, T, K |
+
+Menu : « Gestion des adhérents → Renouvellements à venir » (après Souscriptions). Module de l'abonnement : `core`.
+
+**Tests** : `tests/Feature/RenouvellementsTest.php` (3) : liste par adhérent et date de suspension (sans délai et avec 10 jours de grâce), fenêtres 30/90 jours, échéance réglée jamais listée, retard signalé, changement de catégorie (18 ans, âge senior), souscription qui se termine, formule en fin de commercialisation, recherche et export ; rappel unique par échéance, adhérent sans compte compté à part, notification sans donnée médicale ; droits par rôle.
