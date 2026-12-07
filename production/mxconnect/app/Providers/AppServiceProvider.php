@@ -66,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('portal-search', fn (Request $r) => Limit::perMinute(10)->by('ps|' . (function_exists('tenant') ? tenant('id') : '') . '|' . ($r->user()?->id ?? $r->ip())));
         // Portail adhérent (2026-11-20) : activation par code + date de naissance, essais limités par compte.
         RateLimiter::for('member-activation', fn (Request $r) => Limit::perMinutes(10, 5)->by('ma|' . ($r->user('member')?->id ?? $r->ip())));
+        // Essai du rapport mensuel par e-mail (lot A3) : 6 par heure et par personne, quel que soit l'espace.
+        RateLimiter::for('monthly-report-test', fn (Request $r) => Limit::perHour(6)->by('mrt|' . (($r->user('org') ?? $r->user('web') ?? $r->user())?->getAuthIdentifier() ?? $r->ip()) . '|' . $r->getHost()));
         RateLimiter::for('provider-lookup', fn (Request $r) => Limit::perMinute(20)->by('pl|' . ($r->user('provider')?->id ?? $r->ip())));
         RateLimiter::for('social-report', fn (Request $r) => Limit::perHour(30)->by($who($r)));
         RateLimiter::for('social-contact', fn (Request $r) => Limit::perMinutes(10, 5)->by($who($r)));

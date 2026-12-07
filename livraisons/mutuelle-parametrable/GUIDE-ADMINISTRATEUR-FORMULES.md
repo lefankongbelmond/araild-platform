@@ -370,3 +370,18 @@ Menu **Pilotage → Renouvellement et fidélisation** (mêmes droits que le tabl
 - **Par formule** : taux de renouvellement selon la formule sous laquelle le cotisant a payé en dernier l'année précédente.
 - **Cotisants sans paiement cette année** : liste à contacter en priorité (les 300 premiers à l'écran, liste complète dans l'export), avec le dernier paiement et un lien vers le relevé.
 - Tout repose sur les **paiements de cotisation enregistrés**, hors paiements annulés et hors droit d'adhésion. Les définitions sont rappelées en bas de la page. **Exporter (Excel)** donne cinq feuilles : synthèse, fidélité, par formule, par mois, non renouvelés.
+
+## 30. Rapport mensuel par e-mail (depuis le 29/12/2026)
+En bas du **tableau de pilotage** (Pilotage → Tableau de bord), le cadre **Rapport mensuel par e-mail** permet à chaque personne ayant accès au pilotage de s'abonner **pour elle-même**.
+- **Recevoir chaque mois** : au début de chaque mois, un e-mail résume le mois écoulé.
+  - Adhérents couverts, suspendus et en attente.
+  - Cotisations appelées et réglées, avec le taux de recouvrement.
+  - Cotisations encaissées et arriérés.
+  - Prestations validées, prise en charge et sinistralité.
+  - Un lien ouvre le tableau de pilotage sur ce mois.
+  - L'e-mail ne contient que des totaux, jamais de nom ni de donnée de santé.
+- **Lire les chiffres de cotisations** : « réglées » compte les échéances du mois déjà payées, même si elles l'ont été un autre mois. « Encaissées sur le mois » compte les paiements datés du mois. Ce sont les mêmes définitions que le tableau de pilotage.
+- **Ne plus recevoir** : arrête l'envoi.
+- **M'envoyer le rapport du mois dernier maintenant** : envoi réel et immédiat, pour vérifier la réception (6 essais par heure au plus).
+- Si l'envoi d'e-mails n'est pas configuré sur la plateforme, un message l'indique et rien ne part. Votre choix est gardé.
+- Si votre compte est désactivé ou perd l'accès au pilotage, l'abonnement s'arrête de lui-même.

@@ -92,3 +92,19 @@ Menu **Équipe et accès** :
 
 ## 7. Mot de passe oublié
 Lien « Mot de passe oublié ? » sur la page de connexion (si l'envoi d'e-mails est configuré sur le site) ; sinon, demander à l'administrateur de l'organisation.
+
+
+## Résumé mensuel par e-mail (depuis le 29/12/2026)
+Sur le **tableau de bord** de l'espace organisation, le cadre **Rapport mensuel par e-mail** permet à chaque membre de l'organisation de s'abonner pour lui-même.
+- **Fédération** : indicateurs du réseau de l'année à date :
+  - mutuelles affiliées et mutuelles masquées sous le seuil ;
+  - adhérents couverts et bénéficiaires ;
+  - cotisations encaissées et prise en charge, par devise.
+- **Entreprise** : tableau de bord RH de l'année à date :
+  - salariés couverts, suspendus et non couverts ;
+  - demandes en attente ;
+  - appels de cotisation (appelé, réglé, reste à régler, retards), par devise.
+- Le résumé ne contient que des totaux, jamais de nom ni de donnée de santé. Le détail reste derrière la connexion.
+- Les boutons **Ne plus recevoir** et **M'envoyer le rapport du mois dernier maintenant** fonctionnent comme côté mutuelle.
+- Rien ne part si l'envoi d'e-mails n'est pas configuré sur la plateforme.
+- Si l'organisation ou le rattachement est suspendu, l'abonnement s'arrête de lui-même.

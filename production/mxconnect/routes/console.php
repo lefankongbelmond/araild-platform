@@ -23,3 +23,7 @@ Schedule::command('mxconnect:billing-run')->dailyAt('04:00');
 
 // Hourly: remind registrants of events starting within 24 hours (phase 5, lot C1).
 Schedule::command('social:event-reminders')->hourly();
+
+// Hourly (idempotent): monthly e-mail reports for people who subscribed (phase 5, lot A3).
+// Hourly rather than daily: URL-triggered cron on shared hosting may miss an exact minute.
+Schedule::command('reports:monthly')->hourly();

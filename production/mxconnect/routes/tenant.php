@@ -432,6 +432,9 @@ Route::middleware([
         // Renouvellement et fidélisation (écosystème, lot A1 — 2026-12-27) : même règle « reports.* ».
         Route::get('pilotage/fidelisation', [\App\Http\Controllers\Tenant\RetentionController::class, 'index'])->name('reports.retention');
         Route::get('pilotage/fidelisation/export.xlsx', [\App\Http\Controllers\Tenant\RetentionController::class, 'export'])->name('reports.retention.export');
+        // Rapport mensuel par e-mail (écosystème, lot A3 — 2026-12-29) : abonnement personnel, même règle « reports.* ».
+        Route::post('pilotage/rapport-mensuel', [\App\Http\Controllers\Tenant\MonthlyReportController::class, 'toggle'])->name('reports.subscription');
+        Route::post('pilotage/rapport-mensuel/essai', [\App\Http\Controllers\Tenant\MonthlyReportController::class, 'test'])->name('reports.subscription.test')->middleware('throttle:monthly-report-test');
         Route::get('rapports', [\App\Http\Controllers\Tenant\ReportController::class, 'index'])->name('reports.index');
         Route::get('rapports/export.csv', [\App\Http\Controllers\Tenant\ReportController::class, 'export'])->name('reports.export');
         Route::get('factures-prestataires', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'index'])->name('invoices.index');

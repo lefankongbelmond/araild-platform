@@ -40,4 +40,9 @@
       </div>
     @endif
   </x-tenant.panel>
+  @if (\App\Services\MonthlyReportService::ready() && ($m = \App\Support\OrganizationAccess::current()))
+    @include('partials.monthly-report', ['sub' => \App\Services\MonthlyReportService::find('organization', (string) $m->organization_id, (int) $m->id),
+      'email' => auth('org')->user()->email, 'toggle' => route('org.reports.subscription'), 'test' => route('org.reports.subscription.test'),
+      'what' => $org->type === 'federation' ? __('Les indicateurs du réseau de l’année à date (mutuelles, adhérents, cotisations, prise en charge).') : __('Le tableau de bord RH de l’année à date (salariés couverts, demandes, appels de cotisation).')])
+  @endif
 </x-layouts.organization>

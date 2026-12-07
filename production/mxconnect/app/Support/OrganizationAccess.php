@@ -39,6 +39,8 @@ final class OrganizationAccess
         'org.indicators.export' => ['federation' => '*'],
         'org.hr'               => ['employer' => '*'],   // tableau de bord RH (lot E3)
         'org.hr.export'        => ['employer' => '*'],
+        'org.reports.subscription'      => ['federation' => '*', 'employer' => '*'],   // résumé mensuel par e-mail (lot A3)
+        'org.reports.subscription.test' => ['federation' => '*', 'employer' => '*'],
         'org.contracts'        => ['employer' => '*'],
         'org.contracts.show'   => ['employer' => '*'],
         'org.contracts.request'  => ['employer' => ['admin', 'hr']],

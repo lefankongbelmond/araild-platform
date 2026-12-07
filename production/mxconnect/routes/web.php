@@ -158,6 +158,11 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('tableau-rh', [$hr, 'index'])->name('hr')->middleware('throttle:30,1');
         Route::get('tableau-rh/export', [$hr, 'export'])->name('hr.export')->middleware('throttle:10,1');
 
+        // Résumé mensuel par e-mail (lot A3, 2026-12-29) : abonnement personnel, par rattachement.
+        $mr = \App\Http\Controllers\Organization\MonthlyReportController::class;
+        Route::post('rapport-mensuel', [$mr, 'toggle'])->name('reports.subscription');
+        Route::post('rapport-mensuel/essai', [$mr, 'test'])->name('reports.subscription.test')->middleware('throttle:monthly-report-test');
+
         // Espace RH de l'entreprise (lot E2a, 2026-12-20) : contrats collectifs lus dans chaque mutuelle partenaire.
         $emp = \App\Http\Controllers\Organization\EmployerController::class;
         Route::get('contrats', [$emp, 'index'])->name('contracts');

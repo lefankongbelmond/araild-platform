@@ -136,5 +136,10 @@
       <p class="mt-2 text-ink/55">{{ __('Aucun plafond annuel paramétré dans les formules en cours (Catalogue des formules).') }}</p>
     @endif
   </section>
+  @if (\App\Services\MonthlyReportService::ready() && ! $print)
+    @include('partials.monthly-report', ['sub' => \App\Services\MonthlyReportService::find('mutual', (string) tenant('id'), (int) auth('web')->id()),
+      'email' => auth('web')->user()->email, 'toggle' => route('reports.subscription'), 'test' => route('reports.subscription.test'),
+      'what' => __('Les chiffres clés du mois écoulé : adhérents, cotisations, prestations, sinistralité.')])
+  @endif
   <p class="mt-4 text-xs text-ink/50">{{ __('La « zone » correspond aux antennes de la mutuelle (la région n’est pas enregistrée sur les fiches). Le détail par garantie, la pharmacie et le filtre par adhérent sont réservés aux personnes habilitées aux données de santé. Rapport complet (trésorerie, factures) :') }} <a href="{{ route('reports.index') }}" class="text-pine underline">{{ __('Rapports d’activité') }}</a>.</p>
 </x-layouts.tenant>
