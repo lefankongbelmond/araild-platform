@@ -6,6 +6,9 @@
     <x-slot:subtitle>{{ __('Votre code, votre lien de recommandation et ce qu’il a apporté.') }}</x-slot:subtitle>
   </x-tenant.hero>
 
+  @if ($contract && ! $acceptance)
+    <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">{{ __('Le contrat de partenariat (version :v) est à accepter.', ['v' => $contract->version]) }} <a href="{{ route('org.partner.contract') }}" class="font-semibold underline">{{ __('Lire le contrat') }}</a></div>
+  @endif
   @if (! $profile)
     <x-tenant.panel class="mt-6 p-6 text-sm text-ink/70">{{ __('Votre code de recommandation n’est pas encore activé. L’équipe MX-CONNECT l’active après la signature de votre contrat de partenariat.') }}</x-tenant.panel>
   @else
@@ -52,6 +55,26 @@
             <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
               <span>{{ \Illuminate\Support\Carbon::parse($l->created_at)->format('d/m/Y') }}@if($l->members_range) · {{ __(':range adhérents', ['range' => __($ranges[$l->members_range] ?? $l->members_range)]) }}@endif</span>
               <span class="rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ $leadStatuses[$l->status] ?? $l->status }}</span>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </x-tenant.panel>
+  @endif
+  @if ($profile)
+    <x-tenant.panel class="mt-6">
+      <div class="px-6 pt-6 pb-4">
+        <h2 class="text-lg font-bold text-[#0B1F3A]">{{ __('Mutuelles clientes') }}</h2>
+        <p class="mt-1 text-sm text-ink/60">{{ __('Mutuelles rattachées à votre partenariat par l’équipe MX-CONNECT (un seul partenaire par mutuelle), avec leurs dates.') }}</p>
+      </div>
+      @if ($clients->isEmpty())
+        <p class="px-6 pb-6 text-sm text-ink/55">{{ __('Aucune mutuelle cliente pour le moment.') }}</p>
+      @else
+        <ul class="divide-y divide-ink/5 border-t border-ink/5">
+          @foreach ($clients as $cl)
+            <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
+              <span class="min-w-0"><b>{{ $cl->mutual?->name }}</b> · {{ __('depuis le :date', ['date' => $cl->started_on->format('d/m/Y')]) }}@if($cl->ended_on) · {{ __('jusqu’au :date', ['date' => $cl->ended_on->format('d/m/Y')]) }}@endif</span>
+              <span class="rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ __(\App\Models\Partner\PartnerMutualLink::STATUSES[$cl->status] ?? $cl->status) }}</span>
             </li>
           @endforeach
         </ul>

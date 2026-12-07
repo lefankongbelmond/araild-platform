@@ -18,7 +18,10 @@
           ['network.billing.index', __('Facturation'), 'receipt', 'network.billing.index'],
           ['network.billing.plans', __('Plans et tarifs'), 'tag', 'network.billing.plans*'],
           ['network.demos.index', __('Demandes de démo'), 'inbox', 'network.demos.*'],
-          ['network.partners.index', __('Partenaires'), 'users', 'network.partners.*'],
+          ['network.partners.index', __('Partenaires'), 'users', ['network.partners.index', 'network.partners.show']],
+          ['network.partners.contract', __('Contrat partenaire'), 'file', 'network.partners.contract*'],
+          ['network.partners.commissions', __('Commissions partenaires'), 'coins', 'network.partners.commissions*'],
+          ['network.partners.campaigns', __('Campagnes partenaires'), 'flag', 'network.partners.campaigns*'],
           ['network.payments.campay', __('Paiements CamPay'), 'coins', 'network.payments.*'],
       ],
       __('Réseau social') => [

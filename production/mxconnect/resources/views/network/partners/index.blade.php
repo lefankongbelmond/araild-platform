@@ -64,7 +64,7 @@
     @forelse ($partners as $p)
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink/5 px-5 py-3 text-sm sm:px-6">
         <div class="min-w-0">
-          <a href="{{ route('network.organizations.show', $p['org']->id) }}" class="font-semibold text-pine hover:underline">{{ $p['org']->name }}</a>
+          <a href="{{ route('network.partners.show', $p['org']->id) }}" class="font-semibold text-pine hover:underline">{{ $p['org']->name }}</a>
           @if ($p['profile'])
             <div class="text-xs text-ink/60"><span class="font-mono font-semibold text-navy">{{ $p['profile']->code }}</span> · {{ __(\App\Models\Partner\PartnerProfile::STATUSES[$p['profile']->status] ?? $p['profile']->status) }}
               · {{ __(':v visite(s) sur 30 jours, :t au total', ['v' => $p['stats']['visits_30'], 't' => $p['stats']['visits_all']]) }} · {{ __(':n demande(s) de démonstration', ['n' => $p['stats']['leads']]) }}</div>

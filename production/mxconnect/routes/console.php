@@ -29,3 +29,5 @@ Schedule::command('social:event-reminders')->hourly();
 Schedule::command('reports:monthly')->hourly();
 // Paiements CamPay en attente : relus auprès de CamPay, effet appliqué une seule fois (VERSION 2026.12.31).
 Schedule::command('payments:campay-sync')->everyFiveMinutes()->withoutOverlapping(10);
+// Commissions des partenaires sur les factures payées (lot PA3, idempotent).
+Schedule::command('partners:commissions')->hourly()->withoutOverlapping(30);

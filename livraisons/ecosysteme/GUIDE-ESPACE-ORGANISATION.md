@@ -24,8 +24,8 @@ Adresse : **https://m.araild.com/espace-organisation**. Cet espace est réservé
 | Entreprise | Administrateur de l'entreprise | Tout, y compris gérer l'équipe |
 | Entreprise | Gestionnaire RH | Tableau de bord (le suivi du contrat collectif arrivera aux lots E1–E2) |
 | Entreprise | Lecture seule | Tableau de bord |
-| Partenaire | Responsable du partenariat | Tableau de bord, programme partenaire, gestion de l'équipe |
-| Partenaire | Agent commercial | Tableau de bord, programme partenaire |
+| Partenaire | Responsable du partenariat | Tableau de bord, programme partenaire, contrat (acceptation), prospects, commissions, relevé, campagnes, gestion de l'équipe |
+| Partenaire | Agent commercial | Tableau de bord, programme partenaire, contrat (lecture), prospects, campagnes |
 
 Une même personne peut appartenir à plusieurs organisations : un sélecteur « Organisation » apparaît alors en haut des pages.
 
@@ -86,6 +86,14 @@ Menu **Tableau de bord RH** (tous les rôles de l'entreprise). Les quatre chiffr
   - **demandes de démonstration** attribuées : une demande envoyée depuis la page d'accueil dans les **90 jours** suivant la visite de votre lien vous est attribuée (le premier lien visité compte).
 - Pour protéger les personnes, vous ne voyez **ni le nom ni les coordonnées** des demandeurs : seulement la date, la taille annoncée (nombre d'adhérents) et l'état de traitement (nouvelle, contactée, clôturée).
 - Si l'équipe MX-CONNECT suspend votre code, le lien reste accessible mais ne compte plus rien.
+
+## 4 septies. Contrat, prospects, commissions et campagnes (partenaire, depuis le 01/01/2027)
+- **Contrat de partenariat** (menu « Contrat de partenariat ») : le texte en vigueur, publié par l'équipe MX-CONNECT. Le **responsable du partenariat** l'accepte en cochant « J'ai lu ce contrat… ». Chaque nouvelle version doit être acceptée de nouveau ; un bandeau le rappelle sur « Programme partenaire ».
+- **Prospects** (responsable et agents) : les structures que vous accompagnez, avec leur étape (nouveau, contacté, démonstration, proposition, gagné, perdu) et la prochaine action. Les **coordonnées d'une personne** ne sont enregistrées que si vous cochez qu'elle a accepté d'être suivie et indiquez comment (ex. « échange téléphonique du 12/01 ») ; sinon seuls le nom de la structure et la ville sont gardés. Aucune information de santé. L'équipe MX-CONNECT voit vos prospects (structure, étape) mais jamais les coordonnées.
+- **Mutuelles clientes** (sur « Programme partenaire ») : mutuelles rattachées à votre partenariat par l'équipe MX-CONNECT, une mutuelle n'ayant qu'un partenaire à la fois, avec les dates de début et de fin.
+- **Commissions** (responsable seul) : calculées sur les factures d'abonnement **payées** par vos mutuelles clientes, selon la grille fixée par ARAILD d'après votre contrat (taux, durée). Portefeuille par devise : à valider, validées (à payer), payées. Une facture annulée annule sa commission, ou la marque « à régulariser » si elle était déjà payée. Les paiements reçus apparaissent avec leur moyen et leur référence.
+- **Relevé mensuel** (responsable seul) : gagné dans le mois, payé dans le mois, reste à payer en fin de mois, par devise ; téléchargeable en Excel ou CSV.
+- **Campagnes** (tous) : objectif de nouvelles mutuelles clientes **ayant payé** une facture pendant la période, progression et bonus obtenu.
 
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :

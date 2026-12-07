@@ -15,6 +15,11 @@
       ['org.missions', __('Missions de supervision'), 'shield'],
       ['org.mutuals', __('Mutuelles affiliées'), 'library'],
       ['org.partner', __('Programme partenaire'), 'globe'],
+      ['org.partner.prospects', __('Prospects'), 'users'],
+      ['org.partner.commissions', __('Commissions'), 'wallet'],
+      ['org.partner.statement', __('Relevé mensuel'), 'receipt'],
+      ['org.partner.campaigns', __('Campagnes'), 'zap'],
+      ['org.partner.contract', __('Contrat de partenariat'), 'file'],
     ],
     __('Gestion') => [
       ['org.team', __('Équipe et accès'), 'users'],

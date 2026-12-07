@@ -46,6 +46,15 @@ final class OrganizationAccess
         'org.hr.export'        => ['employer' => '*'],
         'org.partner'          => ['partner' => '*'],   // programme partenaire : code, lien, QR, suivi (lot PA1)
         'org.partner.phone'    => ['partner' => ['admin']],   // numéro de versement CamPay : responsable seul
+        'org.partner.contract'        => ['partner' => '*'],          // contrat de partenariat (lot PA2)
+        'org.partner.contract.accept' => ['partner' => ['admin']],
+        'org.partner.prospects'        => ['partner' => '*'],         // prospects (lot PA2)
+        'org.partner.prospects.store'  => ['partner' => '*'],
+        'org.partner.prospects.update' => ['partner' => '*'],
+        'org.partner.commissions'      => ['partner' => ['admin']],   // commissions et relevé (lots PA3-PA4) : responsable
+        'org.partner.statement'        => ['partner' => ['admin']],
+        'org.partner.statement.export' => ['partner' => ['admin']],
+        'org.partner.campaigns'        => ['partner' => '*'],
         'org.reports.subscription'      => ['federation' => '*', 'employer' => '*'],   // résumé mensuel par e-mail (lot A3)
         'org.reports.subscription.test' => ['federation' => '*', 'employer' => '*'],
         'org.contracts'        => ['employer' => '*'],

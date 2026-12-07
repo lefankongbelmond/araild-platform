@@ -32,6 +32,11 @@ class PartnerSpaceController extends Controller
             // Versements CamPay (VERSION 2026.12.31).
             'payouts' => $profile && \App\Payments\CamPay\CamPayService::tableReady()
                 ? \App\Models\Partner\PartnerPayout::where('organization_id', $org->id)->whereIn('status', ['processing', 'paid', 'failed'])->latest('id')->limit(30)->get() : collect(),
+            // Lot PA2 : contrat en vigueur, mutuelles clientes (nom et dates seulement).
+            'contract' => \App\Services\Partner\PartnerRelationsService::ready() ? \App\Models\Partner\PartnerContractVersion::current() : null,
+            'acceptance' => \App\Services\Partner\PartnerRelationsService::ready() ? app(\App\Services\Partner\PartnerRelationsService::class)->currentAcceptance($org->id) : null,
+            'clients' => \App\Services\Partner\PartnerRelationsService::ready()
+                ? \App\Models\Partner\PartnerMutualLink::with('mutual:id,name')->where('organization_id', $org->id)->orderByRaw("status = 'active' desc")->latest('started_on')->get() : collect(),
             'canPhone' => $profile && OrganizationAccess::can('org.partner.phone') && \Illuminate\Support\Facades\Schema::connection('central')->hasColumn('partner_profiles', 'payout_phone'),
         ]);
     }

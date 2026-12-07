@@ -165,6 +165,17 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
 
         // Programme partenaire (lot PA1, 2026-12-30) : code, lien, QR et suivi.
         Route::get('programme', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'program'])->name('partner');
+        // Contrat et prospects (lot PA2 — 2027-01-01)
+        Route::get('programme/contrat', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'contract'])->name('partner.contract');
+        Route::post('programme/contrat', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'accept'])->name('partner.contract.accept');
+        Route::get('programme/prospects', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'prospects'])->name('partner.prospects');
+        Route::post('programme/prospects', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'saveProspect'])->name('partner.prospects.store')->middleware('throttle:30,1');
+        Route::post('programme/prospects/{prospect}', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'saveProspect'])->name('partner.prospects.update')->whereNumber('prospect');
+        // Commissions, relevé, campagnes (lots PA3-PA4 — 2027-01-01)
+        Route::get('programme/commissions', [\App\Http\Controllers\Organization\PartnerEarningsController::class, 'commissions'])->name('partner.commissions');
+        Route::get('programme/releve', [\App\Http\Controllers\Organization\PartnerEarningsController::class, 'statement'])->name('partner.statement');
+        Route::get('programme/releve/export', [\App\Http\Controllers\Organization\PartnerEarningsController::class, 'export'])->name('partner.statement.export')->middleware('throttle:30,1');
+        Route::get('programme/campagnes', [\App\Http\Controllers\Organization\PartnerEarningsController::class, 'campaigns'])->name('partner.campaigns');
         Route::post('programme/numero-de-versement', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'phone'])->name('partner.phone')->middleware('throttle:20,1');
 
         // Résumé mensuel par e-mail (lot A3, 2026-12-29) : abonnement personnel, par rattachement.
@@ -323,6 +334,26 @@ Route::middleware('auth:network')->group(function () {
         Route::post('paiements/campay', [\App\Http\Controllers\Network\CamPayController::class, 'update'])->name('payments.campay.update');
         Route::post('paiements/campay/essai', [\App\Http\Controllers\Network\CamPayController::class, 'test'])->name('payments.campay.test')->middleware('throttle:campay-admin');
         Route::post('paiements/campay/relire', [\App\Http\Controllers\Network\CamPayController::class, 'sync'])->name('payments.campay.sync')->middleware('throttle:campay-admin');
+        // Contrat type et fiche partenaire (lot PA2 — 2027-01-01)
+        Route::get('partenaires/contrat', [\App\Http\Controllers\Network\PartnerContractController::class, 'index'])->name('partners.contract');
+        Route::post('partenaires/contrat', [\App\Http\Controllers\Network\PartnerContractController::class, 'save'])->name('partners.contract.save');
+        Route::post('partenaires/contrat/{version}/publier', [\App\Http\Controllers\Network\PartnerContractController::class, 'publish'])->name('partners.contract.publish')->whereNumber('version');
+        Route::get('partenaires/{organization}', [\App\Http\Controllers\Network\PartnerAccountController::class, 'show'])->name('partners.show')->whereNumber('organization');
+        Route::post('partenaires/{organization}/clients', [\App\Http\Controllers\Network\PartnerAccountController::class, 'attach'])->name('partners.clients.store')->whereNumber('organization');
+        Route::post('partenaires/clients/{link}/fin', [\App\Http\Controllers\Network\PartnerAccountController::class, 'end'])->name('partners.clients.end')->whereNumber('link');
+        // Commissions et campagnes (lots PA3-PA4 — 2027-01-01)
+        Route::get('partenaires/commissions', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'index'])->name('partners.commissions');
+        Route::post('partenaires/commissions/grille', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'saveRule'])->name('partners.commissions.rules.store');
+        Route::post('partenaires/commissions/grille/{rule}/fin', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'endRule'])->name('partners.commissions.rules.end')->whereNumber('rule');
+        Route::post('partenaires/commissions/calculer', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'compute'])->name('partners.commissions.compute')->middleware('throttle:campay-admin');
+        Route::post('partenaires/commissions/valider', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'validateMany'])->name('partners.commissions.validate');
+        Route::post('partenaires/commissions/{commission}/annuler', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'cancel'])->name('partners.commissions.cancel')->whereNumber('commission');
+        Route::post('partenaires/{organization}/commissions/paiement', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'pay'])->name('partners.commissions.pay')->whereNumber('organization');
+        Route::get('partenaires/{organization}/releve', [\App\Http\Controllers\Network\PartnerCommissionController::class, 'statement'])->name('partners.statement')->whereNumber('organization');
+        Route::get('partenaires/campagnes', [\App\Http\Controllers\Network\PartnerCampaignController::class, 'index'])->name('partners.campaigns');
+        Route::post('partenaires/campagnes', [\App\Http\Controllers\Network\PartnerCampaignController::class, 'store'])->name('partners.campaigns.store');
+        Route::post('partenaires/campagnes/{campaign}/cloturer', [\App\Http\Controllers\Network\PartnerCampaignController::class, 'close'])->name('partners.campaigns.close')->whereNumber('campaign');
+        Route::post('partenaires/campagnes/{campaign}/annuler', [\App\Http\Controllers\Network\PartnerCampaignController::class, 'cancel'])->name('partners.campaigns.cancel')->whereNumber('campaign');
         Route::post('partenaires/{organization}/versements', [\App\Http\Controllers\Network\PartnerPayoutController::class, 'store'])->name('partners.payouts.store')->whereNumber('organization');
         Route::post('partenaires/versements/{payout}', [\App\Http\Controllers\Network\PartnerPayoutController::class, 'decide'])->name('partners.payouts.decide')->whereNumber('payout');
         // Programme partenaire (lot PA1 — 2026-12-30)
