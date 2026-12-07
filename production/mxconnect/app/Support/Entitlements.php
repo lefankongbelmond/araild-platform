@@ -22,7 +22,7 @@ use App\Models\Central\BillingSubscription;
 final class Entitlements
 {
     /** Abonnement suspendu/résilié : ces routes restent ouvertes en écriture. */
-    public const ALWAYS_WRITABLE = ['portal.', 'account.', 'signal.', 'risks.store', 'incidents.store'];
+    public const ALWAYS_WRITABLE = ['portal.', 'account.', 'signal.', 'risks.store', 'incidents.store', 'settings.subscription.pay'];
 
     /** Routes qui ajoutent un adhérent compté dans le plafond. */
     public const MEMBER_CREATING = ['members.store', 'members.import'];

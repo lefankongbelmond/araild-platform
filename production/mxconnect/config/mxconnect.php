@@ -33,7 +33,7 @@ return [
     'contact_email' => env('MXCONNECT_CONTACT_EMAIL'),
 
     // Version des fichiers CSS/JS (force le rechargement après une mise à jour).
-    'asset_version' => '2026.12.30',
+    'asset_version' => '2026.12.31',
 
     // Réseau social : médias téléversés
     'social' => [
@@ -116,6 +116,8 @@ return [
 
     // Payment transaction auto-expiry (minutes) for 'initiated' transactions with no webhook.
     'payment_initiation_ttl_minutes' => 30,
+    // Faux serveur CamPay pour la copie locale (pris en compte seulement si APP_ENV=local). Jamais en production.
+    'campay_test_base_url' => env('CAMPAY_TEST_BASE_URL'),
 
     // --- SYSCOHADA accounting (Module 10) ---
     'accounting' => [

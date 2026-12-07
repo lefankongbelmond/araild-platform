@@ -27,3 +27,5 @@ Schedule::command('social:event-reminders')->hourly();
 // Hourly (idempotent): monthly e-mail reports for people who subscribed (phase 5, lot A3).
 // Hourly rather than daily: URL-triggered cron on shared hosting may miss an exact minute.
 Schedule::command('reports:monthly')->hourly();
+// Paiements CamPay en attente : relus auprès de CamPay, effet appliqué une seule fois (VERSION 2026.12.31).
+Schedule::command('payments:campay-sync')->everyFiveMinutes()->withoutOverlapping(10);

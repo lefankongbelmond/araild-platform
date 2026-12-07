@@ -45,6 +45,7 @@ final class OrganizationAccess
         'org.hr'               => ['employer' => '*'],   // tableau de bord RH (lot E3)
         'org.hr.export'        => ['employer' => '*'],
         'org.partner'          => ['partner' => '*'],   // programme partenaire : code, lien, QR, suivi (lot PA1)
+        'org.partner.phone'    => ['partner' => ['admin']],   // numéro de versement CamPay : responsable seul
         'org.reports.subscription'      => ['federation' => '*', 'employer' => '*'],   // résumé mensuel par e-mail (lot A3)
         'org.reports.subscription.test' => ['federation' => '*', 'employer' => '*'],
         'org.contracts'        => ['employer' => '*'],

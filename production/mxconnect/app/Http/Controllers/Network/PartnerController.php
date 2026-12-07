@@ -31,6 +31,10 @@ class PartnerController extends Controller
             'applications' => PartnerApplication::where('status', $status)->latest()->paginate(30)->withQueryString(),
             'counts' => PartnerApplication::selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status'),
             'partners' => $partners, 'kinds' => array_map('__', PartnerApplication::KINDS),
+            // Versements CamPay (VERSION 2026.12.31).
+            'payoutsOn' => \App\Payments\CamPay\CamPayService::enabledFor('partner_payout'),
+            'payouts' => \App\Payments\CamPay\CamPayService::tableReady()
+                ? \App\Models\Partner\PartnerPayout::with('organization:id,name,type,status', 'transaction')->latest('id')->limit(30)->get() : collect(),
         ]);
     }
 

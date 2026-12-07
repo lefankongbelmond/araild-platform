@@ -73,6 +73,11 @@ final class NetworkAccess
             'network.billing.*'             => [$S, $COM],
             'network.demos.*'               => [$S, $A, $COM],
             'network.partners.*'            => [$S, $A, $COM],   // programme partenaire (lot PA1)
+            'network.partners.payouts.decide' => [$S, $A],       // versement : validation (4 yeux), jamais par le demandeur
+            'network.payments.campay'       => [$S, $A, $COM],   // passerelle CamPay : consultation
+            'network.payments.campay.sync'  => [$S, $A, $COM],
+            'network.payments.campay.update' => [$S],            // identifiants, mode, usages : super-administrateur seul
+            'network.payments.campay.test'  => [$S],
             // Réseau social
             'network.moderation.*'          => [$S, $A, $M],
             'network.social.*'              => [$S, $A, $M],

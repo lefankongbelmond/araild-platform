@@ -19,6 +19,7 @@
           ['network.billing.plans', __('Plans et tarifs'), 'tag', 'network.billing.plans*'],
           ['network.demos.index', __('Demandes de démo'), 'inbox', 'network.demos.*'],
           ['network.partners.index', __('Partenaires'), 'users', 'network.partners.*'],
+          ['network.payments.campay', __('Paiements CamPay'), 'coins', 'network.payments.*'],
       ],
       __('Réseau social') => [
           ['network.moderation.index', __('Signalements'), 'flag', 'network.moderation.index'],

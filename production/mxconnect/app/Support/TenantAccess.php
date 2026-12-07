@@ -189,6 +189,8 @@ class TenantAccess
             'affiliations.decide'     => [$A],            // accepter / refuser / mettre fin : administrateur seul
             'affiliations.end'        => [$A],
             'settings.subscription'   => [$A, $C, $T, $U],
+            'settings.subscription.pay'     => [$A, $T],    // règlement CamPay d'une facture de la plateforme
+            'settings.subscription.payment' => [$A, $T],
             // Vie institutionnelle et documents officiels (lot P2, 2026-12-11)
             'supervision.index'          => [$A, $C, $U],   // missions de la fédération (lot F3, 2026-12-18)
             'supervision.show'           => [$A, $C, $U],

@@ -58,6 +58,32 @@
       @endif
     </x-tenant.panel>
   @endif
+  @if ($profile && ($canPhone || $payouts->isNotEmpty() || $profile->payout_phone))
+    <x-tenant.panel class="mt-6">
+      <div class="px-6 pt-6 pb-4">
+        <h2 class="text-lg font-bold text-[#0B1F3A]">{{ __('Versements Mobile Money') }}</h2>
+        <p class="mt-1 text-sm text-ink/60">{{ __('Les sommes prévues par votre contrat peuvent vous être versées par Mobile Money (CamPay), sur le numéro indiqué ici par le responsable du partenariat.') }}</p>
+        <p class="mt-2 text-sm">{{ __('Numéro de versement :') }} <b dir="ltr">{{ $profile->payout_phone ?: __('non renseigné') }}</b></p>
+        @if ($canPhone)
+          <form method="POST" action="{{ route('org.partner.phone') }}" class="mt-3 flex flex-wrap items-end gap-2">@csrf
+            <label class="block min-w-0 text-sm font-medium">{{ __('Numéro MTN ou Orange Money') }}<input name="payout_phone" required maxlength="30" inputmode="tel" placeholder="6 70 00 00 00" class="mt-1 h-10 w-full rounded-lg border border-ink/15 bg-white px-3 text-sm"></label>
+            <button class="h-10 rounded-lg bg-pine px-4 text-sm font-semibold text-white">{{ __('Enregistrer') }}</button>
+          </form>
+          @error('payout_phone')<p class="mt-1 text-xs text-clay">{{ $message }}</p>@enderror
+        @endif
+      </div>
+      @if ($payouts->isNotEmpty())
+        <ul class="divide-y divide-ink/5 border-t border-ink/5">
+          @foreach ($payouts as $po)
+            <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
+              <span class="min-w-0">{{ $po->created_at->format('d/m/Y') }} · <b>{{ \App\Support\Locales::number($po->amount_minor) }} XAF</b> · {{ $po->note }}</span>
+              <span class="rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ __(\App\Models\Partner\PartnerPayout::STATUSES[$po->status] ?? $po->status) }}</span>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </x-tenant.panel>
+  @endif
   <script>
     document.querySelectorAll('[data-copy]').forEach(function (b) {
       b.addEventListener('click', function () {

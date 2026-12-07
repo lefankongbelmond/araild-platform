@@ -57,6 +57,9 @@
       </section>
     </div>
 
+    @if ($pendingTx)
+      @include('payments._campay-wait', ['tx' => $pendingTx, 'statusUrl' => route('settings.subscription.payment', $pendingTx->id), 'doneUrl' => route('settings.subscription')])
+    @endif
     <section class="mt-6 rounded-lg border border-ink/10 bg-white p-5">
       <h2 class="font-semibold text-navy">{{ __('Factures de la plateforme') }}</h2>
       @if ($invoices->isEmpty())
@@ -71,10 +74,19 @@
                 <span class="text-xs text-ink/55">{{ __('échéance :date', ['date' => $inv->due_on?->format('d/m/Y')]) }}</span>
                 <span class="rounded-full px-2 py-0.5 text-xs {{ $inv->status === 'paid' ? 'bg-leaf-50 text-leaf-700' : ($inv->status === 'overdue' ? 'bg-amber-50 text-amber-700' : 'bg-mist text-ink/60') }}">{{ $invStatus[$inv->status] ?? $inv->status }}</span>
               </span>
+              @if ($campay && in_array($inv->status, ['issued', 'overdue'], true) && \App\Payments\CamPay\CamPayService::isXaf($inv->currency)
+                   && ! ($pendingTx && $pendingTx->status === 'pending' && (int) $pendingTx->subject_id === (int) $inv->id))
+                <form method="POST" action="{{ route('settings.subscription.pay', $inv->id) }}" class="flex w-full flex-wrap items-end gap-2 rounded-lg bg-mist/60 p-3">@csrf
+                  <label class="block min-w-0 flex-1 text-xs font-medium text-ink/70">{{ __('Numéro MTN ou Orange Money qui paie') }}
+                    <input name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="6 70 00 00 00" class="mt-1 h-10 w-full rounded-lg border border-ink/15 bg-white px-3 text-sm"></label>
+                  <button class="h-10 rounded-lg bg-pine px-4 text-sm font-semibold text-white">{{ __('Payer par Mobile Money') }}</button>
+                  @if ($campayDemo)<span class="w-full text-xs text-amber-700">{{ __('Mode démo CamPay : environnement de test.') }}</span>@endif
+                </form>
+              @endif
             </li>
           @endforeach
         </ul>
-        <p class="mt-3 text-xs text-ink/50">{{ __('Les factures sont réglées hors de la plateforme ; l’équipe MX-CONNECT enregistre le paiement à réception.') }}</p>
+        <p class="mt-3 text-xs text-ink/50">{{ $campay ? __('Réglez par Mobile Money (CamPay) : la facture passe « payée » dès que CamPay confirme le paiement. Vous pouvez aussi régler hors de la plateforme ; l’équipe MX-CONNECT enregistre alors le paiement à réception.') : __('Les factures sont réglées hors de la plateforme ; l’équipe MX-CONNECT enregistre le paiement à réception.') }}</p>
       @endif
     </section>
   @endif

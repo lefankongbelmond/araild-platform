@@ -20,7 +20,7 @@
           <span>{{ __('Budget :') }} <b>{{ $s->money($s->budget_minor) }}</b> ({{ __(':count affichages à :price / 1 000', ['count' => number_format($s->max_impressions, 0, ',', ' '), 'price' => $s->money($s->cpm_minor)]) }})</span>
           <span>{{ __('Période : :date → :date2', ['date' => $s->starts_on->format('d/m/Y'), 'date2' => $s->ends_on->format('d/m/Y')]) }}</span>
           <span>{{ __('Ciblage :') }} {{ $s->target_city ?: __('toutes villes') }} · {{ $s->target_interest ? __(\App\Http\Controllers\Social\AccountController::INTERESTS[$s->target_interest] ?? $s->target_interest) : __('tous intérêts') }}</span>
-          <span>{{ __('Référence de paiement :') }} <b>{{ $s->payment_reference ?: 'non indiquée' }}</b></span>
+          <span>{{ __('Référence de paiement :') }} <b>{{ $s->payment_reference ?: __('non indiquée') }}</b>@if (str_starts_with((string) $s->payment_reference, 'CamPay '))<span class="ml-2 rounded-full bg-leaf-50 px-2 py-0.5 text-xs text-leaf-700">{{ __('Paiement confirmé par CamPay') }}</span>@if (in_array($s->status, ['rejected', 'cancelled'], true))<span class="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{{ __('Payée puis refusée : remboursement à organiser') }}</span>@endif @endif</span>
           <span>{{ __('Résultats : :views affichages · :clicks clics · :spent consommés', ['views' => number_format($s->impressions, 0, ',', ' '), 'clicks' => number_format($s->clicks, 0, ',', ' '), 'spent' => $s->money($s->spentMinor())]) }}</span>
         </div>
         <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ \Illuminate\Support\Str::limit($s->post?->body ?: '(publication sans texte)', 400) }}</blockquote>

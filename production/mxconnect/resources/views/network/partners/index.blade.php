@@ -1,5 +1,9 @@
 {{-- Programme partenaire (lot PA1, 2026-12-30) : candidatures et partenaires. --}}
-@php $canEdit = \App\Support\NetworkAccess::can(auth('network')->user(), 'network.partners.approve'); @endphp
+@php
+  $canEdit = \App\Support\NetworkAccess::can(auth('network')->user(), 'network.partners.approve');
+  $canDecide = \App\Support\NetworkAccess::can(auth('network')->user(), 'network.partners.payouts.decide');
+  $me = auth('network')->id();
+@endphp
 <x-layouts.network title="{{ __('Partenaires') }}">
   <h1 class="text-2xl font-semibold tracking-tight">{{ __('Programme partenaire') }}</h1>
   <p class="mt-1 text-sm text-ink/60">{{ __('Candidatures reçues depuis la page publique :url et partenaires dotés d’un code de recommandation. Les conditions et la rémunération sont fixées dans un contrat signé hors plateforme.', ['url' => route('partners.program')]) }}</p>
@@ -79,8 +83,55 @@
           </div>
         @endif
       </div>
+      @if ($payoutsOn && $canEdit && $p['profile'])
+        <div class="border-t border-ink/5 bg-mist/40 px-5 py-3 sm:px-6">
+          @if ($p['profile']->payout_phone)
+            <form method="POST" action="{{ route('network.partners.payouts.store', $p['org']->id) }}" class="grid gap-2 sm:grid-cols-3">@csrf
+              <label class="block text-xs font-medium text-ink/70">{{ __('Montant à verser (XAF)') }}<input type="number" name="amount" min="100" max="10000000" step="1" required class="mt-1 h-9 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+              <label class="block text-xs font-medium text-ink/70">{{ __('Objet (contrat, période)') }}<input name="note" required minlength="5" maxlength="255" class="mt-1 h-9 w-full rounded-xl border border-ink/10 bg-white px-3 text-sm"></label>
+              <div class="flex items-end"><button class="h-9 rounded-xl border border-ink/15 px-3 text-sm font-semibold text-navy">{{ __('Demander un versement CamPay') }}</button></div>
+              <p class="text-xs text-ink/55 sm:col-span-3">{{ __('Vers le numéro indiqué par le partenaire : :phone. Une autre personne de l’équipe devra valider.', ['phone' => $p['profile']->payout_phone]) }}</p>
+            </form>
+          @else
+            <p class="text-xs text-ink/55">{{ __('Versement Mobile Money impossible : le partenaire n’a pas encore indiqué son numéro de versement dans son espace.') }}</p>
+          @endif
+        </div>
+      @endif
     @empty
       <p class="border-t border-ink/5 px-5 py-8 text-center text-sm text-ink/45 sm:px-6">{{ __('Aucune organisation partenaire pour le moment.') }}</p>
     @endforelse
   </section>
+
+  @if ($payouts->isNotEmpty())
+    <section class="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-ink/[.06]">
+      <div class="px-5 py-4 sm:px-6">
+        <h2 class="text-lg font-bold text-navy">{{ __('Versements aux partenaires') }}</h2>
+        <p class="mt-1 text-sm text-ink/60">{{ __('Envoyés par CamPay depuis le compte d’ARAILD. Montants fixés d’après le contrat du partenaire ; validation par une personne différente du demandeur.') }}</p>
+      </div>
+      @foreach ($payouts as $po)
+        <div class="flex flex-wrap items-start justify-between gap-3 border-t border-ink/5 px-5 py-3 text-sm sm:px-6">
+          <div class="min-w-0">
+            <b>{{ $po->organization?->name }} · {{ \App\Support\Locales::number($po->amount_minor) }} XAF</b>
+            <span class="ml-2 rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ __(\App\Models\Partner\PartnerPayout::STATUSES[$po->status] ?? $po->status) }}</span>
+            <div class="break-all text-xs text-ink/60">{{ $po->note }} · {{ $po->phone }} · {{ __('demandé par :name le :date', ['name' => $po->requested_by_name, 'date' => $po->created_at->format('d/m/Y H:i')]) }}@if($po->decided_by_name) · {{ __('décision : :name', ['name' => $po->decided_by_name]) }}@endif</div>
+            @if ($po->decision_note)<div class="text-xs text-ink/55">{{ $po->decision_note }}</div>@endif
+            @if ($po->transaction?->campay_code)<div class="text-xs text-ink/55">{{ __('Référence CamPay :') }} {{ $po->transaction->campay_code }}</div>@endif
+          </div>
+          @if ($po->status === 'requested')
+            @if (! $canDecide || (int) $po->requested_by_id === (int) $me)
+              <span class="text-xs text-ink/55">{{ __('À valider par une autre personne.') }}</span>
+            @else
+              <div class="flex flex-wrap items-end gap-2">
+                <form method="POST" action="{{ route('network.partners.payouts.decide', $po->id) }}" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Envoyer ce versement maintenant par CamPay ? L’argent part du compte CamPay d’ARAILD.')) }})">@csrf<input type="hidden" name="action" value="approve">
+                  <button class="h-9 rounded-xl bg-navy px-3 text-sm font-semibold text-white">{{ __('Valider et envoyer') }}</button></form>
+                <form method="POST" action="{{ route('network.partners.payouts.decide', $po->id) }}" class="flex items-end gap-2">@csrf<input type="hidden" name="action" value="reject">
+                  <input name="note" required minlength="5" maxlength="255" placeholder="{{ __('Motif du refus') }}" class="h-9 min-w-0 rounded-xl border border-ink/10 bg-white px-3 text-sm">
+                  <button class="h-9 rounded-xl border border-clay/40 px-3 text-sm text-clay">{{ __('Refuser') }}</button></form>
+              </div>
+            @endif
+          @endif
+        </div>
+      @endforeach
+    </section>
+  @endif
 </x-layouts.network>

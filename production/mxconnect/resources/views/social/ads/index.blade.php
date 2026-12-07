@@ -27,7 +27,10 @@
         @if ($advertiser->status !== 'active')<span class="mx-badge" style="color:var(--mx-danger)">{{ __('Compte suspendu') }}</span>@endif
       </div>
       <p class="mx-small"><b>{{ __('Comment sponsoriser ?') }}</b> {{ __('Ouvrez le menu « ⋯ » d’une de vos publications (ou d’une publication de votre page) puis « Sponsoriser cette publication ».') }}</p>
-      <div class="mx-alert mx-alert--info"><b>{{ __('Paiement :') }}</b> {{ $instructions }}<br><span class="mx-xs">{{ __('MX-CONNECT n’encaisse aucun paiement en ligne : la campagne est activée par l’administration du réseau après vérification de votre paiement.') }}</span></div>
+      <div class="mx-alert mx-alert--info"><b>{{ __('Paiement :') }}</b> {{ $instructions }}<br><span class="mx-xs">{{ $campay ? __('Vous pouvez aussi payer par Mobile Money (MTN, Orange) avec CamPay depuis la campagne ci-dessous : le paiement est confirmé automatiquement, puis l’administration du réseau vérifie la publication et active la campagne.') : __('MX-CONNECT n’encaisse aucun paiement en ligne : la campagne est activée par l’administration du réseau après vérification de votre paiement.') }}</span></div>
+      @if ($pendingTx)
+        @include('payments._campay-wait', ['tx' => $pendingTx, 'statusUrl' => route('social.sponsor.campay.status', $pendingTx->id), 'doneUrl' => route('social.ads')])
+      @endif
     </section>
 
     <section class="mx-card">
@@ -46,7 +49,19 @@
             <span><b>{{ $c->money($c->spentMinor()) }}</b> {{ __('consommés') }}</span>
           </div>
           @if ($c->admin_note)<p class="mx-xs"><b>{{ __('Note de l’administration :') }}</b> {{ $c->admin_note }}</p>@endif
-          @if ($c->status === 'pending_payment')
+          @php $paidByCampay = $c->status === 'pending_payment' && str_starts_with((string) $c->payment_reference, 'CamPay '); @endphp
+          @if ($paidByCampay)
+            <p class="mx-xs"><b>{{ __('Paiement Mobile Money confirmé (:ref).', ['ref' => $c->payment_reference]) }}</b> {{ __('L’administration du réseau vérifie la publication puis active la campagne.') }}</p>
+          @elseif ($c->status === 'pending_payment' && $campay && \App\Payments\CamPay\CamPayService::isXaf($c->currency))
+            <form method="POST" action="{{ route('social.sponsor.campay', $c->id) }}" class="mx-row mx-row--wrap" style="gap:8px;align-items:flex-end">
+              @csrf
+              <div class="mx-field mx-grow" style="min-width:200px"><label class="mx-label" for="cp-{{ $c->id }}">{{ __('Payer :amount par Mobile Money (MTN ou Orange)', ['amount' => $c->money($c->budget_minor)]) }}</label><input class="mx-input" id="cp-{{ $c->id }}" name="phone" maxlength="30" inputmode="tel" autocomplete="tel" value="{{ $defaultPhone }}" placeholder="6 70 00 00 00" required></div>
+              <button class="mx-btn mx-btn--primary mx-btn--sm">{{ __('Payer avec CamPay') }}</button>
+            </form>
+            @if ($campayDemo)<p class="mx-xs mx-muted">{{ __('Mode démo CamPay : environnement de test.') }}</p>@endif
+            <p class="mx-xs mx-muted">{{ __('Ou payez selon les instructions et indiquez la référence :') }}</p>
+          @endif
+          @if ($c->status === 'pending_payment' && ! $paidByCampay)
             <form method="POST" action="{{ route('social.sponsor.payment', $c->id) }}" class="mx-row mx-row--wrap" style="gap:8px;align-items:flex-end">
               @csrf
               <div class="mx-field mx-grow" style="min-width:200px"><label class="mx-label" for="pay-{{ $c->id }}">{{ __('Référence de votre paiement') }}</label><input class="mx-input" id="pay-{{ $c->id }}" name="payment_reference" maxlength="120" value="{{ $c->payment_reference }}" placeholder="{{ __('Ex. identifiant de transaction Mobile Money') }}"></div>
@@ -55,8 +70,8 @@
             @if ($c->payment_reference)<p class="mx-xs mx-muted">{{ __('Référence transmise : en attente de vérification par l’administration.') }}</p>@endif
           @endif
           <div class="mx-row" style="gap:6px">
-            @foreach (['pause' => ['active', 'Mettre en pause'], 'reprendre' => ['paused', 'Reprendre'], 'annuler' => ['pending_payment', 'Annuler la demande']] as $act => [$st, $lbl])
-              @if ($c->status === $st)<form method="POST" action="{{ route('social.sponsor.action', $c->id) }}">@csrf<input type="hidden" name="action" value="{{ $act }}"><button class="mx-btn mx-btn--ghost mx-btn--sm">{{ $lbl }}</button></form>@endif
+            @foreach (['pause' => ['active', __('Mettre en pause')], 'reprendre' => ['paused', __('Reprendre')], 'annuler' => ['pending_payment', __('Annuler la demande')]] as $act => [$st, $lbl])
+              @if ($c->status === $st && ! ($act === 'annuler' && $paidByCampay))<form method="POST" action="{{ route('social.sponsor.action', $c->id) }}">@csrf<input type="hidden" name="action" value="{{ $act }}"><button class="mx-btn mx-btn--ghost mx-btn--sm">{{ $lbl }}</button></form>@endif
             @endforeach
           </div>
         </article>

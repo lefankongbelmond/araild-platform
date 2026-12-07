@@ -25,10 +25,20 @@ class AdvertiserController extends SocialController
         $adv = $this->advertiser();
         SponsorService::closeExpired();
 
+        $campaigns = $adv ? $adv->sponsorships()->with(['post.mutual', 'currency'])->latest()->get() : collect();
+        // Boosters payés par Mobile Money (CamPay, VERSION 2026.12.31).
+        $campay = \App\Payments\CamPay\CamPayService::enabledFor('sponsorship');
+        $txId = (int) request()->query('paiement');
+        $pendingTx = $txId && \App\Payments\CamPay\CamPayService::tableReady()
+            ? \App\Models\Central\CamPayTransaction::where('purpose', 'sponsorship')->whereIn('subject_id', $campaigns->pluck('id')->map(fn ($i) => (string) $i))->find($txId)
+            : null;
+
         return view('social.ads.index', [
             'advertiser' => $adv,
-            'campaigns'  => $adv ? $adv->sponsorships()->with(['post.mutual', 'currency'])->latest()->get() : collect(),
+            'campaigns'  => $campaigns,
             'instructions' => SponsorService::instructions(),
+            'campay' => $campay, 'campayDemo' => \App\Payments\CamPay\CamPayService::settings()->mode !== 'live',
+            'pendingTx' => $pendingTx, 'defaultPhone' => $adv?->phone,
         ]);
     }
 
@@ -112,6 +122,7 @@ class AdvertiserController extends SocialController
     {
         $s = $this->own($id);
         abort_unless($s->status === 'pending_payment', 422, __('Cette campagne n’attend plus de paiement.'));
+        abort_if(str_starts_with((string) $s->payment_reference, 'CamPay '), 422, __('Cette campagne est déjà payée : elle attend la validation de l’administration.'));
         $data = $request->validate(['payment_reference' => ['required', 'string', 'min:4', 'max:120']],
             ['payment_reference.required' => __('Indiquez la référence de la transaction (ex. identifiant Mobile Money).')]);
         $s->update(['payment_reference' => $data['payment_reference']]);
@@ -119,11 +130,50 @@ class AdvertiserController extends SocialController
         return back()->with('ok', __('Référence enregistrée. L’administration du réseau va vérifier le paiement et activer la campagne.'));
     }
 
+    /** Paiement du booster par Mobile Money (CamPay) : la campagne reste à valider par l'administration. */
+    public function campay(Request $request, int $id, \App\Payments\CamPay\CamPayService $svc)
+    {
+        $s = $this->own($id);
+        abort_unless($s->status === 'pending_payment', 422, __('Cette campagne n’attend plus de paiement.'));
+        $s->loadMissing('currency');
+        $d = $request->validate(['phone' => ['required', 'string', 'max:30']], ['phone.required' => __('Indiquez le numéro Mobile Money qui paie.')]);
+        if (! \App\Payments\CamPay\CamPayService::isXaf($s->currency)) {
+            return back()->with('error', __('CamPay n’accepte que le franc CFA (XAF) : payez selon les instructions puis indiquez la référence.'));
+        }
+        if ($svc->latestFor('sponsorship', (string) $s->id)?->status === 'successful') {
+            return back()->with('error', __('Cette campagne est déjà payée : elle attend la validation de l’administration.'));
+        }
+        $viewer = $this->viewer();
+        try {
+            $tx = $svc->collect('sponsorship', (string) $s->id, (int) $s->budget_minor, $d['phone'], 'MX-CONNECT booster SP-' . $s->id,
+                ['kind' => 'member', 'id' => $viewer->id, 'name' => $viewer->name]);
+        } catch (\App\Payments\CamPay\CamPayException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('social.ads', ['paiement' => $tx->id])->with('ok', __('Demande envoyée : confirmez le paiement sur votre téléphone (saisissez votre code secret Mobile Money).'));
+    }
+
+    public function campayStatus(int $transaction, \App\Payments\CamPay\CamPayService $svc)
+    {
+        $adv = $this->advertiser();
+        abort_unless($adv, 404);
+        $tx = \App\Models\Central\CamPayTransaction::where('purpose', 'sponsorship')->findOrFail($transaction);
+        abort_unless($adv->sponsorships()->whereKey((int) $tx->subject_id)->exists(), 404);
+        if (in_array($tx->status, ['pending', 'expired'], true) && (! $tx->checked_at || $tx->checked_at->lt(now()->subSeconds(4)))) {
+            $tx = $svc->refresh($tx);
+        }
+
+        return response()->json(['status' => $tx->status])->header('Cache-Control', 'no-store');
+    }
+
     /** Pause, reprise ou annulation par l'annonceur. */
     public function action(Request $request, int $id)
     {
         $s = $this->own($id);
         $action = $request->validate(['action' => ['required', Rule::in(['pause', 'reprendre', 'annuler'])]])['action'];
+        // Campagne payée par CamPay : l'annulation passe par l'administration (remboursement à organiser).
+        abort_if($action === 'annuler' && str_starts_with((string) $s->payment_reference, 'CamPay '), 422, __('Cette campagne est déjà payée : elle attend la validation de l’administration.'));
         $new = match (true) {
             $action === 'pause' && $s->status === 'active'                  => 'paused',
             $action === 'reprendre' && $s->status === 'paused'              => 'active',

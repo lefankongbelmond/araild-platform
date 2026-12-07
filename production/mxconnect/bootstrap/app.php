@@ -73,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Bearer-token APIs and aggregator webhooks are stateless — exempt from CSRF.
         $middleware->validateCsrfTokens(except: [
+            'paiements/campay/notification',
             'api/member/*',       // member PWA (Sanctum)
             'webhooks/paiement/*', // payment aggregator callbacks
         ]);

@@ -10,7 +10,7 @@ class PartnerProfile extends Model
 {
     protected $connection = 'central';
     protected $guarded = [];
-    protected $casts = ['history' => 'array'];
+    protected $casts = ['history' => 'array', 'payout_phone_set_at' => 'datetime'];
 
     public const STATUSES = ['active' => 'Actif', 'paused' => 'Suspendu'];
 
@@ -21,10 +21,10 @@ class PartnerProfile extends Model
         return rtrim((string) config('app.url'), '/') . '/?ref=' . $this->code;
     }
 
-    public function log(string $event, ?string $by = null): void
+    public function log(string $event, ?string $by = null, array $extra = []): void
     {
         $h = (array) ($this->history ?? []);
-        $h[] = ['at' => now()->toIso8601String(), 'event' => $event, 'by' => $by];
+        $h[] = ['at' => now()->toIso8601String(), 'event' => $event, 'by' => $by] + $extra;
         $this->history = array_slice($h, -50);
     }
 }

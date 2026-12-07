@@ -257,6 +257,9 @@ Route::middleware([
         Route::post('parametres/affiliations/{link}/decision', [\App\Http\Controllers\Tenant\AffiliationController::class, 'decide'])->name('affiliations.decide')->whereNumber('link');
         // Abonnement MX-CONNECT de la mutuelle : offre, modules, plafond, factures (lot S3 — 2026-12-08)
         Route::get('parametres/abonnement', [\App\Http\Controllers\Tenant\SubscriptionInfoController::class, 'show'])->name('settings.subscription');
+        // Règlement d'une facture d'abonnement par Mobile Money (CamPay, VERSION 2026.12.31).
+        Route::post('parametres/abonnement/factures/{invoice}/payer', [\App\Http\Controllers\Tenant\SubscriptionPaymentController::class, 'pay'])->name('settings.subscription.pay')->whereNumber('invoice')->middleware('throttle:campay-pay');
+        Route::get('parametres/abonnement/paiements/{transaction}', [\App\Http\Controllers\Tenant\SubscriptionPaymentController::class, 'status'])->name('settings.subscription.payment')->whereNumber('transaction')->middleware('throttle:campay-status');
         Route::post('parametres/affiliations/{link}/fin', [\App\Http\Controllers\Tenant\AffiliationController::class, 'end'])->name('affiliations.end')->whereNumber('link');
         Route::get('parametres/antennes', [AntennaController::class, 'index'])->name('antennas.index');
         Route::post('parametres/antennes', [AntennaController::class, 'store'])->name('antennas.store');

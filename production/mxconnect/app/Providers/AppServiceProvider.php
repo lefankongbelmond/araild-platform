@@ -69,6 +69,11 @@ class AppServiceProvider extends ServiceProvider
         // Essai du rapport mensuel par e-mail (lot A3) : 6 par heure et par personne, quel que soit l'espace.
         RateLimiter::for('monthly-report-test', fn (Request $r) => Limit::perHour(6)->by('mrt|' . (($r->user('org') ?? $r->user('web') ?? $r->user())?->getAuthIdentifier() ?? $r->ip()) . '|' . $r->getHost()));
         // Candidature au programme partenaire (lot PA1) : 5 par heure et par adresse.
+        // CamPay (VERSION 2026.12.31) : notifications entrantes, actions d'administration, paiements.
+        RateLimiter::for('campay-notify', fn (Request $r) => Limit::perMinute(120)->by('cpn|' . $r->ip()));
+        RateLimiter::for('campay-admin', fn (Request $r) => Limit::perMinute(10)->by('cpa|' . ($r->user('network')?->id ?? $r->ip())));
+        RateLimiter::for('campay-pay', fn (Request $r) => Limit::perMinute(6)->by('cpp|' . $r->getHost() . '|' . ($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        RateLimiter::for('campay-status', fn (Request $r) => Limit::perMinute(40)->by('cps|' . $r->getHost() . '|' . ($r->user()?->getAuthIdentifier() ?? $r->ip())));
         RateLimiter::for('partner-apply', fn (Request $r) => Limit::perHour(5)->by('pa|' . $r->ip()));
         RateLimiter::for('provider-lookup', fn (Request $r) => Limit::perMinute(20)->by('pl|' . ($r->user('provider')?->id ?? $r->ip())));
         RateLimiter::for('social-report', fn (Request $r) => Limit::perHour(30)->by($who($r)));

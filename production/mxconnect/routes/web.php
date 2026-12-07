@@ -41,6 +41,8 @@ Route::get('langue/{code}', \App\Http\Controllers\Shared\LanguageController::cla
 Route::middleware('central.only')->group(function () {
     Route::post('demande-demo', [\App\Http\Controllers\HomeController::class, 'demo'])->name('home.demo')->middleware('throttle:social-contact');
     Route::get('se-connecter', [\App\Http\Controllers\HomeController::class, 'login'])->name('home.login');
+    // Notification de CamPay (VERSION 2026.12.31) : l'état est toujours relu auprès de CamPay.
+    Route::match(['get', 'post'], 'paiements/campay/notification', \App\Http\Controllers\Payments\CamPayNotificationController::class)->name('payments.campay.notify')->middleware('throttle:campay-notify');
     // Programme partenaire (écosystème, lot PA1 — 2026-12-30) : présentation et candidature.
     Route::get('partenaires', [\App\Http\Controllers\PartnerProgramController::class, 'show'])->name('partners.program');
     Route::post('partenaires/candidature', [\App\Http\Controllers\PartnerProgramController::class, 'apply'])->name('partners.apply')->middleware('throttle:partner-apply');
@@ -163,6 +165,7 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
 
         // Programme partenaire (lot PA1, 2026-12-30) : code, lien, QR et suivi.
         Route::get('programme', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'program'])->name('partner');
+        Route::post('programme/numero-de-versement', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'phone'])->name('partner.phone')->middleware('throttle:20,1');
 
         // Résumé mensuel par e-mail (lot A3, 2026-12-29) : abonnement personnel, par rattachement.
         $mr = \App\Http\Controllers\Organization\MonthlyReportController::class;
@@ -315,6 +318,13 @@ Route::middleware('auth:network')->group(function () {
         Route::post('moderation/{report}/masquer', [\App\Http\Controllers\Network\ModerationController::class, 'hide'])->name('moderation.hide');
         Route::post('moderation/{report}/classer', [\App\Http\Controllers\Network\ModerationController::class, 'dismiss'])->name('moderation.dismiss');
         Route::get('demandes-demo', [\App\Http\Controllers\Network\DemoRequestController::class, 'index'])->name('demos.index');
+        // Passerelle CamPay (VERSION 2026.12.31)
+        Route::get('paiements/campay', [\App\Http\Controllers\Network\CamPayController::class, 'index'])->name('payments.campay');
+        Route::post('paiements/campay', [\App\Http\Controllers\Network\CamPayController::class, 'update'])->name('payments.campay.update');
+        Route::post('paiements/campay/essai', [\App\Http\Controllers\Network\CamPayController::class, 'test'])->name('payments.campay.test')->middleware('throttle:campay-admin');
+        Route::post('paiements/campay/relire', [\App\Http\Controllers\Network\CamPayController::class, 'sync'])->name('payments.campay.sync')->middleware('throttle:campay-admin');
+        Route::post('partenaires/{organization}/versements', [\App\Http\Controllers\Network\PartnerPayoutController::class, 'store'])->name('partners.payouts.store')->whereNumber('organization');
+        Route::post('partenaires/versements/{payout}', [\App\Http\Controllers\Network\PartnerPayoutController::class, 'decide'])->name('partners.payouts.decide')->whereNumber('payout');
         // Programme partenaire (lot PA1 — 2026-12-30)
         Route::get('partenaires', [\App\Http\Controllers\Network\PartnerController::class, 'index'])->name('partners.index');
         Route::post('partenaires/candidatures/{application}/accepter', [\App\Http\Controllers\Network\PartnerController::class, 'approve'])->name('partners.approve')->whereNumber('application');
@@ -551,6 +561,8 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
         Route::post('publications/{post}/sponsoriser', [Social\AdvertiserController::class, 'store'])->name('sponsor.store')->whereNumber('post')->middleware('throttle:social-publish');
         Route::post('annonceur/campagnes/{id}/paiement', [Social\AdvertiserController::class, 'payment'])->name('sponsor.payment')->whereNumber('id')->middleware('throttle:social-publish');
         Route::post('annonceur/campagnes/{id}/action', [Social\AdvertiserController::class, 'action'])->name('sponsor.action')->whereNumber('id');
+        Route::post('annonceur/campagnes/{id}/campay', [Social\AdvertiserController::class, 'campay'])->name('sponsor.campay')->whereNumber('id')->middleware('throttle:campay-pay');
+        Route::get('annonceur/paiements/{transaction}', [Social\AdvertiserController::class, 'campayStatus'])->name('sponsor.campay.status')->whereNumber('transaction')->middleware('throttle:campay-status');
         // Mentions (@) et envoi de vidéos par morceaux
         Route::get('mentions', [Social\PostController::class, 'mentionSearch'])->name('mentions')->middleware('throttle:social-search');
         Route::post('videos/envoi', [Social\PostController::class, 'videoStart'])->name('video.start')->middleware('throttle:social-upload');
