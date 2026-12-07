@@ -66,5 +66,12 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Piège corrigé pendant le lot : `Mutual::...->get(['id','name'])` produit un modèle PARTIEL dont `run()` ne trouve plus la configuration de la base (aucune ligne lue, sans erreur) → toujours charger le modèle complet avant `run()`.
 - Tests `EspaceRhEntrepriseTest` (2).
 
-## 12. Suite (phase 4)
-E2b appel de cotisation groupé à l'employeur et enregistrement des paiements par la mutuelle (jamais d'encaissement par la plateforme), E3 tableau de bord RH.
+## 12. Appels de cotisation groupés (lot E2b, VERSION 2026.12.21)
+- Tables TENANT (migration `2026_12_21_000100_collective_calls`, classées RESET) : `collective_calls` (`APG-AAAA-NNNNN`, contrat, `period_from/period_to`, `scope` full|employer, `pay_by`, `called_minor` figé, `status` issued|cancelled — « partiel » et « réglé » sont CALCULÉS, `note`, `cancel_note`, `history`), `collective_call_lines` (salarié, adhérent, `schedule_id`, matricule, libellé et date de l'échéance, `called_minor`, parts employeur/salarié figées), `collective_call_payments` (montant, date, mode bank|mobile_money|cash, référence obligatoire, `collection_refs` = encaissements créés).
+- `App\Services\Tenant\CollectiveCallService` : `issue` (contrat verrouillé, salariés actifs, échéances non soldées hors droit d'adhésion dont la date tombe dans la période ≤ 12 mois, jamais dans deux appels non annulés ; `full` = reste dû, `employer` = min(reste, % × échéance)) ; `state` (réglé RELU dans les `contribution_payments` non annulés dont la `collection_ref` appartient à l'appel → l'annulation « 4 yeux » d'un encaissement rouvre la ligne) ; `recordPayment` (verrou de l'appel, montant ≤ reste réglable = ligne restante plafonnée au reste de l'échéance, répartition la plus ancienne d'abord via `ContributionCollectionService::collect` limité à l'échéance : un encaissement ENC-… par salarié et par échéance, reçu, mouvement de trésorerie, mêmes contrôles de date/exercice/arrêté ; tout ou rien) ; `cancel` (aucun réglé, motif ≥ 5).
+- Mutuelle : `CollectiveCallController`, routes `collective.calls.show/export` [A,E,C,T,U,K], `store` [A,T,K], `pay` [T,K], `cancel` [A,T] ; panneau « Appels de cotisation à l'employeur » sur la fiche du contrat, page `tenant/collective/call`.
+- Entreprise : `EmployerSpaceService::call` (lu DANS la mutuelle, sans code adhérent ; CSV commun `CollectiveCallController::csv($withCode = false)`), routes `org.contracts.call` / `org.contracts.call.export` (entreprise, tous rôles), vue `organization/contracts/call`.
+- Tests `AppelCotisationGroupeTest` (2).
+
+## 13. Suite (phase 4)
+E3 tableau de bord RH (indicateurs de l'entreprise à partir des contrats, salariés et appels).

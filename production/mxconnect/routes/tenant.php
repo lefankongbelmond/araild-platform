@@ -464,6 +464,12 @@ Route::middleware([
         Route::get('contrats-collectifs/{contract}/export', [$cc, 'export'])->name('collective.export')->whereNumber('contract');
         Route::post('contrats-collectifs/salaries/{worker}/sortie', [$cc, 'detach'])->name('collective.detach')->whereNumber('worker');
         Route::post('contrats-collectifs/demandes/{collectiveRequest}/decision', [$cc, 'decideRequest'])->name('collective.requests.decide')->whereNumber('collectiveRequest');
+        $ca = \App\Http\Controllers\Tenant\CollectiveCallController::class;   // appels groupés (lot E2b, 2026-12-21)
+        Route::post('contrats-collectifs/{contract}/appels', [$ca, 'store'])->name('collective.calls.store')->whereNumber('contract')->middleware('throttle:20,1');
+        Route::get('contrats-collectifs/appels/{call}', [$ca, 'show'])->name('collective.calls.show')->whereNumber('call');
+        Route::get('contrats-collectifs/appels/{call}/export', [$ca, 'export'])->name('collective.calls.export')->whereNumber('call');
+        Route::post('contrats-collectifs/appels/{call}/versements', [$ca, 'pay'])->name('collective.calls.pay')->whereNumber('call');
+        Route::post('contrats-collectifs/appels/{call}/annulation', [$ca, 'cancel'])->name('collective.calls.cancel')->whereNumber('call');
         Route::get('renouvellements', [\App\Http\Controllers\Tenant\RenewalController::class, 'index'])->name('renewals.index');
         Route::get('renouvellements/export.csv', [\App\Http\Controllers\Tenant\RenewalController::class, 'export'])->name('renewals.export');
         Route::post('renouvellements/rappels', [\App\Http\Controllers\Tenant\RenewalController::class, 'remind'])->name('renewals.remind');

@@ -321,7 +321,7 @@ Menu **Gestion des adhérents → Contrats collectifs** (lecture : administrateu
 4. **Répartition** : pour chaque salarié, cotisation de sa souscription (par échéance), part patronale et part salariale ; totaux ; **export CSV** pour l'entreprise.
 5. **Statut** : suspendre (motif), réactiver, terminer (motif ; tous les salariés sortent ce jour-là, l'historique est conservé). Les souscriptions ne changent jamais.
 - La fiche de l'adhérent indique son contrat collectif.
-- Pour l'instant, les cotisations s'encaissent au guichet comme pour tout adhérent ; l'appel groupé à l'employeur viendra au lot E2b.
+- Les cotisations s'encaissent au guichet comme pour tout adhérent, ou par un **appel groupé** à l'employeur (§ 25).
 
 ## 24. Demandes des entreprises (depuis le 20/12/2026)
 L'entreprise dispose d'un espace RH (MX-CONNECT, espace organisation) : elle voit ses salariés, leur statut de couverture **sans motif** (Couvert / Couverture suspendue / Non couvert) et la répartition des cotisations ; elle ne voit ni le code adhérent ni aucune donnée de santé.
@@ -330,3 +330,11 @@ L'entreprise dispose d'un espace RH (MX-CONNECT, espace organisation) : elle voi
 - **Retrait** : **Appliquer le retrait** sort le salarié à la date demandée.
 - **Refuser** : motif obligatoire, montré à l'entreprise.
 - Droits : administrateur et agent d'adhésion. Une demande n'est décidée qu'une fois ; l'entreprise peut retirer une demande encore en attente.
+
+## 25. Appels de cotisation groupés à l'employeur (depuis le 21/12/2026)
+Fiche du contrat collectif → panneau **Appels de cotisation à l'employeur**.
+1. **Émettre un appel** (administrateur, trésorier, guichet cotisations) : période des échéances (12 mois au plus), montant appelé — **cotisation entière** (l'employeur précompte la part salariale sur la paie) ou **part patronale seule** (le salarié paie sa part au guichet) —, date limite et message facultatifs. L'appel reprend les échéances **non réglées** des salariés actifs dont la date tombe dans la période (hors droit d'adhésion) ; une échéance n'est jamais dans deux appels en cours. Pour une période à venir, actualisez d'abord les échéanciers (Cotisations).
+2. **Transmettre** : l'entreprise voit l'appel dans son espace ; vous pouvez aussi lui envoyer l'**export CSV**.
+3. **Enregistrer un versement reçu** (trésorier, guichet cotisations) : montant, date de réception, mode, **référence du virement obligatoire**. Seulement un argent déjà reçu par la mutuelle. Le versement est réparti, échéance la plus ancienne d'abord, en **encaissements ordinaires** : un reçu ENC-… et un mouvement de trésorerie par salarié et par échéance. Un versement partiel est possible.
+4. **Corriger** : un encaissement erroné s'annule depuis le relevé de cotisations de l'adhérent (contrôle « 4 yeux ») ; l'appel se met à jour seul. Un appel **sans aucun règlement** peut être annulé (administrateur, trésorier ; motif obligatoire) : ses échéances redeviennent appelables.
+

@@ -63,7 +63,8 @@ Menu **Contrats et salariés** (tous les rôles de l'entreprise ; les demandes s
 - **Demander l'ajout d'un salarié** : matricule, nom, prénom, date de naissance, sexe, téléphone (facultatif), date d'entrée souhaitée, message. La mutuelle l'inscrit (s'il n'est pas déjà adhérent), enregistre sa souscription, puis le rattache.
 - **Demander le retrait** d'un salarié : date de sortie et motif.
 - Les demandes restent **en attente** jusqu'à la décision de la mutuelle (appliquée ou refusée avec sa réponse) ; vous pouvez retirer une demande en attente. Rien n'est modifié tant que la mutuelle n'a pas décidé.
-- Les cotisations se règlent toujours auprès de la mutuelle ; l'appel de cotisation groupé arrivera dans une prochaine version.
+- **Appels de cotisation** (sur la fiche du contrat) : la mutuelle vous adresse des appels groupés (référence `APG-…`, période, date limite, montant appelé : cotisation entière avec part salariale précomptée, ou part patronale seule). Le détail donne, par salarié et par échéance, le montant appelé, la répartition employeur / salarié et le réglé ; il s'exporte en CSV (pour la paie).
+- **Régler un appel** : payez **directement la mutuelle** (virement, chèque, Mobile Money) en rappelant la référence `APG-…`. MX-CONNECT ne reçoit aucun paiement : la mutuelle enregistre votre versement dès réception, et l'appel passe à « Réglé en partie » puis « Réglé ».
 
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :

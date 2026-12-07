@@ -44,6 +44,7 @@ class TenantNav
         'governance.show'     => 'governance.index',
         'supervision.show'    => 'supervision.index',
         'collective.show'     => 'collective.index',
+        'collective.calls.show' => 'collective.index',
         'governance.meetings.show' => 'governance.index',
         'portal.cases.show'   => 'portal.cases',
         'accounting.ledger' => 'accounting.balance',

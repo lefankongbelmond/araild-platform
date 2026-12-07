@@ -41,6 +41,8 @@ final class OrganizationAccess
         'org.contracts.show'   => ['employer' => '*'],
         'org.contracts.request'  => ['employer' => ['admin', 'hr']],
         'org.contracts.withdraw' => ['employer' => ['admin', 'hr']],
+        'org.contracts.call'        => ['employer' => '*'],   // appels de cotisation groupés (lot E2b)
+        'org.contracts.call.export' => ['employer' => '*'],
         'org.missions'         => ['federation' => '*'],
         'org.missions.show'    => ['federation' => '*'],
         'org.missions.file'    => ['federation' => '*'],

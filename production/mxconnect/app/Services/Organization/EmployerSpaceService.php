@@ -22,7 +22,7 @@ use App\Services\Tenant\CollectiveContractService;
  */
 class EmployerSpaceService
 {
-    public function __construct(private CollectiveContractService $contracts) {}
+    public function __construct(private CollectiveContractService $contracts, private \App\Services\Tenant\CollectiveCallService $calls) {}
 
     /** Mutuelles partenaires en vigueur de l'entreprise. */
     public function mutuals(Organization $org)
@@ -81,11 +81,55 @@ class EmployerSpaceService
                     'status' => $r->status, 'status_label' => $r->statusLabel(), 'effective_on' => $r->effective_on?->format('d/m/Y'),
                     'created' => $r->created_at->format('d/m/Y'), 'by' => $r->requested_by_name, 'decision_note' => $r->decision_note])->all();
 
-            return ['mutual' => ['id' => $mutual->id, 'name' => $mutual->name], 'currency' => $currency,
+            $calls = ! \App\Services\Tenant\CollectiveCallService::ready() ? [] : \App\Models\Tenant\CollectiveCall::where('collective_contract_id', $c->id)
+                ->orderByDesc('id')->limit(24)->get()->map(fn ($call) => $this->callSummary($call))->all();
+
+            return ['mutual' => ['id' => $mutual->id, 'name' => $mutual->name], 'currency' => $currency, 'calls' => $calls,
                 'contract' => ['id' => $c->id, 'reference' => $c->reference, 'formula' => $c->guarantee?->name, 'pct' => CollectiveContractService::pct($c->employer_share_percent),
                     'status' => $c->status, 'status_label' => $c->statusLabel(), 'starts_on' => $c->starts_on?->format('d/m/Y'), 'ends_on' => $c->ends_on?->format('d/m/Y')],
                 'workers' => $workers, 'totals' => $split['totals'], 'requests' => $requests];
         });
+    }
+
+    /**
+     * Appel de cotisation groupé (lot E2b) : lignes et versements, rendu DANS la mutuelle. Jamais de code
+     * adhérent ; $csv = détail à télécharger (même contenu que le CSV de la mutuelle, sans code adhérent).
+     */
+    public function call(Organization $org, string $mutualId, int $contractId, int $callId, bool $csv = false): array|string
+    {
+        $mutual = $this->partner($org, $mutualId);
+        $currency = \App\Models\Central\Currency::on('central')->find($mutual->currency_id);
+
+        return $mutual->run(function () use ($org, $contractId, $callId, $mutual, $currency, $csv) {
+            abort_unless(\App\Services\Tenant\CollectiveCallService::ready(), 404);
+            $c = CollectiveContract::with('guarantee')->where('organization_id', $org->id)->findOrFail($contractId);
+            $call = \App\Models\Tenant\CollectiveCall::where('collective_contract_id', $c->id)->findOrFail($callId);
+            $st = $this->calls->state($call);
+            if ($csv) {
+                return \App\Http\Controllers\Tenant\CollectiveCallController::csv($call, $st, $currency, false);
+            }
+            $lines = $st['lines']->map(fn ($l) => ['number' => $l->employee_number,
+                'name' => trim(($l->worker?->member?->last_name ?? '') . ' ' . ($l->worker?->member?->first_name ?? '')),
+                'period' => $l->period, 'due_date' => $l->due_date->format('d/m/Y'), 'called' => $l->called_minor,
+                'employer' => $l->employer_minor, 'worker' => $l->worker_minor, 'paid' => $l->paid_minor])->all();
+            $payments = $call->payments->sortByDesc('id')->map(fn ($p) => ['amount' => $p->amount_minor, 'paid_on' => $p->paid_on->format('d/m/Y'),
+                'mode' => $p->modeLabel(), 'reference' => $p->reference])->values()->all();
+
+            return ['mutual' => ['id' => $mutual->id, 'name' => $mutual->name], 'currency' => $currency,
+                'contract' => ['id' => $c->id, 'reference' => $c->reference, 'formula' => $c->guarantee?->name, 'pct' => CollectiveContractService::pct($c->employer_share_percent)],
+                'call' => $this->callSummary($call, $st) + ['note' => $call->note, 'cancel_note' => $call->cancel_note],
+                'lines' => $lines, 'payments' => $payments];
+        });
+    }
+
+    private function callSummary(\App\Models\Tenant\CollectiveCall $call, ?array $st = null): array
+    {
+        $st ??= $this->calls->state($call);
+
+        return ['id' => $call->id, 'reference' => $call->reference, 'from' => $call->period_from->format('d/m/Y'), 'to' => $call->period_to->format('d/m/Y'),
+            'scope' => $call->scopeLabel(), 'pay_by' => $call->pay_by?->format('d/m/Y'), 'called' => $st['called'], 'paid' => $st['paid'],
+            'rest' => $st['rest'], 'state' => $st['state'], 'state_label' => \App\Models\Tenant\CollectiveCall::statusLabel($st['state']),
+            'issued' => $call->created_at->format('d/m/Y')];
     }
 
     /** Demande d'ajout ou de retrait, enregistrée dans la mutuelle. */

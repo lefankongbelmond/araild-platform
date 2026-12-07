@@ -62,6 +62,9 @@ class CollectiveContractController extends Controller
             'requests' => \App\Models\Tenant\CollectiveRequest::with('worker.member')->where('collective_contract_id', $c->id)
                 ->orderByRaw("case when status = 'pending' then 0 else 1 end")->orderByDesc('id')->limit(30)->get(),
             'canDecide' => TenantAccess::can('collective.requests.decide'),
+            'calls' => \App\Services\Tenant\CollectiveCallService::ready() ? \App\Models\Tenant\CollectiveCall::where('collective_contract_id', $c->id)->orderByDesc('id')->limit(24)->get()
+                ->map(fn ($call) => ['call' => $call] + app(\App\Services\Tenant\CollectiveCallService::class)->state($call)) : null,
+            'canCall' => TenantAccess::can('collective.calls.store'),
             'canEdit' => TenantAccess::can('collective.update'), 'canWorkers' => TenantAccess::can('collective.attach')]);
     }
 

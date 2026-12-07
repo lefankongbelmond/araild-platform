@@ -24,6 +24,23 @@ class EmployerController extends Controller
         return view('organization.contracts.index', ['org' => $org, 'data' => $this->svc->contracts($org)]);
     }
 
+    /** Appel de cotisation groupé émis par la mutuelle (lot E2b) : détail et versements enregistrés. */
+    public function call(string $mutual, int $contract, int $call)
+    {
+        $org = OrganizationAccess::current()->organization;
+
+        return view('organization.contracts.call', ['org' => $org, 'd' => $this->svc->call($org, $mutual, $contract, $call)]);
+    }
+
+    public function callExport(string $mutual, int $contract, int $call)
+    {
+        $org = OrganizationAccess::current()->organization;
+        $csv = $this->svc->call($org, $mutual, $contract, $call, true);
+
+        return response($csv, 200, ['Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="appel-cotisation-' . $call . '.csv"'])->setPrivate();
+    }
+
     public function show(string $mutual, int $contract)
     {
         $org = OrganizationAccess::current()->organization;

@@ -3,7 +3,7 @@
    réseau social (portée « / »), et seules les pages de l'espace prestataire passent par lui.
    Ne met en cache QUE des fichiers publics et statiques (logo, icônes) et la page hors ligne.
    AUCUNE page de l'espace (tableau de bord, factures, droits vérifiés…) n'est stockée sur l'appareil. */
-const VERSION = 'mx-pro-2026.12.20';   // à changer à chaque livraison : purge les anciens caches
+const VERSION = 'mx-pro-2026.12.21';   // à changer à chaque livraison : purge les anciens caches
 const OFFLINE = '/hors-ligne-pro.html';
 const STATIC = [OFFLINE, '/brand/mx-mark-128.webp', '/brand/pro/icon-192.png'];
 

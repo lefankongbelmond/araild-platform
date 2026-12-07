@@ -27,7 +27,7 @@
         @if (OrganizationAccess::can('org.mutuals'))<a href="{{ route('org.mutuals') }}" class="inline-block rounded-md border border-ink/15 px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-mist">{{ __('Voir les mutuelles affiliées') }}</a>@endif
       </div>
     @else
-      <p class="mt-1 text-sm text-ink/60">{{ __('Vos contrats collectifs auprès de vos mutuelles partenaires : salariés couverts, statut de couverture, parts de cotisation, demandes d’ajout et de retrait. Les appels de cotisation groupés seront ajoutés dans une prochaine version.') }}</p>
+      <p class="mt-1 text-sm text-ink/60">{{ __('Vos contrats collectifs auprès de vos mutuelles partenaires : salariés couverts, statut de couverture, parts de cotisation, demandes d’ajout et de retrait, appels de cotisation groupés.') }}</p>
       @if (OrganizationAccess::can('org.contracts'))<a href="{{ route('org.contracts') }}" class="mt-4 inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir les contrats et salariés') }}</a>@endif
     @endif
   </x-tenant.panel>

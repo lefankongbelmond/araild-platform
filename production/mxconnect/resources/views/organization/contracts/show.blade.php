@@ -54,6 +54,24 @@
     @endif
   </x-tenant.panel>
 
+  @php $ctones = ['issued' => 'bg-amber-50 text-amber-700', 'partial' => 'bg-brand-50 text-brand-700', 'paid' => 'bg-leaf-50 text-leaf-700', 'cancelled' => 'bg-mist text-ink/60']; @endphp
+  <x-tenant.panel class="mt-6" :title="__('Appels de cotisation')" icon="coins">
+    @if (empty($d['calls']))
+      <p class="px-5 pb-5 text-sm text-ink/55 sm:px-6">{{ __('Aucun appel de cotisation pour l’instant. La mutuelle vous adresse ici ses appels groupés.') }}</p>
+    @else
+      <ul class="divide-y divide-ink/5 px-5 pb-4 sm:px-6">
+        @foreach ($d['calls'] as $x)
+          <li class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+            <a href="{{ route('org.contracts.call', [$d['mutual']['id'], $c['id'], $x['id']]) }}" class="min-w-0 hover:underline"><span class="font-mono text-xs">{{ $x['reference'] }}</span>
+              · {{ __('échéances du :a au :b', ['a' => $x['from'], 'b' => $x['to']]) }}
+              <span class="block text-xs text-ink/55">{{ __('Appelé :a · réglé :b', ['a' => $fmt($x['called']), 'b' => $fmt($x['paid'])]) }}@if ($x['pay_by']) · {{ __('à régler avant le :date', ['date' => $x['pay_by']]) }}@endif</span></a>
+            <span class="rounded-full px-2 py-0.5 text-xs {{ $ctones[$x['state']] ?? 'bg-mist' }}">{{ $x['state_label'] }}</span>
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  </x-tenant.panel>
+
   @if ($canRequest && $open)
     <x-tenant.panel class="mt-6" :title="__('Demander l’ajout d’un salarié')" icon="user-plus">
       <form method="POST" action="{{ route('org.contracts.request', [$d['mutual']['id'], $c['id']]) }}" class="grid gap-3 p-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">@csrf

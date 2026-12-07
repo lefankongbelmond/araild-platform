@@ -118,6 +118,11 @@ class TenantAccess
             'collective.import'       => [$A, $E],
             'collective.detach'       => [$A, $E],
             'collective.requests.decide' => [$A, $E],               // demandes de l'entreprise (lot E2a)
+            'collective.calls.show'   => [$A, $E, $C, $T, $U, $K],   // appels de cotisation groupés (lot E2b)
+            'collective.calls.export' => [$A, $E, $C, $T, $U, $K],
+            'collective.calls.store'  => [$A, $T, $K],
+            'collective.calls.pay'    => [$T, $K],                   // versement de l'employeur (argent reçu hors plateforme)
+            'collective.calls.cancel' => [$A, $T],
             'renewals.index'          => [$A, $E, $C, $T, $U, $K],   // renouvellements à venir (lot P3, 2026-12-12)
             'renewals.export'         => [$A, $E, $C, $T, $U, $K],
             'renewals.remind'         => [$A, $T, $K],               // … la modifier               // appeler le droit d'adhésion
@@ -262,7 +267,7 @@ class TenantAccess
     public const SUMMARY = [
         'Adhérents' => ['member-requests.index' => 'Demandes des adhérents (portail)', 'members.portal.code' => 'Codes d’activation du portail adhérent', 'members.index' => 'Consulter', 'members.store' => 'Inscrire, modifier, suspendre', 'cards.index' => 'Cartes de membre'],
         'Souscriptions' => ['subscriptions.index' => 'Consulter', 'subscriptions.store' => 'Saisir', 'subscriptions.validate' => 'Valider'],
-        'Contrats collectifs' => ['collective.index' => 'Consulter, exporter', 'collective.store' => 'Créer, modifier, suspendre ou terminer un contrat', 'collective.attach' => 'Rattacher, importer ou sortir des salariés', 'collective.requests.decide' => 'Appliquer ou refuser les demandes de l’entreprise'],
+        'Contrats collectifs' => ['collective.index' => 'Consulter, exporter', 'collective.store' => 'Créer, modifier, suspendre ou terminer un contrat', 'collective.attach' => 'Rattacher, importer ou sortir des salariés', 'collective.requests.decide' => 'Appliquer ou refuser les demandes de l’entreprise', 'collective.calls.store' => 'Émettre un appel de cotisation groupé', 'collective.calls.pay' => 'Enregistrer le versement de l’employeur', 'collective.calls.cancel' => 'Annuler un appel sans règlement'],
         'Recours et prestations (santé)' => ['claims.index' => 'Consulter', 'capacite.donnees-sante' => 'Voir le détail médical', 'claims.prestations.store' => 'Saisir', 'claims.prestations.validate' => 'Valider ou rejeter', 'alerts.index' => 'Alertes anti-fraude', 'stays.index' => 'Hospitalisations : consulter', 'stock.index' => 'Ruptures de stock des établissements : consulter', 'stays.discharge' => 'Hospitalisations : enregistrer la sortie, annuler'],
         'Facturation et paiements' => ['billing.dashboard' => 'Facturation, quote-part', 'invoices.index' => 'Registre des factures des prestataires', 'invoices.reject' => 'Rejeter une facture', 'invoices.lines.decide' => 'Contrôler les lignes d’une facture', 'invoices.pay' => 'Enregistrer le paiement d’une facture', 'claims.invoice.create' => 'Préparer une facture (tiers payant)', 'claims.reimbursement.pay' => 'Payer remboursements et factures'],
         'Cotisations' => ['contributions.index' => 'Consulter, relevé par adhérent, export CSV', 'contributions.collect' => 'Encaisser (partiel ou plusieurs échéances)', 'contributions.refresh' => 'Actualiser les échéanciers', 'contributions.cancel.request' => 'Demander l’annulation d’un encaissement', 'contributions.cancel.approve' => 'Valider ou refuser une annulation', 'contributions.fee' => 'Appeler le droit d’adhésion', 'contributions.policy.update' => 'Régler le délai de grâce avant suspension', 'renewals.index' => 'Renouvellements à venir : consulter, exporter', 'renewals.remind' => 'Envoyer les rappels de cotisation', 'payments.initiate' => 'Lancer un paiement en ligne'],

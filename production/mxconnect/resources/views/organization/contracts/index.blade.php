@@ -2,7 +2,7 @@
 <x-layouts.organization title="{{ __('Contrats et salariés') }}">
   <x-tenant.hero icon="users" kicker="{{ $org->typeLabel() }}" tone="teal">
     <x-slot:title>{{ __('Contrats et salariés') }}</x-slot:title>
-    <x-slot:subtitle>{{ __('Vos contrats collectifs auprès de vos mutuelles partenaires : salariés couverts, statut de couverture, parts de cotisation, demandes d’ajout et de retrait.') }}</x-slot:subtitle>
+    <x-slot:subtitle>{{ __('Vos contrats collectifs auprès de vos mutuelles partenaires : salariés couverts, statut de couverture, parts de cotisation, demandes d’ajout et de retrait, appels de cotisation groupés.') }}</x-slot:subtitle>
   </x-tenant.hero>
   @if ($data['errors'])<div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('Données momentanément indisponibles pour : :list.', ['list' => implode(', ', $data['errors'])]) }}</div>@endif
   <x-tenant.panel class="mt-6" :title="__('Contrats (:count)', ['count' => count($data['rows'])])" icon="library">

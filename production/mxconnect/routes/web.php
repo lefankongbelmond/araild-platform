@@ -159,6 +159,8 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('contrats/{mutual}/{contract}', [$emp, 'show'])->name('contracts.show')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber('contract');
         Route::post('contrats/{mutual}/{contract}/demandes', [$emp, 'request'])->name('contracts.request')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber('contract')->middleware('throttle:30,1');
         Route::post('contrats/{mutual}/{contract}/demandes/{requestId}/retrait', [$emp, 'withdraw'])->name('contracts.withdraw')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber(['contract', 'requestId']);
+        Route::get('contrats/{mutual}/{contract}/appels/{call}', [$emp, 'call'])->name('contracts.call')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber(['contract', 'call']);
+        Route::get('contrats/{mutual}/{contract}/appels/{call}/export', [$emp, 'callExport'])->name('contracts.call.export')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber(['contract', 'call']);
 
         // Missions de supervision (lot F3, 2026-12-18).
         $mis = \App\Http\Controllers\Organization\MissionController::class;

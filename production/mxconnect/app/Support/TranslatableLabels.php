@@ -69,6 +69,7 @@ class TranslatableLabels
         [\App\Models\Central\SupervisionMessage::class, 'SYSTEM'],
         [\App\Models\Tenant\CollectiveContract::class, 'STATUSES'],
         [\App\Models\Tenant\CollectiveRequest::class, 'KINDS'], [\App\Models\Tenant\CollectiveRequest::class, 'STATUSES'],
+        [\App\Models\Tenant\CollectiveCall::class, 'STATUSES'], [\App\Models\Tenant\CollectiveCall::class, 'SCOPES'], [\App\Models\Tenant\CollectiveCallPayment::class, 'MODES'],
         // Produits, modules et abonnements (lot S3, 2026-12-08)
         [\App\Support\ProductCatalog::class, 'STATES'],
         [\App\Models\Central\BillingSubscription::class, 'STATUSES'],

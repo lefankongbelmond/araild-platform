@@ -60,7 +60,7 @@
           </li>
         @endforeach
       </ul>
-      <p class="border-t border-ink/5 px-5 py-3 text-xs text-ink/50 sm:px-6">{{ __('Montants par échéance de la formule. L’appel groupé à l’employeur et l’enregistrement de ses paiements viendront dans une prochaine version ; aujourd’hui, les cotisations s’encaissent au guichet comme pour tout adhérent.') }}</p>
+      <p class="border-t border-ink/5 px-5 py-3 text-xs text-ink/50 sm:px-6">{{ __('Montants par échéance de la formule. Les cotisations s’encaissent au guichet, ou par un appel groupé à l’employeur (ci-dessous) dont la mutuelle enregistre les versements.') }}</p>
     @endif
   </x-tenant.panel>
 
@@ -96,6 +96,38 @@
           </li>
         @endforeach
       </ul>
+    </x-tenant.panel>
+  @endif
+
+  @if ($calls !== null)
+    @php $ct = ['issued' => 'bg-amber-50 text-amber-700', 'partial' => 'bg-brand-50 text-brand-700', 'paid' => 'bg-leaf-50 text-leaf-700', 'cancelled' => 'bg-mist text-ink/60']; @endphp
+    <x-tenant.panel class="mt-6" :title="__('Appels de cotisation à l’employeur')" icon="coins">
+      @if ($calls->isEmpty())
+        <p class="px-5 pb-4 text-sm text-ink/60 sm:px-6">{{ __('Aucun appel pour l’instant.') }}</p>
+      @else
+        <ul class="divide-y divide-ink/5 px-5 pb-4 sm:px-6">
+          @foreach ($calls as $x)
+            <li class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+              <a href="{{ route('collective.calls.show', $x['call']->id) }}" class="min-w-0 hover:underline"><span class="font-mono text-xs">{{ $x['call']->reference }}</span>
+                · {{ __('échéances du :a au :b', ['a' => $x['call']->period_from->format('d/m/Y'), 'b' => $x['call']->period_to->format('d/m/Y')]) }}
+                <span class="block text-xs text-ink/55">{{ __('Appelé :a · réglé :b', ['a' => $cur->format($x['called']), 'b' => $cur->format($x['paid'])]) }}@if ($x['call']->pay_by) · {{ __('à régler avant le :date', ['date' => $x['call']->pay_by->format('d/m/Y')]) }}@endif</span></a>
+              <span class="rounded-full px-2 py-0.5 text-xs {{ $ct[$x['state']] ?? 'bg-mist' }}">{{ \App\Models\Tenant\CollectiveCall::statusLabel($x['state']) }}</span>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+      @if ($canCall && $c->status === 'active')
+        <form method="POST" action="{{ route('collective.calls.store', $c->id) }}" class="grid gap-3 border-t border-ink/5 px-5 py-4 sm:grid-cols-2 sm:px-6">@csrf
+          <p class="text-sm font-semibold sm:col-span-2">{{ __('Émettre un appel') }}</p>
+          <label class="block text-sm font-medium">{{ __('Échéances du') }}<input type="date" name="period_from" required value="{{ old('period_from', today()->startOfMonth()->toDateString()) }}" class="{{ $f }}"></label>
+          <label class="block text-sm font-medium">{{ __('au') }}<input type="date" name="period_to" required value="{{ old('period_to', today()->endOfMonth()->toDateString()) }}" class="{{ $f }}"></label>
+          <label class="block text-sm font-medium sm:col-span-2">{{ __('Montant appelé') }}<select name="scope" class="{{ $f }}">@foreach (\App\Models\Tenant\CollectiveCall::SCOPES as $k => $v)<option value="{{ $k }}" @selected(old('scope') === $k)>{{ __($v) }}</option>@endforeach</select></label>
+          <label class="block text-sm font-medium">{{ __('À régler avant le') }} <span class="font-normal text-ink/50">{{ __('(facultatif)') }}</span><input type="date" name="pay_by" value="{{ old('pay_by') }}" class="{{ $f }}"></label>
+          <label class="block text-sm font-medium">{{ __('Message à l’employeur') }} <span class="font-normal text-ink/50">{{ __('(facultatif)') }}</span><input name="note" maxlength="500" value="{{ old('note') }}" class="{{ $f }}"></label>
+          <div class="sm:col-span-2"><button class="rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Émettre l’appel') }}</button></div>
+          <p class="text-xs text-ink/50 sm:col-span-2">{{ __('L’appel reprend les échéances non réglées des salariés actifs dont la date tombe dans la période, sauf celles déjà appelées. Les montants sont ceux des échéanciers ; actualisez-les d’abord pour une période à venir.') }}</p>
+        </form>
+      @endif
     </x-tenant.panel>
   @endif
 
