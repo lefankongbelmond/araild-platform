@@ -338,3 +338,10 @@ Fiche du contrat collectif → panneau **Appels de cotisation à l'employeur**.
 3. **Enregistrer un versement reçu** (trésorier, guichet cotisations) : montant, date de réception, mode, **référence du virement obligatoire**. Seulement un argent déjà reçu par la mutuelle. Le versement est réparti, échéance la plus ancienne d'abord, en **encaissements ordinaires** : un reçu ENC-… et un mouvement de trésorerie par salarié et par échéance. Un versement partiel est possible.
 4. **Corriger** : un encaissement erroné s'annule depuis le relevé de cotisations de l'adhérent (contrôle « 4 yeux ») ; l'appel se met à jour seul. Un appel **sans aucun règlement** peut être annulé (administrateur, trésorier ; motif obligatoire) : ses échéances redeviennent appelables.
 
+## 26. Événements : inscriptions des membres (depuis le 23/12/2026)
+Menu **Réseau social → Publications** (administrateur, community manager). Une publication de type **Événement** (date, heure, lieu) peut recevoir des inscriptions.
+1. Dans le formulaire, cadre **Inscriptions** : format (sur place, en ligne, sur place et en ligne), lien de connexion (https, obligatoire en ligne), fin de l'événement, nombre de places (vide = sans limite), clôture des inscriptions (vide = au début, jamais après le début), case **Ouvrir les inscriptions**.
+2. Les membres s'inscrivent depuis la publication : confirmation, puis rappel la veille (dans l'application et par e-mail s'ils l'acceptent). Le lien de connexion n'est montré qu'aux inscrits. Ils peuvent se désinscrire jusqu'au début ; une place libérée redevient disponible.
+3. Dans la liste des publications, le lien **« N inscrits »** ouvre la liste : nom et dates seulement, export CSV. Pour fermer les inscriptions, décochez la case et enregistrez.
+- Aucun paiement, aucune donnée médicale. Les événements des pages de démonstration n'acceptent pas d'inscription.
+

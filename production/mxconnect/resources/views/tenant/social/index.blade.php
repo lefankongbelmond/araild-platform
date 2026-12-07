@@ -50,7 +50,7 @@
               <div class="flex gap-3">
                 @if ($p->media->isNotEmpty())<img src="{{ $central . $p->media->first()->thumbUrl() }}" alt="" class="h-12 w-12 flex-none rounded object-cover">@endif
                 <div><div class="line-clamp-2">{{ \Illuminate\Support\Str::limit($p->body ?: __('(images seules)'), 140) }}</div>
-                  <div class="mt-1 text-xs text-ink/45">{{ $p->published_at?->format('d/m/Y H:i') ?? __('Non publiée') }} · {{ $p->visibility === 'followers' ? __('Abonnés') : __('Public') }}@if($p->type === 'evenement' && $p->event_starts_at) · {{ __('Événement le :date', ['date' => $p->event_starts_at->format('d/m/Y H:i')]) }}@endif</div></div>
+                  <div class="mt-1 text-xs text-ink/45">{{ $p->published_at?->format('d/m/Y H:i') ?? __('Non publiée') }} · {{ $p->visibility === 'followers' ? __('Abonnés') : __('Public') }}@if($p->type === 'evenement' && $p->event_starts_at) · {{ __('Événement le :date', ['date' => $p->event_starts_at->format('d/m/Y H:i')]) }}@if (\App\Services\Social\EventService::ready()) · <a class="text-brand-700 hover:underline" href="{{ route('social-presence.attendees', $p->id) }}">{{ trans_choice(':count inscrit|:count inscrits', $n = app(\App\Services\Social\EventService::class)->taken($p), ['count' => $n]) }}</a>@endif @endif</div></div>
               </div>
             </td>
             <td class="px-4 py-3 text-ink/70">{{ $p->typeLabel() }}</td>

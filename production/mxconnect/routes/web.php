@@ -390,6 +390,7 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
     Route::get('explorer', [Social\FeedController::class, 'explore'])->name('explore');
     Route::get('recherche', [Social\FeedController::class, 'search'])->name('search');
     Route::get('evenements', [Social\FeedController::class, 'events'])->name('events');
+    Route::get('evenements/{post}/agenda.ics', [Social\EventController::class, 'ics'])->name('events.ics')->whereNumber('post')->middleware('throttle:social-actions');
     Route::get('reels', [Social\FeedController::class, 'reels'])->name('reels');
     Route::get('sponsorise/{id}', [Social\AdvertiserController::class, 'click'])->name('sponsor.click')->whereNumber('id')->middleware('throttle:social-actions');
     Route::get('mutuelles', [Social\MutualController::class, 'index'])->name('mutuals');
@@ -534,12 +535,15 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
         Route::post('mutuelles/{slug}/signaler', [Social\MutualController::class, 'report'])->name('mutual.report')->middleware('throttle:social-report');
         Route::post('mutuelles/{slug}/suivre', [Social\MutualController::class, 'follow'])->name('follow')->middleware('throttle:social-actions');
         Route::post('mutuelles/{slug}/masquer', [Social\MutualController::class, 'mute'])->name('mute');
+        Route::get('compte/evenements', [Social\EventController::class, 'mine'])->name('events.mine');
 
         Route::middleware('throttle:social-actions')->whereNumber(['post', 'comment'])->group(function () {
             Route::post('publications', [Social\PostController::class, 'store'])->name('post.store')->middleware('throttle:social-publish');
             Route::delete('publications/{post}', [Social\PostController::class, 'destroy'])->name('post.destroy');
             Route::post('publications/{post}/reaction', [Social\PostController::class, 'react'])->name('post.react');
             Route::post('publications/{post}/sondage', [Social\PollController::class, 'vote'])->name('poll.vote');
+            Route::post('evenements/{post}/inscription', [Social\EventController::class, 'register'])->name('events.register');   // lot C1
+            Route::post('evenements/{post}/desinscription', [Social\EventController::class, 'cancel'])->name('events.cancel');
             Route::post('publications/{post}/enregistrer', [Social\PostController::class, 'save'])->name('post.save');
             Route::post('publications/{post}/partager', [Social\PostController::class, 'share'])->name('post.share')->middleware('throttle:social-publish');
             Route::post('publications/{post}/signaler', [Social\PostController::class, 'report'])->name('post.report')->middleware('throttle:social-report');

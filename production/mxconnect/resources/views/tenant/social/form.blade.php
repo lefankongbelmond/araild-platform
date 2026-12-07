@@ -22,6 +22,22 @@
       <label class="block text-sm font-medium">{{ __('Date et heure de l\'événement') }}<input type="datetime-local" name="event_starts_at" value="{{ old('event_starts_at', $post->event_starts_at?->format('Y-m-d\TH:i')) }}" class="{{ $field }}"></label>
       <label class="block text-sm font-medium">{{ __('Lieu') }}<input name="event_location" maxlength="180" value="{{ old('event_location', $post->event_location) }}" class="{{ $field }}"></label>
     </div>
+    @php $evs = \App\Services\Social\EventService::ready() && $post->exists ? $post->eventSetting : null; @endphp
+    @if (\App\Services\Social\EventService::ready())
+      <fieldset class="rounded-md border border-ink/10 p-4" data-for="evenement">
+        <legend class="px-1 text-sm font-semibold">{{ __('Inscriptions (type « Événement » seulement)') }}</legend>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm font-medium">{{ __('Format') }}
+            <select name="event_format" class="{{ $field }}">@foreach (\App\Models\Social\EventSetting::FORMATS as $k => $v)<option value="{{ $k }}" @selected(old('event_format', $evs?->format ?? 'in_person') === $k)>{{ __($v) }}</option>@endforeach</select></label>
+          <label class="block text-sm font-medium">{{ __('Lien de connexion (en ligne)') }}<input type="url" name="event_online_url" maxlength="500" value="{{ old('event_online_url', $evs?->online_url) }}" class="{{ $field }}" placeholder="https://"></label>
+          <label class="block text-sm font-medium">{{ __('Fin de l’événement (facultatif)') }}<input type="datetime-local" name="event_ends_at" value="{{ old('event_ends_at', $evs?->ends_at?->format('Y-m-d\TH:i')) }}" class="{{ $field }}"></label>
+          <label class="block text-sm font-medium">{{ __('Nombre de places (vide = sans limite)') }}<input type="number" min="1" max="100000" name="event_capacity" value="{{ old('event_capacity', $evs?->capacity) }}" class="{{ $field }}"></label>
+          <label class="block text-sm font-medium">{{ __('Clôture des inscriptions (vide = au début)') }}<input type="datetime-local" name="event_closes_at" value="{{ old('event_closes_at', $evs?->registration_closes_at?->format('Y-m-d\TH:i')) }}" class="{{ $field }}"></label>
+          <label class="mt-6 flex items-center gap-2 text-sm font-medium"><input type="hidden" name="event_registration" value="0"><input type="checkbox" name="event_registration" value="1" @checked(old('event_registration', $evs?->registration_open))> {{ __('Ouvrir les inscriptions') }}</label>
+        </div>
+        <p class="mt-2 text-xs text-ink/50">{{ __('Les membres s’inscrivent depuis la publication et reçoivent une confirmation puis un rappel la veille. Le lien de connexion n’est montré qu’aux inscrits. Vous voyez le nom des inscrits, rien d’autre. Aucun paiement.') }}</p>
+      </fieldset>
+    @endif
     <label class="block text-sm font-medium">{{ __('Lien (facultatif, obligatoire pour le type « Lien »)') }}<input type="url" name="link_url" maxlength="500" value="{{ old('link_url', $post->link_url) }}" class="{{ $field }}" placeholder="https://"></label>
 
     <div class="text-sm">

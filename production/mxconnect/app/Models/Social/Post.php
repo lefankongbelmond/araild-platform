@@ -70,6 +70,7 @@ class Post extends Model
     public function documents() { return $this->hasMany(Document::class, 'post_id')->orderBy('id'); }
     public function poll() { return $this->hasOne(Poll::class, 'post_id'); }
     public function opportunity() { return $this->belongsTo(Opportunity::class, 'opportunity_id'); }
+    public function eventSetting() { return $this->hasOne(EventSetting::class, 'post_id'); }   // inscription (lot C1)
 
     /** Ce compte peut-il gérer (supprimer) cette publication ? Auteur, ou propriétaire de la page qui l'a publiée. */
     public function canManage(?PublicAccount $viewer): bool

@@ -93,6 +93,48 @@
       <div class="mx-cal"><b>{{ $post->event_starts_at->format('d') }}</b><span>{{ $post->event_starts_at->translatedFormat('M Y') }}</span></div>
       <div class="mx-small"><b>{{ $post->event_starts_at->translatedFormat('l j F Y \à H\hi') }}</b>@if ($post->event_location)<br><span class="mx-muted"><x-mx.icon name="pin" :size="14"/> {{ $post->event_location }}</span>@endif</div>
     </div>
+    @php $evs = \App\Services\Social\EventService::ready() ? $post->eventSetting : null; @endphp
+    @if ($evs && ! $sponsor)
+      @php
+        $evSvc = app(\App\Services\Social\EventService::class);
+        $evReg = $evSvc->registrationOf($post, $viewer);
+        $evIn = $evReg?->status === 'registered';
+        $evTaken = $evSvc->taken($post);
+        $evClosed = $evSvc->closedReason($post, $evs);
+        $evLeft = $evs->capacity !== null ? max(0, $evs->capacity - $evTaken) : null;
+      @endphp
+      <div class="mx-stack" style="margin:0 16px 12px;gap:8px">
+        <div class="mx-row" style="flex-wrap:wrap;gap:6px">
+          <span class="mx-badge mx-badge--blue">{{ $evs->formatLabel() }}</span>
+          @if ($evs->registration_open)
+            @if ($evLeft !== null)<span class="mx-badge {{ $evLeft > 0 ? 'mx-badge--green' : 'mx-badge--warn' }}">{{ $evLeft > 0 ? trans_choice(':count place restante|:count places restantes', $evLeft, ['count' => $evLeft]) : __('Complet') }}</span>@endif
+            @if ($evs->registration_closes_at && ! $evClosed)<span class="mx-badge">{{ __('Inscriptions jusqu’au :date', ['date' => $evs->registration_closes_at->format('d/m/Y H:i')]) }}</span>@endif
+            @if ($evIn)<span class="mx-badge mx-badge--green"><x-mx.icon name="check" :size="12"/> {{ __('Vous êtes inscrit(e)') }}</span>@endif
+          @endif
+        </div>
+        @if ($evIn && $evs->online_url)
+          <p class="mx-small" style="margin:0">{{ __('Lien de connexion :') }} <a href="{{ $evs->online_url }}" target="_blank" rel="noopener nofollow">{{ \Illuminate\Support\Str::limit($evs->online_url, 60) }}</a></p>
+        @elseif ($evs->isOnline() && $evs->registration_open && ! $evIn)
+          <p class="mx-small mx-muted" style="margin:0">{{ __('Le lien de connexion est communiqué aux inscrits.') }}</p>
+        @endif
+        <div class="mx-row" style="flex-wrap:wrap;gap:8px">
+          @if ($evs->registration_open)
+            @if ($evIn)
+              @if (! $post->event_starts_at->isPast())<form method="POST" action="{{ route('social.events.cancel', $post->id) }}">@csrf<button class="mx-btn mx-btn--ghost mx-btn--sm">{{ __('Me désinscrire') }}</button></form>@endif
+            @elseif (! $evClosed && ($evLeft === null || $evLeft > 0))
+              @if ($viewer)
+                <form method="POST" action="{{ route('social.events.register', $post->id) }}">@csrf<button class="mx-btn mx-btn--primary mx-btn--sm"><x-mx.icon name="calendar" :size="14"/> {{ __('S’inscrire') }}</button></form>
+              @else
+                <a class="mx-btn mx-btn--primary mx-btn--sm" href="{{ route('social.login') }}">{{ __('Se connecter pour s’inscrire') }}</a>
+              @endif
+            @elseif ($evClosed)
+              <span class="mx-small mx-muted">{{ $evClosed }}</span>
+            @endif
+          @endif
+          <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.events.ics', $post->id) }}"><x-mx.icon name="download" :size="14"/> {{ __('Ajouter à mon agenda') }}</a>
+        </div>
+      </div>
+    @endif
   @endif
 
   @if ($post->link_url && $post->link_title)

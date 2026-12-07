@@ -156,11 +156,16 @@ class SocialPresenceController extends Controller
     {
         $mutual = $this->authorizeMutual($request);
         $data = $this->validatePost($request);
+        $event = \Illuminate\Support\Arr::pull($data, '_event');
+        if ($why = $this->eventProblem($data, $event)) {
+            return back()->withInput()->withErrors(['event_closes_at' => $why]);
+        }
         $docs = $request->validate(\App\Services\Social\DocumentService::rules(\App\Services\Social\DocumentService::MAX_PER_POST), \App\Services\Social\DocumentService::messages());
         \App\Services\Social\DocumentService::requireConsent($request);
 
         $post = $this->posts->create($data, $request->file('images', []), null, $mutual,
             $request->user()->id, $request->user()->name);
+        app(\App\Services\Social\EventService::class)->save($post, $event);
         if ($request->hasFile('documents')) {
             try {
                 app(\App\Services\Social\DocumentService::class)->store($mutual, $request->file('documents'), $docs['document_titles'] ?? [],
@@ -187,6 +192,10 @@ class SocialPresenceController extends Controller
         $mutual = $this->authorizeMutual($request);
         $post = $this->ownPost($mutual, $post)->load('media');
         $data = $this->validatePost($request, $post);
+        $event = \Illuminate\Support\Arr::pull($data, '_event');
+        if ($why = $this->eventProblem($data, $event)) {
+            return back()->withInput()->withErrors(['event_closes_at' => $why]);
+        }
 
         $remove = $post->media->whereIn('id', array_map('intval', (array) $request->input('remove_media', [])));
         $remaining = $post->media->count() - $remove->count();
@@ -215,6 +224,7 @@ class SocialPresenceController extends Controller
             }
         });
         $this->media->delete(...$remove->flatMap(fn ($m) => [$m->path, $m->thumb_path])->all());
+        app(\App\Services\Social\EventService::class)->save($post->fresh(), $event);
         if ($data['status'] !== $post->status) {
             $this->posts->setStatus($post, $data['status']);
         }
@@ -297,6 +307,48 @@ class SocialPresenceController extends Controller
         return $mutual;
     }
 
+    /** Cohérence des réglages d'inscription (lot C1) : clôture avant le début, lien pour un événement en ligne. */
+    private function eventProblem(array $data, array $event): ?string
+    {
+        if ($data['type'] !== 'evenement') {
+            return null;
+        }
+        $starts = $data['event_starts_at'] ? \Illuminate\Support\Carbon::parse($data['event_starts_at']) : null;
+        if (! empty($event['event_closes_at']) && $starts && \Illuminate\Support\Carbon::parse($event['event_closes_at'])->gt($starts)) {
+            return __('La clôture des inscriptions doit précéder le début de l’événement.');
+        }
+        if (in_array($event['event_format'] ?? 'in_person', ['online', 'hybrid'], true) && empty($event['event_online_url']) && ! empty($event['event_registration'])) {
+            return __('Indiquez le lien de connexion d’un événement en ligne.');
+        }
+
+        return null;
+    }
+
+    /** Inscrits d'un événement de la mutuelle : nom et date seulement ; export CSV. */
+    public function attendees(Request $request, int $post)
+    {
+        $mutual = $this->authorizeMutual($request);
+        $p = $this->ownPost($mutual, $post);
+        abort_unless($p->type === 'evenement' && \App\Services\Social\EventService::ready(), 404);
+        $svc = app(\App\Services\Social\EventService::class);
+        $list = $svc->attendees($p);
+        if ($request->query('format') === 'csv') {
+            $out = fopen('php://temp', 'w+');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [__('Nom'), __('Statut'), __('Inscrit(e) le'), __('Désinscrit(e) le')], ';');
+            foreach ($list as $r) {
+                fputcsv($out, [$r->account?->name ?: '—', $r->status === 'registered' ? __('Inscrit(e)') : __('Désinscrit(e)'),
+                    $r->registered_at?->format('d/m/Y H:i'), $r->cancelled_at?->format('d/m/Y H:i')], ';');
+            }
+            rewind($out);
+
+            return response(stream_get_contents($out), 200, ['Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="inscrits-evenement-' . $p->id . '.csv"'])->setPrivate();
+        }
+
+        return view('tenant.social.attendees', ['post' => $p->load('eventSetting'), 'list' => $list, 'title' => $svc->title($p), 'taken' => $svc->taken($p)]);
+    }
+
     private function ownPost(Mutual $mutual, int $id): Post
     {
         return Post::where('mutual_id', $mutual->id)->findOrFail($id);
@@ -312,6 +364,13 @@ class SocialPresenceController extends Controller
             'link_url'        => ['nullable', 'url:https,http', 'max:500', 'required_if:type,lien'],
             'event_starts_at' => ['nullable', 'date', 'required_if:type,evenement'],
             'event_location'  => ['nullable', 'string', 'max:180'],
+            // Inscription aux événements (lot C1, 2026-12-23)
+            'event_format'       => ['nullable', 'in:in_person,online,hybrid'],
+            'event_online_url'   => ['nullable', 'url:https', 'max:500'],
+            'event_registration' => ['nullable', 'boolean'],
+            'event_capacity'     => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'event_closes_at'    => ['nullable', 'date'],
+            'event_ends_at'      => ['nullable', 'date', 'after:event_starts_at'],
             'visibility'      => ['required', 'in:public,followers'],
             'status'          => ['required', 'in:published,draft'],
             'images'          => ['nullable', 'array', 'max:' . config('mxconnect.social.max_images', 6)],
@@ -319,6 +378,8 @@ class SocialPresenceController extends Controller
             'medical_ack'     => ['accepted'],
         ], [
             'link_url.required_if'        => __('Indiquez le lien à partager.'),
+            'event_online_url.url'        => __('Le lien de connexion doit commencer par https://.'),
+            'event_ends_at.after'         => __('La fin de l’événement doit suivre son début.'),
             'event_starts_at.required_if' => __('Indiquez la date et l’heure de l’événement.'),
             'medical_ack.accepted'        => __('Confirmez que la publication ne contient aucune donnée médicale personnelle.'),
         ]);
@@ -333,6 +394,7 @@ class SocialPresenceController extends Controller
             'event_starts_at' => $data['type'] === 'evenement' ? ($data['event_starts_at'] ?? null) : null,
             'event_location' => $data['type'] === 'evenement' ? ($data['event_location'] ?? null) : null,
             'visibility' => $data['visibility'], 'status' => $data['status'],
+            '_event' => array_intersect_key($data, array_flip(['event_format', 'event_online_url', 'event_registration', 'event_capacity', 'event_closes_at', 'event_ends_at'])),
         ];
     }
 

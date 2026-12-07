@@ -4,10 +4,11 @@
     <nav class="mx-segment" style="width:auto" aria-label="{{ __('Période') }}">
       <a href="{{ route('social.events') }}" @class(['is-active' => ! $past])>{{ __('À venir') }}</a>
       <a href="{{ route('social.events', ['periode' => 'passes']) }}" @class(['is-active' => $past])>{{ __('Passés') }}</a>
+      @auth('member')<a href="{{ route('social.events.mine') }}">{{ __('Mes inscriptions') }}</a>@endauth
     </nav>
   </div>
   @if ($posts->isEmpty())
-    @include('social.partials.empty', ['icon' => 'calendar', 'title' => $past ? 'Aucun événement passé' : 'Aucun événement à venir', 'text' => 'Les journées de sensibilisation, dépistages et réunions publiés par les mutuelles apparaîtront ici.'])
+    @include('social.partials.empty', ['icon' => 'calendar', 'title' => $past ? __('Aucun événement passé') : __('Aucun événement à venir'), 'text' => __('Les journées de sensibilisation, dépistages et réunions publiés par les mutuelles apparaîtront ici.')])
   @else
     <div class="mx-stack">@include('social.partials.feed')</div>
   @endif

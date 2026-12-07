@@ -292,6 +292,7 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 | Phase 4 · E2a | Espace RH de l'entreprise : contrats et salariés lus dans chaque mutuelle partenaire, statut de couverture sans motif, répartition des cotisations, demandes d'ajout/retrait appliquées ou refusées par la mutuelle | Fait (VERSION 2026.12.20, `LISEZMOI-20261220.md`) ; E2b (appel groupé, paiements enregistrés par la mutuelle) à suivre |
 | Phase 4 · E2b | Appel de cotisation groupé à l'employeur (cotisation entière ou part patronale, période ≤ 12 mois, échéances jamais appelées deux fois) ; versements de l'employeur enregistrés par la mutuelle et répartis en encaissements ordinaires (reçus, trésorerie, annulation « 4 yeux ») ; lecture et export par l'entreprise | Fait (VERSION 2026.12.21, `LISEZMOI-20261221.md`) |
 | Phase 4 · E3 | Tableau de bord RH de l'entreprise : salariés couverts / suspendus / non couverts, entrées et sorties, demandes, parts de cotisation, appels de l'année (appelé, réglé, reste, retard) par devise et par mois, par mutuelle ; export Excel/CSV ; aucune donnée de santé — **phase 4 terminée** | Fait (VERSION 2026.12.22, `LISEZMOI-20261222.md`) |
+| Phase 5 · C1 | Inscription aux événements des mutuelles : format, places, clôture, lien réservé aux inscrits, confirmation et rappel la veille (application + e-mail si accepté), agenda .ics, « Mes inscriptions », liste des inscrits et export pour la mutuelle | Fait (VERSION 2026.12.23, `LISEZMOI-20261223.md`) ; découpage de la phase 5 au § 8 quater |
 
 Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 
@@ -331,6 +332,24 @@ Décisions appliquées par défaut au lancement de la phase 2 (« continuer » d
 1. Le **rôle exact de FENAMUSCAM** : premier client fédération, relecteur, ou appui technique seulement.
 2. Pour F2 : la fédération voit-elle **les chiffres de chaque mutuelle** (recommandé, puisque la mutuelle a accepté l'affiliation), ou **seulement les totaux** ? Et le seuil de 10 adhérents convient-il ?
 3. Pour E1 : la **part patronale** se règle-t-elle en pourcentage de la cotisation (recommandé), ou en montant fixe par travailleur ?
+
+## 8 quater. Phase 5 (COMMUNITY et ANALYTICS) : diagnostic et découpage (23/12/2026)
+
+**Point de départ (relu dans le code).**
+
+- COMMUNITY : le réseau social est complet (publications, réactions, commentaires, groupes, messagerie, signalements, sponsorisation, 7 langues). Les mutuelles publient déjà des **événements** (type « evenement », date et lieu) visibles sur `/evenements`, mais **sans inscription**. Le centre d'aide `/aide` est une FAQ fixe de la plateforme. Le rôle `moderator` existe dans le super-admin (lot S1). Les limiteurs existent (10 publications et 30 commentaires par minute) ; pas de quota journalier ni de règle sur les liens des comptes récents. L'établissement de soins n'a pas de page publique.
+- ANALYTICS : `PilotageService` (par mutuelle), `ConsolidationService` et `ActuarialService` (super-admin), indicateurs de la fédération (F2) et tableau RH (E3). Manquent : taux de renouvellement et de fidélisation, comparaison guidée entre mutuelles, projections simples, rapports envoyés automatiquement. Les cartes restent bloquées par la décision n° 6 (aucune donnée géographique fiable au-delà de la région et de la ville).
+
+**Découpage proposé**
+
+| Lot | Contenu | Garde-fous |
+|---|---|---|
+| **C1** | **Inscription aux événements** : la mutuelle ouvre les inscriptions (format sur place / en ligne / mixte, places, clôture, fin) ; le membre s'inscrit ou se désinscrit, reçoit une confirmation et un rappel la veille, ajoute l'événement à son agenda (.ics) ; lien de connexion réservé aux inscrits ; « Mes inscriptions » ; liste des inscrits pour la mutuelle | Nom des inscrits seulement ; aucun paiement ; aucune donnée médicale |
+| **C2** | **Questions fréquentes des mutuelles** : FAQ publique par page de mutuelle (droits, cotisations, démarches), gérée au back-office ; recherche dans le centre d'aide | Réponses générales, jamais individuelles ni médicales |
+| **C3** | **Page publique des établissements de soins** (identité, horaires, mutuelles conventionnées) ; **modération déléguée** (file des signalements pour le rôle modérateur) ; **anti-spam** (quota journalier, liens retenus pour les comptes récents) | Rien de médical ; décisions de modération tracées |
+| **A1** | **Renouvellement et fidélisation** dans le pilotage de la mutuelle, comparaison avec l'année précédente | Définitions écrites à l'écran |
+| **A2** | **Analytics du réseau** (super-admin, rôle analyste) : comparaison guidée entre mutuelles (seuil de 10 adhérents), tendances et projection simple expliquée | Projection présentée comme une estimation, jamais comme un chiffre réel |
+| **A3** | **Rapports programmés** : envoi mensuel par e-mail du pilotage (mutuelle) et des indicateurs (fédération, entreprise) | Seulement si l'e-mail est configuré ; aucun envoi simulé |
 
 ## 9. Ce qui ne sera pas fait sans conditions préalables
 

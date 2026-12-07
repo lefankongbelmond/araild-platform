@@ -20,3 +20,6 @@ Schedule::command('mxconnect:sync-offers')->dailyAt('03:15');
 
 // Daily: SaaS billing cycle (issue period invoices, flag overdue).
 Schedule::command('mxconnect:billing-run')->dailyAt('04:00');
+
+// Hourly: remind registrants of events starting within 24 hours (phase 5, lot C1).
+Schedule::command('social:event-reminders')->hourly();

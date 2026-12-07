@@ -168,6 +168,7 @@ Route::middleware([
                 Route::post('publications/{post}/statut', 'status')->name('status');
                 Route::delete('publications/{post}', 'destroy')->name('destroy');
                 Route::get('publications/{post}/commentaires', 'comments')->name('comments');
+                Route::get('publications/{post}/inscrits', 'attendees')->name('attendees');   // lot C1
                 Route::post('commentaires/{comment}/masquer', 'hideComment')->name('comments.hide');
                 Route::get('messages', 'messages')->name('messages');
                 Route::post('messages/{message}/statut', 'messageStatus')->name('messages.status');
