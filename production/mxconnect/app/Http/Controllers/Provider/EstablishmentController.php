@@ -61,7 +61,16 @@ class EstablishmentController extends Controller
 
         $hours = collect($data['hours'] ?? [])->only(array_keys(self::DAYS))->map(fn ($v) => trim((string) $v))->filter()->all();
         $specialties = collect(preg_split('/[,;\n]+/', (string) ($data['specialties'] ?? '')))->map(fn ($s) => trim($s))->filter()->unique()->take(20)->values()->all();
-        $p->update(collect($data)->except(['hours', 'specialties'])->all() + ['opening_hours' => $hours ?: null, 'specialties' => $specialties ?: null]);
+        $extra = ['opening_hours' => $hours ?: null, 'specialties' => $specialties ?: null];
+        // Annuaire public (lot C3a) : choix explicite de l'établissement, case décochée = retiré.
+        if (\App\Services\Social\ProviderDirectoryService::ready()) {
+            $listing = $request->boolean('public_listing');
+            $extra['public_listing'] = $listing;
+            if ($listing && ! $p->public_listing) {
+                $extra['public_listed_at'] = now();
+            }
+        }
+        $p->update(collect($data)->except(['hours', 'specialties'])->all() + $extra);
 
         return back()->with('success', __('Fiche de l’établissement enregistrée.'));
     }

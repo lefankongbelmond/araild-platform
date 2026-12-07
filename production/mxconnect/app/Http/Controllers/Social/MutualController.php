@@ -109,6 +109,10 @@ class MutualController extends SocialController
                 ? \App\Models\Social\FaqEntry::where('mutual_id', $mutual->id)->where('published', true)->orderBy('position')->orderBy('id')->get()->groupBy('topic')
                 : collect();
         }
+        if ($tab === 'a-propos' && ! $isPage) {
+            // Annuaire public (lot C3a) : établissements publiés dont la convention est en place.
+            $data['careProviders'] = app(\App\Services\Social\ProviderDirectoryService::class)->forMutual($mutual);
+        }
         if ($tab === 'photos') {
             // Album : photos des publications que ce visiteur a le droit de voir.
             $data['photos'] = \App\Models\Social\PostMedia::whereIn('post_id',

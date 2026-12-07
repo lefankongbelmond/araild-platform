@@ -90,6 +90,17 @@
           @if ($mutual->approved_at)<dt>{{ __('Membre depuis') }}</dt><dd>{{ $mutual->approved_at->translatedFormat('F Y') }}</dd>@endif
         </dl>
       </section>
+      @if (($careProviders ?? collect())->isNotEmpty())
+        <section class="mx-card mx-card__pad mx-stack">
+          <h2 class="mx-card__title">{{ __('Établissements conventionnés') }}</h2>
+          <ul class="mx-stack" style="list-style:none;margin:0;padding:0">
+            @foreach ($careProviders as $cp)
+              <li><a href="{{ route('social.provider', $cp->id) }}" style="font-weight:600">{{ $cp->name }}</a> <span class="mx-small mx-muted">· {{ __(\App\Models\Central\CareProvider::TYPES[$cp->type] ?? 'Autre') }}@if ($cp->locality) · {{ $cp->locality }}@endif</span></li>
+            @endforeach
+          </ul>
+          <p class="mx-xs mx-muted">{{ __('Seuls les établissements qui ont choisi de figurer dans l’annuaire sont listés.') }} <a href="{{ route('social.providers') }}">{{ __('Tous les établissements de soins') }}</a></p>
+        </section>
+      @endif
   @elseif ($tab === 'offres')
       <section class="mx-card mx-card__pad mx-stack">
         <h2 class="mx-card__title">{{ __('Offres de couverture') }}</h2>
@@ -238,7 +249,7 @@
         </div>
       @endif
       @if ($posts->isEmpty())
-        @include('social.partials.empty', ['icon' => $tab === 'evenements' ? 'calendar' : 'list', 'title' => 'Rien pour le moment', 'text' => $mutual->name . ' n’a encore rien publié dans cette rubrique.'])
+        @include('social.partials.empty', ['icon' => $tab === 'evenements' ? 'calendar' : 'list', 'title' => __('Rien pour le moment'), 'text' => __(':name n’a encore rien publié dans cette rubrique.', ['name' => $mutual->name])])
       @else
         <div class="mx-stack">@include('social.partials.feed')</div>
       @endif

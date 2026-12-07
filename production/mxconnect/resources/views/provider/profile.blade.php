@@ -45,6 +45,16 @@
         @endforeach
       </div>
     </x-tenant.panel>
+
+    @if (\App\Services\Social\ProviderDirectoryService::ready())
+    <x-tenant.panel title="{{ __('Annuaire public') }}" icon="globe">
+      <div class="space-y-2 p-5 sm:px-6">
+        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="public_listing" value="1" class="mt-1" @checked(old('public_listing', $p->public_listing))> <span>{{ __('Faire figurer l’établissement dans l’annuaire public des établissements de soins (réseau social MX-CONNECT).') }}</span></label>
+        <p class="text-xs text-ink/55">{{ __('Sont publiés : nom, type, adresse, ville, téléphones, e-mail, horaires, spécialités, agrément, position et les mutuelles dont la convention est en place. Jamais les coordonnées bancaires, le personnel, les documents ni aucune donnée de patient. Seul un établissement actif et reconnu par une mutuelle apparaît.') }}</p>
+        @if ($p->isPubliclyListed())<p class="text-sm"><a class="font-semibold text-pine hover:underline" href="{{ route('social.provider', $p->id) }}" target="_blank" rel="noopener">{{ __('Voir la fiche publique ↗') }}</a></p>@endif
+      </div>
+    </x-tenant.panel>
+    @endif
     </fieldset>
     @if ($canEdit)<button class="rounded-md bg-pine px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy">{{ __('Enregistrer la fiche') }}</button>
     @else<p class="text-sm text-ink/55">{{ __('Votre rôle permet de consulter la fiche ; seuls l’administrateur et le gestionnaire administratif la modifient.') }}</p>@endif

@@ -394,6 +394,8 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
     Route::get('reels', [Social\FeedController::class, 'reels'])->name('reels');
     Route::get('sponsorise/{id}', [Social\AdvertiserController::class, 'click'])->name('sponsor.click')->whereNumber('id')->middleware('throttle:social-actions');
     Route::get('mutuelles', [Social\MutualController::class, 'index'])->name('mutuals');
+    Route::get('etablissements', [Social\ProviderDirectoryController::class, 'index'])->name('providers')->middleware('throttle:social-search');   // lot C3a
+    Route::get('etablissements/{provider}', [Social\ProviderDirectoryController::class, 'show'])->name('provider')->whereNumber('provider');
     Route::get('mutuelles/{slug}', [Social\MutualController::class, 'show'])->name('mutual');
     Route::post('mutuelles/{slug}/contact', [Social\MutualController::class, 'contact'])->name('contact')->middleware('throttle:social-contact');
     Route::get('publications/{post}', [Social\PostController::class, 'show'])->name('post')->whereNumber('post');

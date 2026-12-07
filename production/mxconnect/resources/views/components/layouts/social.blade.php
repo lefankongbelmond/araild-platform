@@ -6,6 +6,7 @@
     ['fil', 'social.home', 'home', __('Accueil'), null],
     ['decouvrir', 'social.discover', 'compass', __('Découvrir'), null],
     ['organisations', 'social.mutuals', 'building', __('Organisations'), null],
+    ['etablissements', 'social.providers', 'heart-pulse', __('Établissements de soins'), null],
     ['projets', 'social.projects', 'folder', __('Projets'), null],
     ['evenements', 'social.events', 'calendar', __('Événements'), null],
     ['opportunites', 'social.opportunities', 'rocket', __('Opportunités'), null],

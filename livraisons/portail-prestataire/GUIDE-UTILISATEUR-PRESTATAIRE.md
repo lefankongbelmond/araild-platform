@@ -262,3 +262,16 @@ Bon à savoir :
 - MX-CONNECT PRO et MX-CONNECT SOCIAL peuvent être installées toutes les deux sur le même appareil.
 - Les pages d'une mutuelle (vérification des droits, déclarations) s'ouvrent dans la même fenêtre, avec une barre d'adresse.
 - Sans Internet, une page « Pas de connexion » s'affiche. **Aucun droit ne se vérifie hors ligne** et aucune donnée de patient n'est conservée sur l'appareil.
+
+## 17. Figurer dans l'annuaire public (depuis le 25/12/2026)
+
+Le réseau social MX-CONNECT propose un **annuaire des établissements de soins** : https://m.araild.com/etablissements. Le public y cherche un établissement par nom, spécialité, quartier, type ou ville, et voit les mutuelles avec lesquelles il a une convention.
+
+1. Espace prestataire → **Fiche de l'établissement**.
+2. Dans le cadre **Annuaire public**, cochez « Faire figurer l'établissement dans l'annuaire public… », puis **Enregistrer la fiche**.
+3. Un lien **Voir la fiche publique ↗** apparaît. Pour vous retirer, décochez la case et enregistrez.
+
+Ce qui est publié : nom, type, adresse, ville, téléphones, e-mail, horaires, spécialités, agrément, position (lien vers la carte) et les mutuelles dont la convention est **en place** (pas une demande en cours ni une mutuelle suspendue).
+Ce qui n'est **jamais** publié : coordonnées bancaires, personnel, documents, données de patients.
+
+Seul un établissement **actif** et **reconnu par une mutuelle** apparaît, même si la case est cochée. Seuls les administrateurs et gestionnaires administratifs de l'établissement peuvent modifier ce choix.
