@@ -153,6 +153,11 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('indicateurs', [$space, 'indicators'])->name('indicators')->middleware('throttle:30,1');
         Route::get('indicateurs/export', [$space, 'exportIndicators'])->name('indicators.export')->middleware('throttle:10,1');
 
+        // Tableau de bord RH de l'entreprise (lot E3, 2026-12-22).
+        $hr = \App\Http\Controllers\Organization\HrIndicatorsController::class;
+        Route::get('tableau-rh', [$hr, 'index'])->name('hr')->middleware('throttle:30,1');
+        Route::get('tableau-rh/export', [$hr, 'export'])->name('hr.export')->middleware('throttle:10,1');
+
         // Espace RH de l'entreprise (lot E2a, 2026-12-20) : contrats collectifs lus dans chaque mutuelle partenaire.
         $emp = \App\Http\Controllers\Organization\EmployerController::class;
         Route::get('contrats', [$emp, 'index'])->name('contracts');

@@ -66,6 +66,15 @@ Menu **Contrats et salariés** (tous les rôles de l'entreprise ; les demandes s
 - **Appels de cotisation** (sur la fiche du contrat) : la mutuelle vous adresse des appels groupés (référence `APG-…`, période, date limite, montant appelé : cotisation entière avec part salariale précomptée, ou part patronale seule). Le détail donne, par salarié et par échéance, le montant appelé, la répartition employeur / salarié et le réglé ; il s'exporte en CSV (pour la paie).
 - **Régler un appel** : payez **directement la mutuelle** (virement, chèque, Mobile Money) en rappelant la référence `APG-…`. MX-CONNECT ne reçoit aucun paiement : la mutuelle enregistre votre versement dès réception, et l'appel passe à « Réglé en partie » puis « Réglé ».
 
+## 4 quinquies. Tableau de bord RH (entreprise)
+Menu **Tableau de bord RH** (tous les rôles de l'entreprise). Les quatre chiffres principaux apparaissent aussi sur le tableau de bord de l'espace.
+- **Salariés** (à ce jour) : couverts, couverture suspendue, non couverts, sur le nombre de salariés rattachés ; entrées et sorties de l'année ; contrats en vigueur ; demandes en attente, appliquées et refusées dans l'année.
+- **Montants**, par devise (jamais additionnés entre devises) : cotisations par échéance, part patronale, part salariale ; appels de l'année (période qui commence dans l'année, appels annulés exclus) : montant appelé, réglé, taux de règlement, reste à régler, appels en retard (date limite passée).
+- **Graphique** : appelé et réglé par mois d'échéance, avec le tableau des valeurs.
+- **Par mutuelle** : le résumé de chaque mutuelle partenaire.
+- **Export** Excel (3 feuilles) ou CSV. Choix de l'année : l'année en cours et les deux précédentes.
+- Chiffres réels, actualisés toutes les 2 minutes. **Aucune donnée de santé** : ni soins ni remboursements des salariés.
+
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :
 - **Ajouter une personne** : prénom, nom, e-mail, rôle. Un mot de passe provisoire est affiché **une seule fois** : le transmettre à la personne. Si elle a déjà un compte d'organisation, elle est simplement rattachée.

@@ -73,5 +73,10 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Entreprise : `EmployerSpaceService::call` (lu DANS la mutuelle, sans code adhérent ; CSV commun `CollectiveCallController::csv($withCode = false)`), routes `org.contracts.call` / `org.contracts.call.export` (entreprise, tous rôles), vue `organization/contracts/call`.
 - Tests `AppelCotisationGroupeTest` (2).
 
-## 13. Suite (phase 4)
-E3 tableau de bord RH (indicateurs de l'entreprise à partir des contrats, salariés et appels).
+## 13. Tableau de bord RH de l'entreprise (lot E3, VERSION 2026.12.22) — phase 4 terminée
+- `App\Services\Organization\EmployerIndicatorsService::build($org, $year)` : liens `employer_client` EN VIGUEUR, modèle `Mutual` COMPLET, lecture DANS chaque mutuelle (`run()`) des seules données déjà montrées à l'entreprise : contrats (actifs/suspendus/terminés), salariés des contrats non terminés et `coverageStatus` (couvert / suspendu / non couvert, sans motif), entrées et sorties de l'année, parts par échéance (`split`), demandes (en attente ; appliquées/refusées dans l'année), appels NON annulés dont la période commence dans l'année (`CollectiveCallService::state` : appelé, réglé, reste, retard = `pay_by` dépassée et reste > 0) et mois d'échéance des lignes. AUCUNE donnée de santé (ni prestations ni consommation). Montants `by_currency`, jamais additionnés entre devises ; mutuelle illisible → `state=error` + `report()`. Cache 120 s `org.hr.{id}.{année}` ; années courante + 2 (autre valeur → année en cours).
+- `Organization\HrIndicatorsController` : routes `org.hr` (`/espace-organisation/tableau-rh`) et `org.hr.export` (xlsx `SimpleXlsx` 3 feuilles Synthèse / Par mutuelle / Par mois ; `?format=csv`, repli CSV) = entreprise, tous rôles ; menu « Tableau de bord RH ». Tableau de bord de l'espace (entreprise) : 4 chiffres clés de l'année (couverts, couverture suspendue, demandes en attente, appels en retard).
+- Tests `TableauDeBordRhTest` (2).
+
+## 14. Suite
+Phase 5 (COMMUNITY et ANALYTICS), selon le plan de l'écosystème.

@@ -37,6 +37,8 @@ final class OrganizationAccess
         'org.mutuals'        => ['federation' => '*'],
         'org.indicators'     => ['federation' => '*'],
         'org.indicators.export' => ['federation' => '*'],
+        'org.hr'               => ['employer' => '*'],   // tableau de bord RH (lot E3)
+        'org.hr.export'        => ['employer' => '*'],
         'org.contracts'        => ['employer' => '*'],
         'org.contracts.show'   => ['employer' => '*'],
         'org.contracts.request'  => ['employer' => ['admin', 'hr']],

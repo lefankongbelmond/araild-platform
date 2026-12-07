@@ -28,6 +28,8 @@ class SpaceController extends Controller
             'affiliated' => $links->where('status', 'active')->count(),
             'requested'  => $links->where('status', 'requested')->count(),
             'team'     => OrganizationMembership::where('organization_id', $org->id)->where('active', true)->count(),
+            // Entreprise (lot E3) : chiffres clés de l'année en cours, lus dans les mutuelles partenaires.
+            'hr'       => $org->type === 'employer' ? app(\App\Services\Organization\EmployerIndicatorsService::class)->build($org, (int) now()->year)['totals'] : null,
         ]);
     }
 

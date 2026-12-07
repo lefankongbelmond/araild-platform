@@ -14,6 +14,12 @@
       <x-tenant.kpi label="{{ __('Mutuelles affiliées') }}" :value="$affiliated" icon="library" tone="leaf" hint="{{ __('Affiliations acceptées par chaque mutuelle') }}"/>
       <x-tenant.kpi label="{{ __('Affiliations en attente') }}" :value="$requested" icon="history" tone="amber" hint="{{ __('En attente de l’accord de la mutuelle') }}"/>
     @endif
+    @if ($hr)
+      <x-tenant.kpi label="{{ __('Salariés couverts') }}" :value="$hr['workers']['covered']" icon="check" tone="leaf" hint="{{ __('sur :n salarié(s) rattaché(s)', ['n' => $hr['workers']['active']]) }}"/>
+      <x-tenant.kpi label="{{ __('Couverture suspendue') }}" :value="$hr['workers']['suspended']" icon="alert" tone="amber" hint="{{ __('Cotisations en retard ou adhésion suspendue') }}"/>
+      <x-tenant.kpi label="{{ __('Demandes en attente') }}" :value="$hr['requests']['pending']" icon="inbox" tone="violet" hint="{{ __('Ajouts et retraits à traiter par les mutuelles') }}"/>
+      <x-tenant.kpi label="{{ __('Appels en retard') }}" :value="$hr['calls_overdue']" icon="wallet" tone="red" hint="{{ __('Date limite passée, reste à régler') }}"/>
+    @endif
     <x-tenant.kpi label="{{ __('Membres de l’équipe') }}" :value="$team" icon="users" tone="brand" hint="{{ __('Accès actifs à cet espace') }}"/>
   </div>
 
@@ -28,7 +34,10 @@
       </div>
     @else
       <p class="mt-1 text-sm text-ink/60">{{ __('Vos contrats collectifs auprès de vos mutuelles partenaires : salariés couverts, statut de couverture, parts de cotisation, demandes d’ajout et de retrait, appels de cotisation groupés.') }}</p>
-      @if (OrganizationAccess::can('org.contracts'))<a href="{{ route('org.contracts') }}" class="mt-4 inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir les contrats et salariés') }}</a>@endif
+      <div class="mt-4 flex flex-wrap gap-2">
+        @if (OrganizationAccess::can('org.hr'))<a href="{{ route('org.hr') }}" class="inline-block rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Voir le tableau de bord RH') }}</a>@endif
+        @if (OrganizationAccess::can('org.contracts'))<a href="{{ route('org.contracts') }}" class="inline-block rounded-md border border-ink/15 px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-mist">{{ __('Voir les contrats et salariés') }}</a>@endif
+      </div>
     @endif
   </x-tenant.panel>
 </x-layouts.organization>
