@@ -81,6 +81,7 @@ class SocialAdminController extends Controller
             'cpm' => SponsorService::cpmMinor() / (10 ** ($cur?->minor_unit ?? 0)),
             'minBudget' => SponsorService::minBudgetMinor() / (10 ** ($cur?->minor_unit ?? 0)),
             'instructions' => SocialSetting::get('sponsor_instructions'),
+            'spam' => collect(\App\Services\Social\SpamGuard::DEFAULTS)->map(fn ($v, $k) => \App\Services\Social\SpamGuard::setting($k))->all(),
         ]);
     }
 
@@ -95,6 +96,9 @@ class SocialAdminController extends Controller
             'cpm'             => ['required', 'numeric', 'min:0.01'],
             'min_budget'      => ['required', 'numeric', 'min:0'],
             'instructions'    => ['nullable', 'string', 'max:1000'],
+            'spam_posts_per_day'     => ['required', 'integer', 'min:0', 'max:' . \App\Services\Social\SpamGuard::MAX['spam_posts_per_day']],
+            'spam_comments_per_hour' => ['required', 'integer', 'min:0', 'max:' . \App\Services\Social\SpamGuard::MAX['spam_comments_per_hour']],
+            'spam_link_hold_days'    => ['required', 'integer', 'min:0', 'max:' . \App\Services\Social\SpamGuard::MAX['spam_link_hold_days']],
         ]);
         $cur = Currency::findOrFail($data['currency_id']);
         SocialSetting::put('light_mode', $request->boolean('light_mode') ? '1' : '0');
@@ -104,6 +108,9 @@ class SocialAdminController extends Controller
         SocialSetting::put('sponsor_cpm_minor', $cur->toMinor((float) $data['cpm']));
         SocialSetting::put('sponsor_min_budget_minor', $cur->toMinor((float) $data['min_budget']));
         SocialSetting::put('sponsor_instructions', $data['instructions'] ?: null);
+        foreach (array_keys(\App\Services\Social\SpamGuard::DEFAULTS) as $k) {
+            SocialSetting::put($k, (string) (int) $data[$k]);   // anti-spam (lot C3b)
+        }
         if (! $request->boolean('light_auto') || $request->boolean('reset_auto')) {
             Cache::forget('social:light_auto');
         }

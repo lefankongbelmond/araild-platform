@@ -54,6 +54,7 @@ class SocialPresenceController extends Controller
 
         return view('tenant.social.index', [
             'mutual' => $mutual, 'profile' => $mutual->profile, 'posts' => $posts, 'stats' => $stats,
+            'openReports' => app(\App\Services\Social\ModerationService::class)->reportsForMutual($mutual->id)->count(),   // lot C3b
             'status' => $status, 'publicUrl' => $this->publicUrl('/mutuelles/' . $mutual->slug),
         ]);
     }
@@ -258,8 +259,8 @@ class SocialPresenceController extends Controller
         // Commentaires sous les publications de la mutuelle OU dans ses groupes.
         $c = Comment::whereHas('post', fn ($q) => $q->where('mutual_id', $mutual->id)
             ->orWhereIn('group_id', \App\Models\Social\Group::where('mutual_id', $mutual->id)->select('id')))->findOrFail($comment);
-        $c->update(['status' => 'hidden']);
-        $c->post->forceFill(['comments_count' => Comment::where('post_id', $c->post_id)->where('status', 'visible')->count()])->save();
+        // Même décision que la modération : signalements clos et trace au journal (lot C3b).
+        app(\App\Services\Social\ModerationService::class)->hideComment($c, \App\Services\Social\ModerationService::mutualActor($mutual, $request->user()));
 
         return back()->with('success', __('Commentaire masqué.'));
     }

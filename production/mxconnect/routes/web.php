@@ -315,6 +315,10 @@ Route::middleware('auth:network')->group(function () {
         Route::post('reseau-social/opportunites/{opportunity}/bascule', [\App\Http\Controllers\Network\ProjectAdminController::class, 'toggleOpportunity'])->name('social.opportunities.toggle')->whereNumber('opportunity');
         Route::post('moderation/pages/{mutual}/bascule', [\App\Http\Controllers\Network\ModerationController::class, 'togglePage'])->name('moderation.pages.toggle');
         Route::post('moderation/publications/{post}/reafficher', [\App\Http\Controllers\Network\ModerationController::class, 'restore'])->name('moderation.restore');
+        // Anti-spam et journal de modération (écosystème, lot C3b — 2026-12-26)
+        Route::get('moderation/retenues', [\App\Http\Controllers\Network\ModerationController::class, 'held'])->name('moderation.held');
+        Route::post('moderation/retenues/{post}', [\App\Http\Controllers\Network\ModerationController::class, 'decideHeld'])->name('moderation.held.decide')->whereNumber('post');
+        Route::get('moderation/journal', [\App\Http\Controllers\Network\ModerationController::class, 'log'])->name('moderation.log');
 
         // --- Module 3: network configuration (data-driven, not hard-coded) ---
         Route::get('configuration', [ConfigController::class, 'index'])->name('config.index');

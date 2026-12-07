@@ -64,6 +64,10 @@ class PostController extends SocialController
             'images.*.max'    => __('Chaque image doit faire moins de :size Mo.', ['size' => round($maxKb / 1024)]),
         ]);
 
+        // Anti-spam (lot C3b) : quota sur 24 h ; lien d'un compte récent = publication retenue.
+        \App\Services\Social\SpamGuard::assertCanPost($viewer);
+        $held = \App\Services\Social\SpamGuard::shouldHold($viewer, $data['body'] ?? null);
+
         // « Publier en tant que » : soi-même ou l'une de SES pages (vérifié côté serveur).
         $page = null;
         if (! empty($data['as']) && $data['as'] !== 'me') {
@@ -98,7 +102,8 @@ class PostController extends SocialController
 
         try {
             $post = $this->posts->create(
-                ['body' => $data['body'] ?? null, 'type' => $type, 'visibility' => 'public', 'video' => $video, 'mentions' => $data['mentions'] ?? []],
+                ['body' => $data['body'] ?? null, 'type' => $type, 'visibility' => 'public', 'video' => $video, 'mentions' => $data['mentions'] ?? [],
+                 'status' => $held ? 'held' : 'published'],
                 $images, $viewer, $page,
             );
         } catch (\Throwable $e) {
@@ -119,6 +124,11 @@ class PostController extends SocialController
         $url = $type === 'reel' ? route('social.reels', ['r' => $post->id])
             : ($page ? route('social.mutual', $page->slug) : route('social.home')) . '#post-' . $post->id;
         $msg = $type === 'reel' ? __('Votre réel est en ligne.') : __('Votre publication est en ligne.');
+        if ($held) {
+            \App\Services\Social\ModerationService::log(['kind' => 'system'], 'held', 'post', $post->id);
+            $url = route('social.home');
+            $msg = self::heldMessage();
+        }
 
         // Envoi avec barre de progression (JavaScript) : réponse JSON, message affiché après rechargement.
         if ($request->expectsJson()) {
@@ -128,6 +138,13 @@ class PostController extends SocialController
         }
 
         return redirect()->to($url)->with('ok', $msg);
+    }
+
+    /** Message affiché quand une publication est retenue par l'anti-spam (lot C3b). */
+    public static function heldMessage(): string
+    {
+        return __('Votre publication contient un lien : elle sera visible après vérification par l’équipe de modération (comptes créés depuis moins de :n jours). Vous serez prévenu.',
+            ['n' => \App\Services\Social\SpamGuard::setting('spam_link_hold_days')]);
     }
 
     /** Début d'un envoi de vidéo par morceaux. */
@@ -206,7 +223,19 @@ class PostController extends SocialController
         abort_unless($post->visibility === 'public' && (! $post->group_id || ! $post->group?->isPrivate()), 403,
             __('Seules les publications publiques peuvent être partagées.'));
         $data = $request->validate(['body' => ['nullable', 'string', 'max:1000']]);
-        $shared = $this->posts->share($post, $this->viewer(), $data['body'] ?? null);
+        \App\Services\Social\SpamGuard::assertCanPost($this->viewer());
+        $held = \App\Services\Social\SpamGuard::shouldHold($this->viewer(), $data['body'] ?? null);
+        $shared = $this->posts->share($post, $this->viewer(), $data['body'] ?? null, $held);
+        if ($held) {
+            \App\Services\Social\ModerationService::log(['kind' => 'system'], 'held', 'post', $shared->id);
+            if ($request->expectsJson()) {
+                session()->flash('ok', self::heldMessage());
+
+                return response()->json(['ok' => true, 'url' => route('social.home')]);
+            }
+
+            return redirect()->route('social.home')->with('ok', self::heldMessage());
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'url' => route('social.post', $shared)]);
@@ -234,6 +263,7 @@ class PostController extends SocialController
             'mentions'   => ['nullable', 'array', 'max:' . \App\Services\Social\MentionService::MAX],
             'mentions.*' => ['string', 'max:80'],
         ], ['body.required' => __('Le commentaire est vide.')]);
+        \App\Services\Social\SpamGuard::assertCanComment($this->viewer(), $data['body']);   // anti-spam (lot C3b)
 
         $comment = $this->posts->comment($post, $data['body'], $this->viewer(), null, $data['parent_id'] ?? null, null, $data['mentions'] ?? []);
         $comment->load(['account', 'mutual.profile', 'replies', 'mentions.mutual']);

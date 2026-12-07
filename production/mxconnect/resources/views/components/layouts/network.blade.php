@@ -20,6 +20,8 @@
       ],
       __('Réseau social') => [
           ['network.moderation.index', __('Signalements'), 'flag', 'network.moderation.index'],
+          ['network.moderation.held', __('Publications retenues'), 'inbox', 'network.moderation.held*'],
+          ['network.moderation.log', __('Journal de modération'), 'shield', 'network.moderation.log'],
           ['network.moderation.pages', __('Pages des membres'), 'file', 'network.moderation.pages*'],
           ['network.moderation.accounts', __('Comptes suspendus'), 'user-x', 'network.moderation.accounts*'],
           ['network.social.sponsorships', __('Sponsorisations'), 'megaphone', 'network.social.sponsorships*'],

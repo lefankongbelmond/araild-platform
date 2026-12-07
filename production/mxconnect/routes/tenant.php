@@ -185,6 +185,10 @@ Route::middleware([
                 Route::post('{entry}/deplacer', 'move')->name('move');
             });
 
+        // --- Réseau social (lot C3b, 2026-12-26) : signalements délégués à la mutuelle ---
+        Route::get('reseau-social/signalements', [\App\Http\Controllers\Tenant\SocialReportController::class, 'index'])->name('social-presence.reports');
+        Route::post('reseau-social/signalements/{report}/masquer', [\App\Http\Controllers\Tenant\SocialReportController::class, 'hide'])->name('social-presence.reports.hide')->whereNumber('report');
+
         // --- Réseau social (livraison 3) : groupes animés par la mutuelle ---
         Route::prefix('reseau-social/groupes')->name('social-groups.')->controller(\App\Http\Controllers\Tenant\GroupAdminController::class)
             ->whereNumber(['group', 'member', 'post'])->group(function () {

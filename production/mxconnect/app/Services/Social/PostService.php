@@ -98,7 +98,8 @@ class PostService
             throw $e;
         }
 
-        if (! empty($data['mentions'])) {
+        // Publication retenue par l'anti-spam (lot C3b) : personne n'est prévenu tant qu'elle n'est pas publiée.
+        if (! empty($data['mentions']) && $status !== 'held') {
             $this->mentions->attach($post, $post->body, (array) $data['mentions'], $mutual?->name ?? $account?->name ?? 'Quelqu’un', $account?->id);
         }
 
@@ -219,14 +220,15 @@ class PostService
     }
 
     /** Partage : crée une publication du compte qui reprend l'originale. */
-    public function share(Post $original, PublicAccount $account, ?string $body): Post
+    public function share(Post $original, PublicAccount $account, ?string $body, bool $held = false): Post
     {
         $root = $original->shared_post_id ? ($original->shared ?? $original) : $original;
 
-        return DB::connection('central')->transaction(function () use ($root, $account, $body) {
+        return DB::connection('central')->transaction(function () use ($root, $account, $body, $held) {
             $post = Post::create([
                 'public_account_id' => $account->id, 'type' => 'texte', 'body' => $body ? \App\Support\SocialText::normalize(trim($body)) : null,
-                'shared_post_id' => $root->id, 'visibility' => 'public', 'status' => 'published', 'published_at' => now(),
+                'shared_post_id' => $root->id, 'visibility' => 'public',
+                'status' => $held ? 'held' : 'published', 'published_at' => $held ? null : now(),   // retenue : anti-spam (lot C3b)
             ]);
             $root->increment('shares_count');
 

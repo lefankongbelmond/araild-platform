@@ -22,7 +22,7 @@ class TranslatableLabels
         [\App\Models\Tenant\CoverageException::class, 'STATUSES'], [\App\Models\Tenant\CoverageException::class, 'KINDS'],
         [\App\Support\SocialDomains::class, 'ALL'],
         [\App\Models\Social\Post::class, 'TYPES'], [\App\Models\Social\Post::class, 'MEMBER_TYPES'],
-        [\App\Models\Social\Post::class, 'ACTIVITY_CATEGORIES'], [\App\Models\Social\Post::class, 'REACTIONS'], [\App\Models\Social\EventSetting::class, 'FORMATS'], [\App\Models\Social\FaqEntry::class, 'TOPICS'], [\App\Http\Controllers\Social\MutualController::class, 'TABS'],
+        [\App\Models\Social\Post::class, 'ACTIVITY_CATEGORIES'], [\App\Models\Social\Post::class, 'REACTIONS'], [\App\Models\Social\EventSetting::class, 'FORMATS'], [\App\Models\Social\FaqEntry::class, 'TOPICS'], [\App\Http\Controllers\Social\MutualController::class, 'TABS'], [\App\Models\Social\ModerationLog::class, 'ACTIONS'], [\App\Models\Social\ModerationLog::class, 'ACTORS'],
         [\App\Models\Social\AdhesionRequest::class, 'STATUSES'], [\App\Models\Social\AdhesionRequest::class, 'RELATIONS'],
         [\App\Models\Social\AdhesionRequest::class, 'DOC_KINDS'],
         [\App\Models\Social\BetaFeedback::class, 'CATEGORIES'], [\App\Models\Social\ContactRequest::class, 'SUBJECTS'],

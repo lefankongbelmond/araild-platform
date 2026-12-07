@@ -352,3 +352,11 @@ Menu **Réseau social → Questions fréquentes** (administrateur, community man
 - Les questions publiées apparaissent dans l'onglet **Questions fréquentes** de votre page publique (regroupées par thème) et dans la **recherche du centre d'aide** du réseau (`/aide`). Une question masquée reste visible seulement ici.
 - Pour une question personnelle, la personne vous écrit par la messagerie de votre page : n'y répondez jamais dans une question fréquente.
 
+
+## 28. Signalements sur vos publications (depuis le 26/12/2026)
+Menu **Réseau social → Signalements** (administrateur, community manager). Un compteur rouge indique les signalements à traiter.
+- La liste montre les signalements envoyés par des membres sur **vos publications**, **celles publiées dans vos groupes** et **les commentaires** publiés sous celles-ci : motif, extrait du contenu, date. Le nom de la personne qui a signalé n'est jamais affiché.
+- **Masquer le commentaire** / **Masquer la publication** : le contenu n'est plus visible du public (il reste en base) et le signalement est clos. Un motif facultatif est inscrit au journal de modération.
+- Vous ne pouvez pas **classer sans suite** : ce que vous ne masquez pas reste examiné par l'équipe de modération MX-CONNECT, qui peut aussi suspendre un compte.
+- Onglets **Traités** et **Classés** : la décision, sa date, qui l'a prise (votre mutuelle ou l'équipe MX-CONNECT) et le motif.
+- Le bouton **Masquer** d'un commentaire, déjà présent sous vos publications, clôt maintenant aussi ses signalements et laisse une trace au journal.

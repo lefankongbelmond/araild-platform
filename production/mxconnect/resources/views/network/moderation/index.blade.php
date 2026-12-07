@@ -1,13 +1,15 @@
-@php $central = rtrim(config('app.url'), '/'); $labels = ['open' => 'À traiter', 'resolved' => __('Traités'), 'dismissed' => __('Classés')]; @endphp
+@php $central = rtrim(config('app.url'), '/'); $labels = ['open' => __('À traiter'), 'resolved' => __('Traités'), 'dismissed' => __('Classés')]; @endphp
 <x-layouts.network title="{{ __('Modération') }}">
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">{{ __('Modération du réseau social') }}</h1>
       <p class="mt-1 text-sm text-ink/60">{{ __('Signalements envoyés par les membres. Masquer retire le contenu de l\'affichage public sans le supprimer.') }}</p>
+      <p class="mt-1 text-xs text-ink/50">{{ __('Les mutuelles traitent aussi les signalements visant leurs publications et les commentaires publiés sous celles-ci : elles peuvent masquer, jamais classer sans suite. Toute décision est inscrite au journal.') }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
       <a href="{{ route('network.moderation.pages') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 text-sm hover:border-pine">{{ __('Pages créées par les membres') }}</a>
       <a href="{{ route('network.moderation.accounts') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 text-sm hover:border-pine">{{ __('Comptes suspendus') }}</a>
+      <a href="{{ route('network.moderation.held') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 text-sm hover:border-pine">{{ __('Publications retenues (:n)', ['n' => $heldCount]) }}</a>
       <a href="{{ route('network.moderation.hidden') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 text-sm hover:border-pine">{{ __('Publications masquées (:hidden)', ['hidden' => $hidden]) }}</a>
     </div>
   </div>
@@ -31,7 +33,7 @@
         @if ($acc)
           <p class="mt-3 text-ink/80">{{ __('Profil :') }} <a class="text-pine hover:underline" href="{{ $central }}/u/{{ $acc->id }}" target="_blank" rel="noopener">{{ $acc->name }} ↗</a> {{ $acc->bio ? '— ' . \Illuminate\Support\Str::limit($acc->bio, 200) : '' }} @if($acc->suspended_at)<b class="text-clay">{{ __('(suspendu)') }}</b>@endif</p>
         @elseif ($pg)
-          <p class="mt-3 text-ink/80">{{ __('Page :') }} <a class="text-pine hover:underline" href="{{ $central }}/mutuelles/{{ $pg->slug }}" target="_blank" rel="noopener">{{ $pg->name }} ↗</a> {{ $pg->profile?->owner_account_id ? '(créée par un membre)' : '(organisation du réseau)' }} @if($pg->status === 'suspended')<b class="text-clay">{{ __('(suspendue)') }}</b>@endif</p>
+          <p class="mt-3 text-ink/80">{{ __('Page :') }} <a class="text-pine hover:underline" href="{{ $central }}/mutuelles/{{ $pg->slug }}" target="_blank" rel="noopener">{{ $pg->name }} ↗</a> {{ $pg->profile?->owner_account_id ? __('(créée par un membre)') : __('(organisation du réseau)') }} @if($pg->status === 'suspended')<b class="text-clay">{{ __('(suspendue)') }}</b>@endif</p>
         @else
         <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ $target ? \Illuminate\Support\Str::limit($target->body, 600) : '(contenu supprimé)' }}</blockquote>
         @endif
@@ -42,17 +44,18 @@
           @if ($target) <span class="text-ink/45">{{ __('Statut actuel : :status', ['status' => $target->status]) }}</span> @endif
           @if ($r->status === 'open')
             @if ($acc && ! $acc->suspended_at)
-              <form method="POST" action="{{ route('network.moderation.hide', $r) }}" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Suspendre ce compte ? Il ne pourra plus se connecter et ses publications seront masquées.')) }})">@csrf<button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Suspendre le compte') }}</button></form>
+              <form method="POST" action="{{ route('network.moderation.hide', $r) }}" class="flex flex-wrap items-center gap-2" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Suspendre ce compte ? Il ne pourra plus se connecter et ses publications seront masquées.')) }})">@csrf<input name="note" maxlength="500" placeholder="{{ __('Motif (facultatif, inscrit au journal)') }}" aria-label="{{ __('Motif') }}" class="rounded border border-ink/15 px-2 py-1.5"> <button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Suspendre le compte') }}</button></form>
             @elseif ($pg && ! $pg->profile?->owner_account_id)
               <span class="text-ink/50">{{ __('Organisation gérée sur MX-CONNECT : à traiter depuis « Mutuelles ».') }}</span>
             @elseif ($pg && $pg->status !== 'suspended')
-              <form method="POST" action="{{ route('network.moderation.hide', $r) }}" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Suspendre cette page ? Elle ne sera plus visible.')) }})">@csrf<button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Suspendre la page') }}</button></form>
+              <form method="POST" action="{{ route('network.moderation.hide', $r) }}" class="flex flex-wrap items-center gap-2" onsubmit="return window.confirm({{ \Illuminate\Support\Js::from(__('Suspendre cette page ? Elle ne sera plus visible.')) }})">@csrf<input name="note" maxlength="500" placeholder="{{ __('Motif (facultatif, inscrit au journal)') }}" aria-label="{{ __('Motif') }}" class="rounded border border-ink/15 px-2 py-1.5"> <button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Suspendre la page') }}</button></form>
             @elseif ($target && in_array($target->status, ['published', 'visible'], true))
-              <form method="POST" action="{{ route('network.moderation.hide', $r) }}">@csrf<button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Masquer le contenu') }}</button></form>
+              <form method="POST" action="{{ route('network.moderation.hide', $r) }}" class="flex flex-wrap items-center gap-2">@csrf<input name="note" maxlength="500" placeholder="{{ __('Motif (facultatif, inscrit au journal)') }}" aria-label="{{ __('Motif') }}" class="rounded border border-ink/15 px-2 py-1.5"> <button class="rounded bg-clay px-3 py-1.5 text-white">{{ __('Masquer le contenu') }}</button></form>
             @endif
-            <form method="POST" action="{{ route('network.moderation.dismiss', $r) }}">@csrf<button class="rounded border border-ink/15 px-3 py-1.5 hover:border-pine">{{ __('Classer sans suite') }}</button></form>
+            <form method="POST" action="{{ route('network.moderation.dismiss', $r) }}" class="flex flex-wrap items-center gap-2">@csrf<input name="note" maxlength="500" placeholder="{{ __('Motif (facultatif, inscrit au journal)') }}" aria-label="{{ __('Motif') }}" class="rounded border border-ink/15 px-2 py-1.5"> <button class="rounded border border-ink/15 px-3 py-1.5 hover:border-pine">{{ __('Classer sans suite') }}</button></form>
           @else
             <span class="text-ink/45">{{ __(':status le :date', ['status' => $labels[$r->status] ?? $r->status, 'date' => $r->handled_at?->format('d/m/Y H:i')]) }}</span>
+            @if ($lg = $decisions[$r->id] ?? null)<span class="text-ink/60">· {{ __('par :name', ['name' => $lg->actor_name ?: __(\App\Models\Social\ModerationLog::ACTORS[$lg->actor_kind] ?? $lg->actor_kind)]) }}@if ($lg->note) — « {{ $lg->note }} »@endif</span>@endif
           @endif
         </div>
       </div>

@@ -92,18 +92,26 @@ class GroupController extends SocialController
             'mentions'   => ['nullable', 'array', 'max:' . \App\Services\Social\MentionService::MAX],
             'mentions.*' => ['string', 'max:80'],
         ]);
+        // Anti-spam (lot C3b) : quota sur 24 h ; lien d'un compte récent = publication retenue.
+        \App\Services\Social\SpamGuard::assertCanPost($this->viewer());
+        $held = \App\Services\Social\SpamGuard::shouldHold($this->viewer(), $data['body'] ?? null);
         $post = $this->posts->create(
-            ['body' => $data['body'] ?? null, 'type' => 'texte', 'visibility' => 'public', 'group_id' => $group->id, 'mentions' => $data['mentions'] ?? []],
+            ['body' => $data['body'] ?? null, 'type' => 'texte', 'visibility' => 'public', 'group_id' => $group->id, 'mentions' => $data['mentions'] ?? [],
+             'status' => $held ? 'held' : 'published'],
             $request->file('images', []), $this->viewer(),
         );
+        if ($held) {
+            \App\Services\Social\ModerationService::log(['kind' => 'system'], 'held', 'post', $post->id);
+        }
 
-        $url = route('social.group', $group) . '#post-' . $post->id;
+        $url = route('social.group', $group) . ($held ? '' : '#post-' . $post->id);
+        $msg = $held ? PostController::heldMessage() : __('Publié dans le groupe.');
         if ($request->expectsJson()) {
-            session()->flash('ok', __('Publié dans le groupe.'));
+            session()->flash('ok', $msg);
 
             return response()->json(['ok' => true, 'url' => $url]);
         }
 
-        return redirect()->to($url)->with('ok', __('Publié dans le groupe.'));
+        return redirect()->to($url)->with('ok', $msg);
     }
 }
