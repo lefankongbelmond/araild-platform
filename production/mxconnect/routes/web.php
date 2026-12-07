@@ -153,6 +153,13 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         Route::get('indicateurs', [$space, 'indicators'])->name('indicators')->middleware('throttle:30,1');
         Route::get('indicateurs/export', [$space, 'exportIndicators'])->name('indicators.export')->middleware('throttle:10,1');
 
+        // Espace RH de l'entreprise (lot E2a, 2026-12-20) : contrats collectifs lus dans chaque mutuelle partenaire.
+        $emp = \App\Http\Controllers\Organization\EmployerController::class;
+        Route::get('contrats', [$emp, 'index'])->name('contracts');
+        Route::get('contrats/{mutual}/{contract}', [$emp, 'show'])->name('contracts.show')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber('contract');
+        Route::post('contrats/{mutual}/{contract}/demandes', [$emp, 'request'])->name('contracts.request')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber('contract')->middleware('throttle:30,1');
+        Route::post('contrats/{mutual}/{contract}/demandes/{requestId}/retrait', [$emp, 'withdraw'])->name('contracts.withdraw')->where('mutual', '[A-Za-z0-9_-]{1,64}')->whereNumber(['contract', 'requestId']);
+
         // Missions de supervision (lot F3, 2026-12-18).
         $mis = \App\Http\Controllers\Organization\MissionController::class;
         Route::get('missions', [$mis, 'index'])->name('missions');

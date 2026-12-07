@@ -321,4 +321,12 @@ Menu **Gestion des adhérents → Contrats collectifs** (lecture : administrateu
 4. **Répartition** : pour chaque salarié, cotisation de sa souscription (par échéance), part patronale et part salariale ; totaux ; **export CSV** pour l'entreprise.
 5. **Statut** : suspendre (motif), réactiver, terminer (motif ; tous les salariés sortent ce jour-là, l'historique est conservé). Les souscriptions ne changent jamais.
 - La fiche de l'adhérent indique son contrat collectif.
-- Pour l'instant, les cotisations s'encaissent au guichet comme pour tout adhérent ; l'appel groupé à l'employeur viendra au lot E2.
+- Pour l'instant, les cotisations s'encaissent au guichet comme pour tout adhérent ; l'appel groupé à l'employeur viendra au lot E2b.
+
+## 24. Demandes des entreprises (depuis le 20/12/2026)
+L'entreprise dispose d'un espace RH (MX-CONNECT, espace organisation) : elle voit ses salariés, leur statut de couverture **sans motif** (Couvert / Couverture suspendue / Non couvert) et la répartition des cotisations ; elle ne voit ni le code adhérent ni aucune donnée de santé.
+- Elle vous envoie des **demandes d'ajout** (identité déclarée : matricule, nom, prénom, date de naissance, sexe, téléphone) ou de **retrait** (date, motif). Elles apparaissent sur la fiche du contrat, panneau **Demandes de l'entreprise** (badge sur la liste des contrats).
+- **Ajout** : inscrivez d'abord la personne et sa souscription à la formule du contrat si elle n'est pas adhérente, puis indiquez son **code adhérent** et cliquez **Rattacher** (mêmes contrôles qu'un rattachement manuel).
+- **Retrait** : **Appliquer le retrait** sort le salarié à la date demandée.
+- **Refuser** : motif obligatoire, montré à l'entreprise.
+- Droits : administrateur et agent d'adhésion. Une demande n'est décidée qu'une fois ; l'entreprise peut retirer une demande encore en attente.

@@ -59,5 +59,12 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Routes `collective.*` (`/contrats-collectifs`) : lecture/export A/E/C/T/U/K ; store/update/status A ; attach/import/detach A/E. Menu « Gestion des adhérents ».
 - Tests `ContratsCollectifsTest` (2) ; `OrganisationsAffiliationsTest` adapté (une entreprise peut désormais être rattachée).
 
-## 11. Suite (phase 4)
-E2 espace RH de l'entreprise (salariés couverts, demandes d'ajout et de retrait, appel groupé, paiements enregistrés par la mutuelle), E3 tableau de bord RH.
+## 11. Espace RH de l'entreprise (lot E2a, VERSION 2026.12.20)
+- Table TENANT `collective_requests` (migration `2026_12_20_000100_collective_requests`, classée RESET) : `kind` add|remove, `payload` JSON (identité déclarée par l'entreprise pour un ajout : matricule, nom, prénom, naissance, sexe, téléphone), `collective_contract_member_id` (retrait), `effective_on`, `note`, `status` pending|applied|rejected|withdrawn, `decision_note`, `requested_by_name`/`requested_by_account` (compte central de l'organisation), `decided_by`/`decided_at`.
+- `CollectiveContractService` : `request` (contrat en vigueur ; ajout refusé si matricule actif ou ajout déjà en attente ; retrait : salarié actif, une seule demande en attente, date ≥ entrée), `withdrawRequest` (UPDATE atomique), `decideRequest` (transaction + verrou ; ajout appliqué = `attach` avec le code adhérent saisi par la mutuelle — l'adhérent et sa souscription sont créés par les écrans habituels ; retrait appliqué = `detach` ; refus motivé ≥ 5), `coverageStatus` (covered | suspended | not_covered, SANS motif : adhérent sorti/radié ou sans souscription en vigueur → non couvert ; adhérent suspendu ou échéance au-delà du délai de grâce `ArrearsPolicy::suspending` → suspendu).
+- Central : `App\Services\Organization\EmployerSpaceService` (lien `employer_client` ACTIF exigé sinon 404 ; lecture DANS la mutuelle via `run()`, jamais de code adhérent ni de donnée de santé en sortie ; erreur d'une mutuelle → liste `errors` + `report()`), `Organization\EmployerController`. Routes `org.contracts` / `org.contracts.show` (`/espace-organisation/contrats/{mutual}/{contract}`) = entreprise tous rôles ; `org.contracts.request` / `org.contracts.withdraw` = entreprise admin/hr. Mutuelle : `collective.requests.decide` [A, E], panneau « Demandes de l'entreprise » sur la fiche du contrat, badge sur la liste.
+- Piège corrigé pendant le lot : `Mutual::...->get(['id','name'])` produit un modèle PARTIEL dont `run()` ne trouve plus la configuration de la base (aucune ligne lue, sans erreur) → toujours charger le modèle complet avant `run()`.
+- Tests `EspaceRhEntrepriseTest` (2).
+
+## 12. Suite (phase 4)
+E2b appel de cotisation groupé à l'employeur et enregistrement des paiements par la mutuelle (jamais d'encaissement par la plateforme), E3 tableau de bord RH.

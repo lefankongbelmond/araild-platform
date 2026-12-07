@@ -16,6 +16,8 @@ class CollectiveContract extends Model
 
     public function workers() { return $this->hasMany(CollectiveContractMember::class); }
 
+    public function requests() { return $this->hasMany(CollectiveRequest::class); }
+
     public function statusLabel(): string { return __(self::STATUSES[$this->status] ?? $this->status); }
 
     /** Part patronale d'un montant (unités mineures), arrondie à l'unité ; le reste est la part salariale. */

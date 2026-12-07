@@ -28,6 +28,7 @@ class CollectiveContractController extends Controller
 
         return view('tenant.collective.index', [
             'contracts' => CollectiveContract::with('guarantee')->withCount(['workers as active_count' => fn ($q) => $q->where('status', 'active')])
+                ->when(\Illuminate\Support\Facades\Schema::hasTable('collective_requests'), fn ($q) => $q->withCount(['requests as pending_requests' => fn ($r) => $r->where('status', 'pending')]))
                 ->orderByRaw("case status when 'active' then 0 when 'suspended' then 1 else 2 end")->orderBy('employer_name')->get(),
             'partners' => $this->svc->partners(),
             'guarantees' => Guarantee::orderBy('name')->get(['id', 'name', 'code']),
@@ -58,6 +59,9 @@ class CollectiveContractController extends Controller
 
         return view('tenant.collective.show', ['c' => $c, 'split' => $this->svc->split($c), 'cur' => $this->currency(),
             'left' => $c->workers()->with('member')->where('status', 'left')->orderByDesc('left_on')->limit(50)->get(),
+            'requests' => \App\Models\Tenant\CollectiveRequest::with('worker.member')->where('collective_contract_id', $c->id)
+                ->orderByRaw("case when status = 'pending' then 0 else 1 end")->orderByDesc('id')->limit(30)->get(),
+            'canDecide' => TenantAccess::can('collective.requests.decide'),
             'canEdit' => TenantAccess::can('collective.update'), 'canWorkers' => TenantAccess::can('collective.attach')]);
     }
 
@@ -107,6 +111,16 @@ class CollectiveContractController extends Controller
         $d = $request->validate(['left_on' => ['nullable', 'date'], 'note' => ['required', 'string', 'max:300']]);
 
         return $this->attempt(fn () => $this->svc->detach($w, $d['left_on'] ?? null, $d['note']), __('Sortie du salarié enregistrée.'));
+    }
+
+    /** Demande de l'entreprise : appliquer (ajout = code d'un adhérent existant) ou refuser avec motif. */
+    public function decideRequest(Request $request, int $collectiveRequest)
+    {
+        $r = \App\Models\Tenant\CollectiveRequest::findOrFail($collectiveRequest);
+        $d = $request->validate(['decision' => ['required', 'in:apply,reject'], 'member_code' => ['nullable', 'string', 'max:40'], 'note' => ['nullable', 'string', 'max:500']]);
+
+        return $this->attempt(fn () => $this->svc->decideRequest($r, $d['decision'] === 'apply', $d['member_code'] ?? null, $d['note'] ?? null, (int) $request->user()->id),
+            $d['decision'] === 'apply' ? __('Demande appliquée.') : __('Demande refusée.'));
     }
 
     /** Liste des salariés actifs et répartition des cotisations (CSV, ouvrable dans Excel). */

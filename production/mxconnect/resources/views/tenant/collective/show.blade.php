@@ -64,6 +64,41 @@
     @endif
   </x-tenant.panel>
 
+  @if ($requests->isNotEmpty())
+    @php $rt = ['pending' => 'bg-amber-50 text-amber-700', 'applied' => 'bg-leaf-50 text-leaf-700', 'rejected' => 'bg-clay/10 text-clay', 'withdrawn' => 'bg-mist text-ink/60']; @endphp
+    <x-tenant.panel class="mt-6" :title="__('Demandes de l’entreprise')" icon="inbox">
+      <ul class="divide-y divide-ink/5 px-5 pb-4 sm:px-6">
+        @foreach ($requests as $r)
+          <li class="py-3 text-sm">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0"><b>{{ $r->kindLabel() }}</b> · {{ $r->personName() }}@if ($r->employeeNumber()) <span class="text-xs text-ink/55">({{ __('Matricule :n', ['n' => $r->employeeNumber()]) }})</span>@endif
+                <span class="block text-xs text-ink/55">{{ __('Demandée le :date', ['date' => $r->created_at->format('d/m/Y')]) }}@if ($r->requested_by_name) · {{ $r->requested_by_name }}@endif @if ($r->effective_on) · {{ __('à compter du :date', ['date' => $r->effective_on->format('d/m/Y')]) }}@endif</span>
+                @if ($r->kind === 'add' && $r->payload)<span class="block text-xs text-ink/55">{{ __('Né(e) le :date', ['date' => \Illuminate\Support\Carbon::parse($r->payload['birth_date'])->format('d/m/Y')]) }} · {{ ($r->payload['sex'] ?? '') === 'M' ? __('Masculin') : __('Féminin') }}@if (! empty($r->payload['phone'])) · {{ $r->payload['phone'] }}@endif</span>@endif
+                @if ($r->note)<span class="block text-xs text-ink/70">{{ __('Message :') }} {{ $r->note }}</span>@endif
+                @if ($r->decision_note)<span class="block text-xs text-ink/70">{{ __('Réponse :') }} {{ $r->decision_note }}</span>@endif</div>
+              <span class="rounded-full px-2 py-0.5 text-xs {{ $rt[$r->status] ?? 'bg-mist' }}">{{ $r->statusLabel() }}</span>
+            </div>
+            @if ($canDecide && $r->status === 'pending')
+              <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                <form method="POST" action="{{ route('collective.requests.decide', $r->id) }}" class="flex flex-wrap items-end gap-2">@csrf<input type="hidden" name="decision" value="apply">
+                  @if ($r->kind === 'add')
+                    <label class="min-w-0 flex-1 text-xs">{{ __('Code de l’adhérent à rattacher') }}<input name="member_code" required maxlength="40" class="{{ $f }}"></label>
+                  @endif
+                  <button class="rounded-md bg-pine px-3 py-2 text-sm font-semibold text-white hover:bg-navy">{{ $r->kind === 'add' ? __('Rattacher') : __('Appliquer le retrait') }}</button>
+                </form>
+                <form method="POST" action="{{ route('collective.requests.decide', $r->id) }}" class="flex flex-wrap items-end gap-2">@csrf<input type="hidden" name="decision" value="reject">
+                  <label class="min-w-0 flex-1 text-xs">{{ __('Motif du refus') }}<input name="note" required minlength="5" maxlength="500" class="{{ $f }}"></label>
+                  <button class="rounded-md border border-ink/15 px-3 py-2 text-sm text-clay">{{ __('Refuser') }}</button>
+                </form>
+              </div>
+              @if ($r->kind === 'add')<p class="mt-1 text-xs text-ink/50">{{ __('Inscrivez d’abord la personne et sa souscription à la formule du contrat si elle n’est pas encore adhérente, puis indiquez son code.') }}</p>@endif
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    </x-tenant.panel>
+  @endif
+
   @if ($canWorkers && $c->status === 'active')
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <x-tenant.panel :title="__('Rattacher un salarié')" icon="user-plus">

@@ -463,6 +463,7 @@ Route::middleware([
         Route::post('contrats-collectifs/{contract}/import', [$cc, 'import'])->name('collective.import')->whereNumber('contract')->middleware('throttle:10,1');
         Route::get('contrats-collectifs/{contract}/export', [$cc, 'export'])->name('collective.export')->whereNumber('contract');
         Route::post('contrats-collectifs/salaries/{worker}/sortie', [$cc, 'detach'])->name('collective.detach')->whereNumber('worker');
+        Route::post('contrats-collectifs/demandes/{collectiveRequest}/decision', [$cc, 'decideRequest'])->name('collective.requests.decide')->whereNumber('collectiveRequest');
         Route::get('renouvellements', [\App\Http\Controllers\Tenant\RenewalController::class, 'index'])->name('renewals.index');
         Route::get('renouvellements/export.csv', [\App\Http\Controllers\Tenant\RenewalController::class, 'export'])->name('renewals.export');
         Route::post('renouvellements/rappels', [\App\Http\Controllers\Tenant\RenewalController::class, 'remind'])->name('renewals.remind');

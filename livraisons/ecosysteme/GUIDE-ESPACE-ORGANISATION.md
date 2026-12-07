@@ -56,6 +56,15 @@ Menu **Missions de supervision** (lecture : tous les rôles ; actions : administ
 - Si l'affiliation prend fin ou si la fédération est suspendue, la mission passe en lecture seule.
 - Ne demandez jamais de données nominatives d'adhérents ni de données de santé.
 
+## 4 quater. Contrats et salariés (entreprise)
+Menu **Contrats et salariés** (tous les rôles de l'entreprise ; les demandes sont réservées à l'administrateur et au rôle RH, le rôle « lecture » consulte seulement).
+- **Liste** : vos contrats collectifs dans chaque mutuelle partenaire (formule, part patronale, salariés couverts, demandes en attente). Un contrat apparaît une fois enregistré par la mutuelle, après acceptation du partenariat.
+- **Fiche d'un contrat** : chaque salarié avec son **matricule**, sa date d'entrée, son **statut de couverture** (Couvert, Couverture suspendue, Non couvert) et la répartition de sa cotisation (part employeur / part salarié). Le statut est indiqué **sans motif** ; aucune information de santé, aucun code d'adhérent n'est montré.
+- **Demander l'ajout d'un salarié** : matricule, nom, prénom, date de naissance, sexe, téléphone (facultatif), date d'entrée souhaitée, message. La mutuelle l'inscrit (s'il n'est pas déjà adhérent), enregistre sa souscription, puis le rattache.
+- **Demander le retrait** d'un salarié : date de sortie et motif.
+- Les demandes restent **en attente** jusqu'à la décision de la mutuelle (appliquée ou refusée avec sa réponse) ; vous pouvez retirer une demande en attente. Rien n'est modifié tant que la mutuelle n'a pas décidé.
+- Les cotisations se règlent toujours auprès de la mutuelle ; l'appel de cotisation groupé arrivera dans une prochaine version.
+
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :
 - **Ajouter une personne** : prénom, nom, e-mail, rôle. Un mot de passe provisoire est affiché **une seule fois** : le transmettre à la personne. Si elle a déjà un compte d'organisation, elle est simplement rattachée.

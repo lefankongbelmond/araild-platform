@@ -22,6 +22,7 @@
                 <span class="block text-xs text-ink/55">{{ $c->reference }} · {{ $c->guarantee?->name }} · {{ __('part patronale :p %', ['p' => rtrim(rtrim((string) $c->employer_share_percent, '0'), '.')]) }}</span></span>
               <span class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-ink/55">{{ trans_choice(':count salarié|:count salariés', $c->active_count, ['count' => $c->active_count]) }}</span>
+                @if ($c->pending_requests ?? 0)<span class="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">{{ trans_choice(':count demande en attente|:count demandes en attente', $c->pending_requests, ['count' => $c->pending_requests]) }}</span>@endif
                 <span class="rounded-full px-2 py-0.5 {{ $tones[$c->status] ?? 'bg-mist' }}">{{ $c->statusLabel() }}</span>
               </span>
             </a>

@@ -254,6 +254,106 @@ class CollectiveContractService
         return CollectiveContractMember::with('contract')->where('member_id', $m->id)->where('status', 'active')->first();
     }
 
+    // --- Demandes de l'entreprise (lot E2a, 2026-12-20) ---
+
+    /** Demande d'ajout ou de retrait, écrite depuis l'espace organisation (dans la mutuelle, via run()). */
+    public function request(CollectiveContract $c, string $kind, array $d, string $byName, int $accountId): \App\Models\Tenant\CollectiveRequest
+    {
+        if ($c->status !== 'active') {
+            throw new AccountingRefusal(__('Ce contrat n’est pas en vigueur : aucune demande possible.'));
+        }
+        $base = ['collective_contract_id' => $c->id, 'kind' => $kind, 'status' => 'pending', 'note' => $d['note'] ?? null,
+            'effective_on' => $d['effective_on'] ?? null, 'requested_by_name' => mb_substr($byName, 0, 180), 'requested_by_account' => $accountId];
+        if ($kind === 'add') {
+            $number = trim((string) ($d['employee_number'] ?? ''));
+            if (CollectiveContractMember::where('collective_contract_id', $c->id)->where('status', 'active')->where('employee_number', $number)->exists()) {
+                throw new AccountingRefusal(__('Le matricule :n est déjà utilisé dans ce contrat.', ['n' => $number]));
+            }
+            if (\App\Models\Tenant\CollectiveRequest::where('collective_contract_id', $c->id)->where('status', 'pending')->where('kind', 'add')
+                ->get()->contains(fn ($r) => ($r->payload['employee_number'] ?? null) === $number)) {
+                throw new AccountingRefusal(__('Une demande d’ajout est déjà en attente pour le matricule :n.', ['n' => $number]));
+            }
+            $payload = ['employee_number' => $number, 'last_name' => trim($d['last_name']), 'first_name' => trim($d['first_name']),
+                'birth_date' => $d['birth_date'], 'sex' => $d['sex'], 'phone' => $d['phone'] ?? null];
+
+            return \App\Models\Tenant\CollectiveRequest::create($base + ['payload' => $payload]);
+        }
+        $w = CollectiveContractMember::where('collective_contract_id', $c->id)->where('status', 'active')->find((int) ($d['worker_id'] ?? 0));
+        if (! $w) {
+            throw new AccountingRefusal(__('Ce salarié n’est plus rattaché au contrat.'));
+        }
+        if (\App\Models\Tenant\CollectiveRequest::where('collective_contract_member_id', $w->id)->where('status', 'pending')->exists()) {
+            throw new AccountingRefusal(__('Une demande est déjà en attente pour ce salarié.'));
+        }
+        if (! empty($d['effective_on']) && Carbon::parse($d['effective_on'])->lt($w->joined_on)) {
+            throw new AccountingRefusal(__('La date de sortie ne peut pas précéder la date de rattachement.'));
+        }
+
+        return \App\Models\Tenant\CollectiveRequest::create($base + ['collective_contract_member_id' => $w->id]);
+    }
+
+    /** Retrait d'une demande encore en attente, par l'entreprise. */
+    public function withdrawRequest(\App\Models\Tenant\CollectiveRequest $r): void
+    {
+        $n = \App\Models\Tenant\CollectiveRequest::whereKey($r->id)->where('status', 'pending')->update(['status' => 'withdrawn', 'decided_at' => now()]);
+        if ($n === 0) {
+            throw new AccountingRefusal(__('Cette demande a déjà été traitée.'));
+        }
+    }
+
+    /**
+     * Décision de la mutuelle. Ajout appliqué = rattachement d'un adhérent EXISTANT (code saisi par la
+     * mutuelle, après inscription et souscription au besoin) avec le matricule demandé ; retrait
+     * appliqué = sortie à la date demandée. Refus motivé (≥ 5 caractères).
+     */
+    public function decideRequest(\App\Models\Tenant\CollectiveRequest $r, bool $apply, ?string $memberCode, ?string $note, int $userId): void
+    {
+        $note = trim((string) $note);
+        if (! $apply && mb_strlen($note) < 5) {
+            throw new AccountingRefusal(__('Indiquez un motif (5 caractères au moins).'));
+        }
+        DB::transaction(function () use ($r, $apply, $memberCode, $note, $userId) {
+            $r = \App\Models\Tenant\CollectiveRequest::with('contract', 'worker')->whereKey($r->id)->lockForUpdate()->firstOrFail();
+            if ($r->status !== 'pending') {
+                throw new AccountingRefusal(__('Cette demande a déjà été traitée.'));
+            }
+            if ($apply && $r->kind === 'add') {
+                if (trim((string) $memberCode) === '') {
+                    throw new AccountingRefusal(__('Indiquez le code de l’adhérent à rattacher (inscrivez-le d’abord s’il n’existe pas).'));
+                }
+                $this->attach($r->contract, (string) $memberCode, (string) ($r->payload['employee_number'] ?? ''), $r->effective_on?->toDateString(), $userId);
+            } elseif ($apply) {
+                $this->detach($r->worker, $r->effective_on?->toDateString(), $note !== '' ? $note : __('Retrait demandé par l’entreprise'));
+            }
+            $r->fill(['status' => $apply ? 'applied' : 'rejected', 'decision_note' => $note !== '' ? $note : null, 'decided_by' => $userId, 'decided_at' => now()])->save();
+        });
+    }
+
+    /**
+     * Statut de couverture d'un salarié, SANS motif : covered | suspended | not_covered.
+     * Suspendu = adhérent suspendu ou échéance impayée au-delà du délai de grâce (ArrearsPolicy).
+     */
+    public function coverageStatus(CollectiveContractMember $w, CollectiveContract $c): string
+    {
+        $m = $w->member;
+        if (! $m) {
+            return 'not_covered';
+        }
+        $status = $m->status instanceof \BackedEnum ? $m->status->value : (string) $m->status;
+        if (in_array($status, ['left', 'revoked'], true)) {
+            return 'not_covered';
+        }
+        $sub = $this->currentSubscription($m, $c);
+        if (! $sub) {
+            return 'not_covered';
+        }
+        if ($status === 'suspended' || \App\Support\ArrearsPolicy::suspending(\App\Models\Tenant\ContributionSchedule::where('subscription_id', $sub->id))->exists()) {
+            return 'suspended';
+        }
+
+        return 'covered';
+    }
+
     private function subscribed(Member $m, CollectiveContract $c, Carbon $on): bool
     {
         return Subscription::where('member_id', $m->id)->where('status', 'validated')
