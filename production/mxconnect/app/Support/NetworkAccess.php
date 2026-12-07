@@ -64,6 +64,7 @@ final class NetworkAccess
             'network.health.*'              => [$S],
             'network.dr.*'                  => [$S],
             'network.consolidation.*'       => [$S, $A, $SEC, $AN],
+            'network.analytics.*'           => [$S, $A, $SEC, $AN],   // statistiques du réseau (lot A2)
             // Organisations : fédérations, employeurs, partenaires (lot S2, 2026-12-07)
             'network.organizations.index'   => [$S, $A, $SEC, $AN],
             'network.organizations.show'    => [$S, $A, $SEC, $AN],

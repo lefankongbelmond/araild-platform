@@ -9,6 +9,7 @@
           ['network.mutuals.index', __('Mutuelles'), 'building', 'network.mutuals.*'],
           ['network.health.index', __('Santé des espaces'), 'pulse', 'network.health.*'],
           ['network.consolidation.index', __('Consolidation'), 'chart', 'network.consolidation.*'],
+          ['network.analytics.index', __('Statistiques du réseau'), 'target', 'network.analytics.*'],
       ],
       __('Organisations') => [
           ['network.organizations.index', __('Fédérations, employeurs, partenaires'), 'network', 'network.organizations.*'],

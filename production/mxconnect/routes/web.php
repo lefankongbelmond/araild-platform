@@ -281,6 +281,9 @@ Route::middleware('auth:network')->group(function () {
 
         // --- Phase 4 / Module 18: cross-mutual consolidation ---
         Route::get('consolidation', [ConsolidationController::class, 'index'])->name('consolidation.index');
+        // Statistiques du réseau (écosystème, lot A2 — 2026-12-28)
+        Route::get('statistiques', [\App\Http\Controllers\Network\AnalyticsController::class, 'index'])->name('analytics.index');
+        Route::get('statistiques/export.xlsx', [\App\Http\Controllers\Network\AnalyticsController::class, 'export'])->name('analytics.export');
 
         // --- Phase 4 / Module 20: SaaS billing ---
         Route::get('facturation', [BillingController::class, 'index'])->name('billing.index');
