@@ -14,6 +14,7 @@
       ['org.indicators', __('Indicateurs du réseau'), 'pie'],
       ['org.missions', __('Missions de supervision'), 'shield'],
       ['org.mutuals', __('Mutuelles affiliées'), 'library'],
+      ['org.partner', __('Programme partenaire'), 'globe'],
     ],
     __('Gestion') => [
       ['org.team', __('Équipe et accès'), 'users'],

@@ -9,6 +9,7 @@
           <span class="text-xs text-ink/45">{{ $d->created_at->format('d/m/Y H:i') }}</span>
         </div>
         <p class="mt-1 text-ink/70"><a class="text-pine hover:underline" href="mailto:{{ $d->email }}">{{ $d->email }}</a>@if($d->phone) · {{ $d->phone }}@endif @if($d->country) · {{ $d->country }}@endif @if($d->members_range) · {{ __(':range adhérents', ['range' => \App\Models\Central\DemoRequest::RANGES[$d->members_range] ?? $d->members_range]) }} @endif</p>
+        @if (isset($partnerOf[$d->id]))<p class="mt-1 text-xs text-pine">{{ __('Apportée par le partenaire :name', ['name' => $partnerOf[$d->id]]) }}</p>@endif
         @if ($d->message)<p class="mt-2 whitespace-pre-line">{{ $d->message }}</p>@endif
         <div class="mt-3 flex gap-2 text-xs">
           @foreach (['contacted' => __('Marquer contactée'), 'closed' => __('Clôturer')] as $k => $l)

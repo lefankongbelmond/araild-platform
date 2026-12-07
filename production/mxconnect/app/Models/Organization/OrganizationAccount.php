@@ -41,7 +41,7 @@ class OrganizationAccount extends Authenticatable implements Auditable, CanReset
     public function activeMemberships()
     {
         return $this->memberships()->where('active', true)
-            ->whereIn('organization_id', Organization::query()->where('status', 'active')->whereIn('type', ['federation', 'employer'])->select('id'));
+            ->whereIn('organization_id', Organization::query()->where('status', 'active')->whereIn('type', Organization::SPACE_TYPES)->select('id'));
     }
 
     public function sendPasswordResetNotification($token): void

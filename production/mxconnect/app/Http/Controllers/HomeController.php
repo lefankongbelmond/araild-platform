@@ -65,6 +65,8 @@ class HomeController extends Controller
         ], ['consent.accepted' => __('Merci d’accepter d’être recontacté.')]);
 
         $demo = DemoRequest::create(collect($data)->except(['consent', 'website'])->all());
+        // Programme partenaire (lot PA1) : demande venue du lien d'un partenaire (cookie posé à la visite).
+        app(\App\Services\Partner\PartnerProgramService::class)->attachDemo($demo, $request->cookie(\App\Services\Partner\PartnerProgramService::COOKIE));
 
         $mail->send(config('mxconnect.contact_email'), new SocialMail(
             '[MX-CONNECT] Nouvelle demande de démonstration', 'Nouvelle demande de démonstration',

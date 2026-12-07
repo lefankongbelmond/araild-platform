@@ -299,6 +299,7 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 | Phase 5 · A1 | Renouvellement et fidélisation dans le pilotage de la mutuelle (`/pilotage/fidelisation`) : fondé sur les paiements datés (hors annulés et droit d'adhésion), comparaison à date égale avec l'année précédente, mois par mois, fidélité, par formule, liste des non-renouvelés, définitions à l'écran, Excel | Fait (VERSION 2026.12.27, `LISEZMOI-20261227.md`). Suite : A2 |
 | Phase 5 · A2 | Statistiques du réseau (`/reseau/statistiques`, rôles S/A/SEC/AN) : 4 taux comparables (renouvellement, recouvrement, évolution des cotisants, sinistralité) calculés dans chaque mutuelle avec ses définitions, seuil 10 adhérents couverts, médiane/quartiles (≥ 4 mutuelles), positions et points d'attention, encaissements par devise, estimations expliquées (année en cours), Excel | Fait (VERSION 2026.12.28, `LISEZMOI-20261228.md`). Suite : A3 |
 | Phase 5 · A3 | Rapports mensuels par e-mail : abonnement personnel (pilotage de la mutuelle, indicateurs de fédération, tableau RH d'entreprise), totaux seulement, envoi idempotent par la tâche planifiée seulement si l'e-mail est configuré, droits revérifiés, essai réel | Fait (VERSION 2026.12.29, `LISEZMOI-20261229.md`). **Phase 5 terminée** (sauf cartes, décision n° 6). Suite : phase 6 (PARTNERS) |
+| Phase 6 · PA1 | Programme partenaire : page publique et candidature, acceptation par l'équipe MX-CONNECT (organisation partenaire + premier accès + code), refus motivé, espace partenaire (code, lien, QR, visites, demandes de démo attribuées sans identité), attribution visible côté super-admin | Fait (VERSION 2026.12.30, `LISEZMOI-20261230.md`). Suite : PA2 (contrat et prospects) |
 
 Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 
@@ -356,6 +357,24 @@ Décisions appliquées par défaut au lancement de la phase 2 (« continuer » d
 | **A1** | **Renouvellement et fidélisation** dans le pilotage de la mutuelle, comparaison avec l'année précédente | Définitions écrites à l'écran |
 | **A2** | **Analytics du réseau** (super-admin, rôle analyste) : comparaison guidée entre mutuelles (seuil de 10 adhérents), tendances et projection simple expliquée | Projection présentée comme une estimation, jamais comme un chiffre réel |
 | **A3** | **Rapports programmés** : envoi mensuel par e-mail du pilotage (mutuelle) et des indicateurs (fédération, entreprise) | Seulement si l'e-mail est configuré ; aucun envoi simulé |
+
+## 8 quinquies. Phase 6 (PARTNERS) : diagnostic et découpage (30/12/2026)
+
+**Point de départ (relu dans le code).**
+
+- Une organisation de type « partenaire » peut déjà être créée par le super-admin (lot S2), mais elle n'a **aucun espace** : l'espace organisation n'accepte que les fédérations et les entreprises, et le super-admin ne peut pas y donner d'accès.
+- La base de la rémunération existe : abonnements des mutuelles et factures `billing_invoices`. Une facture est `paid` avec `paid_on`, ou `void`. Elle n'a **pas de part de taxe distincte** et il n'existe **pas de remboursement** : une facture payée puis annulée (`void`) tiendra lieu de remboursement.
+- La demande de démonstration de l'accueil (`demo_requests`) a déjà un consentement et un piège à robots ; elle ne porte aucune origine.
+- Le rôle réseau « administrateur commercial » existe (lot S1). Aucune grille, aucun taux et aucun contrat de partenariat n'est enregistré : **aucun taux ne sera inventé**.
+
+**Découpage proposé.** La décision n° 3 n'a pas de réponse : sa recommandation s'applique (commissions sur les abonnements payés à ARAILD, versements hors plateforme enregistrés avec leur référence, bonus de campagne sur les ventes seulement).
+
+| Lot | Contenu | Garde-fous |
+|---|---|---|
+| **PA1** | **Programme partenaire** : page publique et candidature, validation par le super-admin (création de l'organisation partenaire et de son premier accès), espace partenaire (rôles responsable et agent commercial), code de parrainage, lien et QR, visites et demandes de démonstration rattachées au code | Pas d'inscription automatique ; aucune promesse de rémunération avant contrat ; visites comptées sans adresse IP ; le partenaire ne voit ni le nom ni les coordonnées des demandeurs |
+| **PA2** | **Contrat et prospects** : contrat type versionné (modèle « à faire valider juridiquement »), acceptation par le partenaire ; prospects (CRM simple, étapes) ; rattachement d'une mutuelle cliente à un partenaire par le super-admin, exclusif et daté | Le prospect accepte d'être suivi par le partenaire, sinon son identité reste masquée ; un seul partenaire par mutuelle |
+| **PA3** | **Commissions** : grille configurable par le super-admin (taux par offre, durée de récurrence, 12 mois par défaut) ; calcul sur les factures payées des mutuelles rattachées ; annulation si la facture est annulée ; validation « 4 yeux » ; portefeuille par devise ; paiements **enregistrés** (MTN, Orange, virement + référence) | Aucun taux par défaut : sans grille, pas de commission ; la plateforme ne verse rien ; montants par devise |
+| **PA4** | **Campagnes et rapports** : bonus de campagne sur les ventes, période et objectif ; relevé mensuel du partenaire (écran, Excel) | Bonus sur les ventes payées seulement, jamais sur le recrutement de partenaires |
 
 ## 9. Ce qui ne sera pas fait sans conditions préalables
 

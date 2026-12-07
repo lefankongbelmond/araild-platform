@@ -30,6 +30,10 @@ class SpaceController extends Controller
             'team'     => OrganizationMembership::where('organization_id', $org->id)->where('active', true)->count(),
             // Entreprise (lot E3) : chiffres clés de l'année en cours, lus dans les mutuelles partenaires.
             'hr'       => $org->type === 'employer' ? app(\App\Services\Organization\EmployerIndicatorsService::class)->build($org, (int) now()->year)['totals'] : null,
+            // Partenaire (lot PA1) : visites et demandes de démonstration attribuées au code.
+            'partner'  => $org->type === 'partner' && \App\Services\Partner\PartnerProgramService::ready()
+                ? app(\App\Services\Partner\PartnerProgramService::class)->stats($org->id) + ['profile' => \App\Models\Partner\PartnerProfile::where('organization_id', $org->id)->first()]
+                : null,
         ]);
     }
 

@@ -41,6 +41,9 @@ Route::get('langue/{code}', \App\Http\Controllers\Shared\LanguageController::cla
 Route::middleware('central.only')->group(function () {
     Route::post('demande-demo', [\App\Http\Controllers\HomeController::class, 'demo'])->name('home.demo')->middleware('throttle:social-contact');
     Route::get('se-connecter', [\App\Http\Controllers\HomeController::class, 'login'])->name('home.login');
+    // Programme partenaire (écosystème, lot PA1 — 2026-12-30) : présentation et candidature.
+    Route::get('partenaires', [\App\Http\Controllers\PartnerProgramController::class, 'show'])->name('partners.program');
+    Route::post('partenaires/candidature', [\App\Http\Controllers\PartnerProgramController::class, 'apply'])->name('partners.apply')->middleware('throttle:partner-apply');
     Route::post('se-connecter/mutuelle', [\App\Http\Controllers\HomeController::class, 'mutualLogin'])->name('home.login.mutual')->middleware('throttle:social-auth');
     // « Mes espaces » (écosystème, lot S4 — 2026-12-09) : sélecteur des espaces d'une même personne.
     Route::get('mes-espaces', [\App\Http\Controllers\Shared\SpacesController::class, 'index'])->name('spaces.index');
@@ -157,6 +160,9 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
         $hr = \App\Http\Controllers\Organization\HrIndicatorsController::class;
         Route::get('tableau-rh', [$hr, 'index'])->name('hr')->middleware('throttle:30,1');
         Route::get('tableau-rh/export', [$hr, 'export'])->name('hr.export')->middleware('throttle:10,1');
+
+        // Programme partenaire (lot PA1, 2026-12-30) : code, lien, QR et suivi.
+        Route::get('programme', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'program'])->name('partner');
 
         // Résumé mensuel par e-mail (lot A3, 2026-12-29) : abonnement personnel, par rattachement.
         $mr = \App\Http\Controllers\Organization\MonthlyReportController::class;
@@ -309,6 +315,12 @@ Route::middleware('auth:network')->group(function () {
         Route::post('moderation/{report}/masquer', [\App\Http\Controllers\Network\ModerationController::class, 'hide'])->name('moderation.hide');
         Route::post('moderation/{report}/classer', [\App\Http\Controllers\Network\ModerationController::class, 'dismiss'])->name('moderation.dismiss');
         Route::get('demandes-demo', [\App\Http\Controllers\Network\DemoRequestController::class, 'index'])->name('demos.index');
+        // Programme partenaire (lot PA1 — 2026-12-30)
+        Route::get('partenaires', [\App\Http\Controllers\Network\PartnerController::class, 'index'])->name('partners.index');
+        Route::post('partenaires/candidatures/{application}/accepter', [\App\Http\Controllers\Network\PartnerController::class, 'approve'])->name('partners.approve')->whereNumber('application');
+        Route::post('partenaires/candidatures/{application}/refuser', [\App\Http\Controllers\Network\PartnerController::class, 'reject'])->name('partners.reject')->whereNumber('application');
+        Route::post('partenaires/{organization}/activer', [\App\Http\Controllers\Network\PartnerController::class, 'enable'])->name('partners.enable')->whereNumber('organization');
+        Route::post('partenaires/{organization}/statut', [\App\Http\Controllers\Network\PartnerController::class, 'status'])->name('partners.status')->whereNumber('organization');
         Route::post('demandes-demo/{demo}/statut', [\App\Http\Controllers\Network\DemoRequestController::class, 'status'])->name('demos.status');
         Route::get('moderation/comptes', [\App\Http\Controllers\Network\ModerationController::class, 'accounts'])->name('moderation.accounts');
         Route::post('moderation/comptes/{account}/reactiver', [\App\Http\Controllers\Network\ModerationController::class, 'restoreAccount'])->name('moderation.accounts.restore')->whereNumber('account');

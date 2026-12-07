@@ -24,6 +24,8 @@ Adresse : **https://m.araild.com/espace-organisation**. Cet espace est réservé
 | Entreprise | Administrateur de l'entreprise | Tout, y compris gérer l'équipe |
 | Entreprise | Gestionnaire RH | Tableau de bord (le suivi du contrat collectif arrivera aux lots E1–E2) |
 | Entreprise | Lecture seule | Tableau de bord |
+| Partenaire | Responsable du partenariat | Tableau de bord, programme partenaire, gestion de l'équipe |
+| Partenaire | Agent commercial | Tableau de bord, programme partenaire |
 
 Une même personne peut appartenir à plusieurs organisations : un sélecteur « Organisation » apparaît alors en haut des pages.
 
@@ -74,6 +76,16 @@ Menu **Tableau de bord RH** (tous les rôles de l'entreprise). Les quatre chiffr
 - **Par mutuelle** : le résumé de chaque mutuelle partenaire.
 - **Export** Excel (3 feuilles) ou CSV. Choix de l'année : l'année en cours et les deux précédentes.
 - Chiffres réels, actualisés toutes les 2 minutes. **Aucune donnée de santé** : ni soins ni remboursements des salariés.
+
+## 4 sexies. Programme partenaire (partenaire commercial, depuis le 30/12/2026)
+- **Devenir partenaire** : la candidature se fait sur la page publique `https://m.araild.com/partenaires`. L'équipe MX-CONNECT l'examine ; si elle est acceptée, elle crée votre organisation (type « Partenaire »), votre premier accès (mot de passe provisoire transmis une fois) et votre **code partenaire**.
+- Les conditions du partenariat, rémunération comprise, sont celles du **contrat signé avec ARAILD**. La plateforme n'affiche aucun taux et ne verse ni n'encaisse aucune commission.
+- Menu **Programme partenaire** :
+  - votre code (MX + 6 caractères), votre **lien de recommandation** (bouton Copier) et son **QR code** (clic droit ou appui long pour l'enregistrer) ;
+  - **visites** du lien : une par navigateur et par jour, sur 30 jours et au total ;
+  - **demandes de démonstration** attribuées : une demande envoyée depuis la page d'accueil dans les **90 jours** suivant la visite de votre lien vous est attribuée (le premier lien visité compte).
+- Pour protéger les personnes, vous ne voyez **ni le nom ni les coordonnées** des demandeurs : seulement la date, la taille annoncée (nombre d'adhérents) et l'état de traitement (nouvelle, contactée, clôturée).
+- Si l'équipe MX-CONNECT suspend votre code, le lien reste accessible mais ne compte plus rien.
 
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :

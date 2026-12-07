@@ -23,22 +23,28 @@ final class OrganizationAccess
             'hr'     => 'Gestionnaire RH',
             'viewer' => 'Lecture seule',
         ],
+        // Programme partenaire (lot PA1, 2026-12-30).
+        'partner' => [
+            'admin' => 'Responsable du partenariat',
+            'agent' => 'Agent commercial',
+        ],
     ];
 
     public const ADMIN = 'admin';
 
     /** Route => types d'organisation autorisés => rôles (« * » = tous les rôles du type). */
     public const ROUTES = [
-        'org.dashboard'      => ['federation' => '*', 'employer' => '*'],
-        'org.switch'         => ['federation' => '*', 'employer' => '*'],
-        'org.settings'       => ['federation' => '*', 'employer' => '*'],
-        'org.settings.update'=> ['federation' => '*', 'employer' => '*'],
-        'org.settings.password' => ['federation' => '*', 'employer' => '*'],
+        'org.dashboard'      => ['federation' => '*', 'employer' => '*', 'partner' => '*'],
+        'org.switch'         => ['federation' => '*', 'employer' => '*', 'partner' => '*'],
+        'org.settings'       => ['federation' => '*', 'employer' => '*', 'partner' => '*'],
+        'org.settings.update'=> ['federation' => '*', 'employer' => '*', 'partner' => '*'],
+        'org.settings.password' => ['federation' => '*', 'employer' => '*', 'partner' => '*'],
         'org.mutuals'        => ['federation' => '*'],
         'org.indicators'     => ['federation' => '*'],
         'org.indicators.export' => ['federation' => '*'],
         'org.hr'               => ['employer' => '*'],   // tableau de bord RH (lot E3)
         'org.hr.export'        => ['employer' => '*'],
+        'org.partner'          => ['partner' => '*'],   // programme partenaire : code, lien, QR, suivi (lot PA1)
         'org.reports.subscription'      => ['federation' => '*', 'employer' => '*'],   // résumé mensuel par e-mail (lot A3)
         'org.reports.subscription.test' => ['federation' => '*', 'employer' => '*'],
         'org.contracts'        => ['employer' => '*'],
@@ -56,12 +62,12 @@ final class OrganizationAccess
         'org.missions.review'  => ['federation' => ['admin', 'supervisor']],
         'org.missions.close'   => ['federation' => ['admin', 'supervisor']],
         'org.missions.cancel'  => ['federation' => ['admin', 'supervisor']],
-        'org.team'           => ['federation' => ['admin'], 'employer' => ['admin']],
-        'org.team.store'     => ['federation' => ['admin'], 'employer' => ['admin']],
-        'org.team.update'    => ['federation' => ['admin'], 'employer' => ['admin']],
-        'org.team.toggle'    => ['federation' => ['admin'], 'employer' => ['admin']],
-        'org.team.password'  => ['federation' => ['admin'], 'employer' => ['admin']],
-        'org.team.mfa'       => ['federation' => ['admin'], 'employer' => ['admin']],
+        'org.team'           => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.team.store'     => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.team.update'    => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.team.toggle'    => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.team.password'  => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.team.mfa'       => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
     ];
 
     public static function roles(?string $type): array

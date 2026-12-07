@@ -8,7 +8,7 @@
       </div>
       <div><h4>{{ __('Plateforme') }}</h4><a href="{{ $home }}#fonctionnalites">{{ __('Fonctionnalités') }}</a><a href="{{ $home }}#solutions">{{ __('Solutions') }}</a><a href="{{ $home }}#tarifs">{{ __('Tarifs') }}</a><a href="{{ route('comparator') }}">{{ __('Comparateur d’offres') }}</a></div>
       <div><h4>{{ __('Réseau social') }}</h4><a href="{{ route('social.home') }}">{{ __('Actualités') }}</a><a href="{{ route('social.mutuals') }}">{{ __('Mutuelles') }}</a><a href="{{ route('social.groups') }}">{{ __('Groupes') }}</a><a href="{{ route('social.register') }}">{{ __('Créer un compte') }}</a></div>
-      <div><h4>{{ __('Accès') }}</h4><a href="{{ route('home.login') }}">{{ __('Se connecter') }}</a><a href="{{ $home }}#contact">{{ __('Demander une démo') }}</a><a href="{{ route('social.about') }}">{{ __('À propos du réseau') }}</a><a href="{{ route('social.privacy') }}">{{ __('Confidentialité') }}</a></div>
+      <div><h4>{{ __('Accès') }}</h4><a href="{{ route('home.login') }}">{{ __('Se connecter') }}</a><a href="{{ $home }}#contact">{{ __('Demander une démo') }}</a><a href="{{ route('partners.program') }}">{{ __('Devenir partenaire') }}</a><a href="{{ route('social.about') }}">{{ __('À propos du réseau') }}</a><a href="{{ route('social.privacy') }}">{{ __('Confidentialité') }}</a></div>
     </div>
     <div class="h-footer__bottom"><span>{{ __('© :value MX-CONNECT — Connecter aujourd’hui pour protéger demain.', ['value' => date('Y')]) }}</span><span style="display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap"><x-lang-switcher up /><a href="{{ route('health') }}" style="display:inline">{{ __('État du service') }}</a></span></div>
   </div>

@@ -72,6 +72,7 @@ final class NetworkAccess
             // Commercial
             'network.billing.*'             => [$S, $COM],
             'network.demos.*'               => [$S, $A, $COM],
+            'network.partners.*'            => [$S, $A, $COM],   // programme partenaire (lot PA1)
             // Réseau social
             'network.moderation.*'          => [$S, $A, $M],
             'network.social.*'              => [$S, $A, $M],

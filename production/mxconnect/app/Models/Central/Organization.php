@@ -30,6 +30,9 @@ class Organization extends Model
 
     public const STATUSES = ['active' => 'Active', 'suspended' => 'Suspendue'];
 
+    /** Types qui ont un espace organisation (lot F1 ; partenaires depuis le lot PA1, 2026-12-30). */
+    public const SPACE_TYPES = ['federation', 'employer', 'partner'];
+
     public function country() { return $this->belongsTo(Country::class); }
 
     public function links() { return $this->hasMany(OrganizationMutualLink::class); }

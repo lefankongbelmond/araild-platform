@@ -18,6 +18,7 @@
           ['network.billing.index', __('Facturation'), 'receipt', 'network.billing.index'],
           ['network.billing.plans', __('Plans et tarifs'), 'tag', 'network.billing.plans*'],
           ['network.demos.index', __('Demandes de démo'), 'inbox', 'network.demos.*'],
+          ['network.partners.index', __('Partenaires'), 'users', 'network.partners.*'],
       ],
       __('Réseau social') => [
           ['network.moderation.index', __('Signalements'), 'flag', 'network.moderation.index'],
