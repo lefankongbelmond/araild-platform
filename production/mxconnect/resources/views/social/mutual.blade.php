@@ -67,7 +67,7 @@
     </div>
     <nav class="mx-tabs" aria-label="{{ __('Sections de la page') }}">
       @foreach ($tabs as $k => $v)
-        <a href="{{ route('social.mutual', [$mutual->slug, 'onglet' => $k === 'publications' ? null : $k]) }}" @class(['is-active' => $tab === $k])>{{ $v }}</a>
+        <a href="{{ route('social.mutual', [$mutual->slug, 'onglet' => $k === 'publications' ? null : $k]) }}" @class(['is-active' => $tab === $k])>{{ __($v) }}</a>
       @endforeach
     </nav>
   </section>
@@ -158,6 +158,23 @@
           </div>
           {{ $photos->links('social.partials.pagination') }}
         @endif
+      </section>
+  @elseif ($tab === 'questions')
+      <section class="mx-card mx-card__pad mx-stack" id="questions">
+        <h2 class="mx-card__title">{{ __('Questions fréquentes') }}</h2>
+        @if ($faq->isEmpty())
+          <p class="mx-small mx-muted">{{ __(':name n’a pas encore publié de questions fréquentes.', ['name' => $mutual->name]) }}</p>
+        @else
+          @foreach (\App\Models\Social\FaqEntry::TOPICS as $topic => $label)
+            @if ($faq->has($topic))
+              <h3 style="font-size:15px;margin:6px 0 0;color:var(--mx-heading)">{{ __($label) }}</h3>
+              @foreach ($faq[$topic] as $q)
+                <details id="question-{{ $q->id }}" style="border-bottom:1px solid var(--mx-border);padding:10px 0"><summary style="font-weight:600;cursor:pointer;color:var(--mx-heading)">{{ $q->question }}</summary><p class="mx-small" style="margin:8px 0 0;line-height:1.55;white-space:pre-line">{{ $q->answer }}</p></details>
+              @endforeach
+            @endif
+          @endforeach
+        @endif
+        <p class="mx-small mx-muted">{{ __('Ces réponses sont générales. Pour votre situation personnelle, écrivez à la mutuelle.') }} <a href="{{ route('social.mutual', [$mutual->slug, 'onglet' => 'contact']) }}">{{ __('Poser une question') }}</a></p>
       </section>
   @elseif ($tab === 'contact')
       <section class="mx-card mx-card__pad mx-stack">

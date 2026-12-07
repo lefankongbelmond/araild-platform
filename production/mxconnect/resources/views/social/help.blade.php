@@ -15,6 +15,23 @@
 <x-layouts.social title="{{ __('Centre d’aide') }}" active="menu">
   <section class="mx-card mx-card__pad mx-stack">
     <h1 style="font-size:22px">{{ __('Centre d’aide') }}</h1>
+    <form method="GET" action="{{ route('social.help') }}" class="mx-row" style="gap:8px;flex-wrap:wrap" role="search">
+      <input class="mx-input" id="aide-q" aria-label="{{ __('Chercher dans les questions des mutuelles') }}" name="q" value="{{ $q ?? '' }}" maxlength="80" placeholder="{{ __('Chercher : cotisation, carte, droits…') }}" style="flex:1;min-width:0">
+      <button class="mx-btn mx-btn--primary">{{ __('Chercher') }}</button>
+    </form>
+    @if (($results ?? null) !== null)
+      <div class="mx-stack" style="gap:6px">
+        <h2 class="mx-card__title" style="margin:6px 0 0">{{ trans_choice(':count réponse des mutuelles|:count réponses des mutuelles', $results->count(), ['count' => $results->count()]) }}</h2>
+        @forelse ($results as $r)
+          <details style="border-bottom:1px solid var(--mx-border);padding:10px 0"><summary style="font-weight:600;cursor:pointer;color:var(--mx-heading)">{{ $r->question }} <span class="mx-small mx-muted" style="font-weight:400">· {{ $r->mutual?->name }}</span></summary>
+            <p class="mx-small" style="margin:8px 0 0;line-height:1.55;white-space:pre-line">{{ $r->answer }}</p>
+            <p class="mx-small" style="margin:6px 0 0"><a href="{{ route('social.mutual', [$r->mutual->slug, 'onglet' => 'questions']) }}#question-{{ $r->id }}">{{ __('Voir les questions de :name', ['name' => $r->mutual->name]) }}</a></p></details>
+        @empty
+          <p class="mx-small mx-muted">{{ __('Aucune réponse trouvée. Essayez un autre mot, ou écrivez directement à votre mutuelle depuis sa page.') }}</p>
+        @endforelse
+      </div>
+    @endif
+    <h2 class="mx-card__title" style="margin:6px 0 0">{{ __('Utiliser MX-CONNECT') }}</h2>
     @foreach ($faq as [$q, $a])
       <details style="border-bottom:1px solid var(--mx-border);padding:10px 0"><summary style="font-weight:600;cursor:pointer;color:var(--mx-heading)">{{ $q }}</summary><p class="mx-small" style="margin:8px 0 0;line-height:1.55">{{ $a }}</p></details>
     @endforeach

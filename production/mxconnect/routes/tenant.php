@@ -174,6 +174,17 @@ Route::middleware([
                 Route::post('messages/{message}/statut', 'messageStatus')->name('messages.status');
             });
 
+        // --- Réseau social (lot C2, 2026-12-24) : questions fréquentes publiques de la mutuelle ---
+        Route::prefix('reseau-social/questions')->name('social-presence.faq.')->controller(\App\Http\Controllers\Tenant\FaqController::class)
+            ->whereNumber('entry')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('{entry}/modifier', 'edit')->name('edit');
+                Route::put('{entry}', 'update')->name('update');
+                Route::delete('{entry}', 'destroy')->name('destroy');
+                Route::post('{entry}/deplacer', 'move')->name('move');
+            });
+
         // --- Réseau social (livraison 3) : groupes animés par la mutuelle ---
         Route::prefix('reseau-social/groupes')->name('social-groups.')->controller(\App\Http\Controllers\Tenant\GroupAdminController::class)
             ->whereNumber(['group', 'member', 'post'])->group(function () {

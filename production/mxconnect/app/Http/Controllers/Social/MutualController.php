@@ -27,6 +27,7 @@ class MutualController extends SocialController
         'opportunites' => 'Opportunités',
         'photos'       => 'Photos',
         'offres'       => 'Offres',
+        'questions'    => 'Questions fréquentes',   // lot C2 (2026-12-24)
         'contact'      => 'Contact',
     ];
 
@@ -64,14 +65,14 @@ class MutualController extends SocialController
         $muted = $viewer && Mute::where('public_account_id', $viewer->id)->where('mutual_id', $mutual->id)->exists();
 
         $isPage = (bool) $profile->owner_account_id;
-        if ($isPage && $tab === 'offres') {
+        if ($isPage && in_array($tab, ['offres', 'questions'], true)) {
             $tab = 'publications';
         }
         // Gestion de la page (propriétaire ou administrateur) et publication (tout gestionnaire, mutuelles comprises).
         $isOwner = $isPage && \App\Services\Social\PageService::canAdminister($viewer, $mutual);
         $canPublish = \App\Services\Social\PageService::canPublish($viewer, $mutual);
         $data = compact('mutual', 'profile', 'tab', 'following', 'muted', 'isPage', 'isOwner', 'canPublish') + [
-            'tabs'   => $isPage ? array_diff_key(self::TABS, ['offres' => 1]) : self::TABS,
+            'tabs'   => $isPage ? array_diff_key(self::TABS, ['offres' => 1, 'questions' => 1]) : self::TABS,
             'offer'  => MutualOffer::where('mutual_id', $mutual->id)->where('published', true)->with('currency')->first(),
             'stats'  => [
                 'followers' => (int) ($profile->followers_count ?? 0),
@@ -102,6 +103,11 @@ class MutualController extends SocialController
             $data['opportunities'] = \App\Models\Social\Opportunity::where('mutual_id', $mutual->id)
                 ->when(! $canPublish, fn ($q) => $q->where('status', 'published')->open())
                 ->latest('id')->paginate(15)->withQueryString();
+        }
+        if ($tab === 'questions') {
+            $data['faq'] = \App\Services\Social\FaqService::ready()
+                ? \App\Models\Social\FaqEntry::where('mutual_id', $mutual->id)->where('published', true)->orderBy('position')->orderBy('id')->get()->groupBy('topic')
+                : collect();
         }
         if ($tab === 'photos') {
             // Album : photos des publications que ce visiteur a le droit de voir.

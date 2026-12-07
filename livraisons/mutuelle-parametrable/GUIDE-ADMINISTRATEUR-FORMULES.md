@@ -345,3 +345,10 @@ Menu **Réseau social → Publications** (administrateur, community manager). Un
 3. Dans la liste des publications, le lien **« N inscrits »** ouvre la liste : nom et dates seulement, export CSV. Pour fermer les inscriptions, décochez la case et enregistrez.
 - Aucun paiement, aucune donnée médicale. Les événements des pages de démonstration n'acceptent pas d'inscription.
 
+## 27. Questions fréquentes publiques (depuis le 24/12/2026)
+Menu **Réseau social → Questions fréquentes** (administrateur, community manager).
+- **Ajouter une question** : thème (droits et garanties, cotisations, adhésion et démarches, soins et remboursements, autres), question, réponse, case « Publier sur la page publique ». La case de confirmation « réponse générale, sans donnée personnelle ni médicale » est obligatoire à chaque enregistrement.
+- **Ordre** : flèches ↑ / ↓ ; **Modifier**, **Supprimer**. 60 questions au plus.
+- Les questions publiées apparaissent dans l'onglet **Questions fréquentes** de votre page publique (regroupées par thème) et dans la **recherche du centre d'aide** du réseau (`/aide`). Une question masquée reste visible seulement ici.
+- Pour une question personnelle, la personne vous écrit par la messagerie de votre page : n'y répondez jamais dans une question fréquente.
+

@@ -57,9 +57,12 @@ class PageController extends SocialController
     }
 
     /** Centre d'aide (questions fréquentes) et formulaire de retour bêta (2026-11-09). */
-    public function help()
+    public function help(\Illuminate\Http\Request $request)
     {
-        return view('social.help');
+        // Recherche dans les questions fréquentes publiées par les mutuelles (lot C2, 2026-12-24).
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+
+        return view('social.help', ['q' => $q, 'results' => $q !== '' ? app(\App\Services\Social\FaqService::class)->search($q) : null]);
     }
 
     public function feedback(\Illuminate\Http\Request $request)

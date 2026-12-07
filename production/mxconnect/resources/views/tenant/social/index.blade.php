@@ -12,6 +12,7 @@
       <a href="{{ $publicUrl }}" target="_blank" rel="noopener" class="rounded-md border border-ink/15 bg-white px-3 py-2 hover:border-pine">{{ __('Voir la page publique ↗') }}</a>
       <a href="{{ route('social-presence.profile') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 hover:border-pine">{{ __('Modifier la page') }}</a>
       <a href="{{ route('social-groups.index') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 hover:border-pine">{{ __('Groupes') }}</a>
+      @if (\Illuminate\Support\Facades\Route::has('social-presence.faq.index'))<a href="{{ route('social-presence.faq.index') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 hover:border-pine">{{ __('Questions fréquentes') }}</a>@endif
       <a href="{{ route('social-presence.messages') }}" class="rounded-md border border-ink/15 bg-white px-3 py-2 hover:border-pine">{{ __('Messages') }} @if($stats['new_contact'])<span class="ml-1 rounded-full bg-clay px-2 text-xs text-white">{{ $stats['new_contact'] }}</span>@endif</a>
       <a href="{{ route('social-presence.create') }}" class="rounded-md bg-pine px-4 py-2 font-medium text-white hover:bg-navy">{{ __('+ Nouvelle publication') }}</a>
     </div>
