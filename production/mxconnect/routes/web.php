@@ -43,6 +43,8 @@ Route::middleware('central.only')->group(function () {
     Route::get('se-connecter', [\App\Http\Controllers\HomeController::class, 'login'])->name('home.login');
     // Notification de CamPay (VERSION 2026.12.31) : l'état est toujours relu auprès de CamPay.
     Route::match(['get', 'post'], 'paiements/campay/notification', \App\Http\Controllers\Payments\CamPayNotificationController::class)->name('payments.campay.notify')->middleware('throttle:campay-notify');
+    // Documentation de l'API des organisations (phase 7, lot I1).
+    Route::get('developpeurs/api', [\App\Http\Controllers\DeveloperController::class, 'api'])->name('developers.api');
     // Programme partenaire (écosystème, lot PA1 — 2026-12-30) : présentation et candidature.
     Route::get('partenaires', [\App\Http\Controllers\PartnerProgramController::class, 'show'])->name('partners.program');
     Route::post('partenaires/candidature', [\App\Http\Controllers\PartnerProgramController::class, 'apply'])->name('partners.apply')->middleware('throttle:partner-apply');
@@ -165,6 +167,10 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
 
         // Programme partenaire (lot PA1, 2026-12-30) : code, lien, QR et suivi.
         Route::get('programme', [\App\Http\Controllers\Organization\PartnerSpaceController::class, 'program'])->name('partner');
+        // Jetons d'API (phase 7, lot I1)
+        Route::get('api', [\App\Http\Controllers\Organization\ApiTokenController::class, 'index'])->name('api');
+        Route::post('api', [\App\Http\Controllers\Organization\ApiTokenController::class, 'store'])->name('api.store')->middleware('throttle:10,1');
+        Route::post('api/{token}/revoquer', [\App\Http\Controllers\Organization\ApiTokenController::class, 'revoke'])->name('api.revoke')->whereNumber('token');
         // Contrat et prospects (lot PA2 — 2027-01-01)
         Route::get('programme/contrat', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'contract'])->name('partner.contract');
         Route::post('programme/contrat', [\App\Http\Controllers\Organization\PartnerRelationsController::class, 'accept'])->name('partner.contract.accept');
@@ -334,6 +340,7 @@ Route::middleware('auth:network')->group(function () {
         Route::post('paiements/campay', [\App\Http\Controllers\Network\CamPayController::class, 'update'])->name('payments.campay.update');
         Route::post('paiements/campay/essai', [\App\Http\Controllers\Network\CamPayController::class, 'test'])->name('payments.campay.test')->middleware('throttle:campay-admin');
         Route::post('paiements/campay/relire', [\App\Http\Controllers\Network\CamPayController::class, 'sync'])->name('payments.campay.sync')->middleware('throttle:campay-admin');
+        Route::post('organisations/jetons/{token}/revoquer', [\App\Http\Controllers\Network\OrganizationController::class, 'revokeApiToken'])->name('organizations.api.revoke')->whereNumber('token');
         // Contrat type et fiche partenaire (lot PA2 — 2027-01-01)
         Route::get('partenaires/contrat', [\App\Http\Controllers\Network\PartnerContractController::class, 'index'])->name('partners.contract');
         Route::post('partenaires/contrat', [\App\Http\Controllers\Network\PartnerContractController::class, 'save'])->name('partners.contract.save');

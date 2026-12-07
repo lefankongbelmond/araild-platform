@@ -74,6 +74,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('campay-admin', fn (Request $r) => Limit::perMinute(10)->by('cpa|' . ($r->user('network')?->id ?? $r->ip())));
         RateLimiter::for('campay-pay', fn (Request $r) => Limit::perMinute(6)->by('cpp|' . $r->getHost() . '|' . ($r->user()?->getAuthIdentifier() ?? $r->ip())));
         RateLimiter::for('campay-status', fn (Request $r) => Limit::perMinute(40)->by('cps|' . $r->getHost() . '|' . ($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        // API des organisations (lot I1) : 60 requêtes par minute et par jeton (par adresse sans jeton).
+        RateLimiter::for('org-api', fn (Request $r) => Limit::perMinute(60)->by('oapi|' . ($r->bearerToken() ? hash('sha256', $r->bearerToken()) : $r->ip()))
+            ->response(fn () => response()->json(['error' => 'too_many_requests', 'message' => __('Trop de requêtes : réessayez dans une minute.')], 429)));
         RateLimiter::for('partner-apply', fn (Request $r) => Limit::perHour(5)->by('pa|' . $r->ip()));
         RateLimiter::for('provider-lookup', fn (Request $r) => Limit::perMinute(20)->by('pl|' . ($r->user('provider')?->id ?? $r->ip())));
         RateLimiter::for('social-report', fn (Request $r) => Limit::perHour(30)->by($who($r)));

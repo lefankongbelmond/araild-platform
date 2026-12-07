@@ -95,6 +95,14 @@ Menu **Tableau de bord RH** (tous les rôles de l'entreprise). Les quatre chiffr
 - **Relevé mensuel** (responsable seul) : gagné dans le mois, payé dans le mois, reste à payer en fin de mois, par devise ; téléchargeable en Excel ou CSV.
 - **Campagnes** (tous) : objectif de nouvelles mutuelles clientes **ayant payé** une facture pendant la période, progression et bonus obtenu.
 
+## 4 octies. Accès par API (administrateur, depuis le 02/01/2027)
+- Menu **API** : l'administrateur crée un **jeton** pour relier un outil (tableur, logiciel RH, logiciel de gestion) aux données de l'espace, en **lecture seule**.
+- Choisir un nom, une validité (30, 90 ou 365 jours) et les données accessibles (selon le type d'organisation).
+- Le jeton commence par `mxo_` ; il est **affiché une seule fois** : copiez-le aussitôt et gardez-le comme un mot de passe.
+- Bouton **Révoquer** : le jeton cesse immédiatement de fonctionner. L'équipe MX-CONNECT peut aussi révoquer un jeton.
+- Documentation technique publique : `https://m.araild.com/developpeurs/api` (exemples, codes d'erreur, description OpenAPI).
+- L'API ne donne jamais de nom d'adhérent ni de donnée de santé ; pour une entreprise, aucun salarié nommé.
+
 ## 5. Gérer l'équipe (administrateur)
 Menu **Équipe et accès** :
 - **Ajouter une personne** : prénom, nom, e-mail, rôle. Un mot de passe provisoire est affiché **une seule fois** : le transmettre à la personne. Si elle a déjà un compte d'organisation, elle est simplement rattachée.

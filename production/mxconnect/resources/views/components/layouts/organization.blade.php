@@ -23,6 +23,7 @@
     ],
     __('Gestion') => [
       ['org.team', __('Équipe et accès'), 'users'],
+      ['org.api', __('API'), 'zap'],
       ['org.settings', __('Paramètres'), 'lock'],
     ],
   ];

@@ -75,6 +75,9 @@ class OrganizationController extends Controller
             'access' => \App\Models\Organization\OrganizationMembership::with('account')->where('organization_id', $org->id)
                 ->orderByDesc('active')->orderBy('id')->get(),
             'accessRoles' => \App\Support\OrganizationAccess::roles($org->type),
+            // Jetons d'API (phase 7, lot I1).
+            'apiTokens' => \App\Services\Organization\OrganizationApiService::ready()
+                ? \App\Models\Organization\OrganizationApiToken::where('organization_id', $org->id)->latest('id')->limit(30)->get() : collect(),
         ]);
     }
 
@@ -210,5 +213,14 @@ class OrganizationController extends Controller
         $data = $request->validate($rules, ['type.in' => __('Choisissez un type de la liste.'), 'contact_email.email' => __('Adresse e-mail invalide.')]);
 
         return array_map(fn ($v) => is_string($v) ? (trim($v) === '' ? null : trim($v)) : $v, $data);
+    }
+
+    /** Révocation d'un jeton d'API d'une organisation par l'équipe (lot I1). */
+    public function revokeApiToken(Request $request, int $token)
+    {
+        $this->authorize('network-route');
+        app(\App\Services\Organization\OrganizationApiService::class)->revoke(\App\Models\Organization\OrganizationApiToken::findOrFail($token), $request->user('network')?->name);
+
+        return back()->with('success', __('Jeton révoqué : il ne donne plus accès à l’API.'));
     }
 }

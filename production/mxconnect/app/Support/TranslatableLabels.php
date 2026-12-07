@@ -156,6 +156,9 @@ class TranslatableLabels
         foreach (\App\Support\OrganizationAccess::ROLES as $roles) {
             array_push($out, ...array_values($roles));
         }
+        foreach (\App\Support\OrganizationApi::SCOPES as $scopes) {   // portées de l'API des organisations (lot I1)
+            array_push($out, ...array_values($scopes));
+        }
 
         return $out;
     }

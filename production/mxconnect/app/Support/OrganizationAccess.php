@@ -72,6 +72,9 @@ final class OrganizationAccess
         'org.missions.review'  => ['federation' => ['admin', 'supervisor']],
         'org.missions.close'   => ['federation' => ['admin', 'supervisor']],
         'org.missions.cancel'  => ['federation' => ['admin', 'supervisor']],
+        'org.api'            => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],   // jetons d'API (lot I1)
+        'org.api.store'      => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
+        'org.api.revoke'     => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
         'org.team'           => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
         'org.team.store'     => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],
         'org.team.update'    => ['federation' => ['admin'], 'employer' => ['admin'], 'partner' => ['admin']],

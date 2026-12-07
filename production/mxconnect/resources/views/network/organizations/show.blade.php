@@ -78,6 +78,22 @@
     </section>
   @endif
 
+  @if ($apiTokens->isNotEmpty())
+    <section class="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-ink/[.06]">
+      <div class="px-5 py-4 sm:px-6"><h2 class="text-lg font-bold text-navy">{{ __('Jetons d’API') }}</h2>
+        <p class="mt-1 text-sm text-ink/60">{{ __('Créés par l’administrateur de l’organisation, en lecture seule. L’équipe peut en révoquer un en cas de doute.') }}</p></div>
+      @foreach ($apiTokens as $t)
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink/5 px-5 py-3 text-sm sm:px-6">
+          <span class="min-w-0"><b>{{ $t->name }}</b> · <code class="text-xs" dir="ltr">{{ $t->prefix }}…</code> · {{ $t->stateLabel() }}
+            <span class="block text-xs text-ink/55">{{ implode(', ', (array) $t->scopes) }} · {{ __('expire le :date', ['date' => $t->expires_at->format('d/m/Y')]) }} · {{ __('dernier usage : :date', ['date' => $t->last_used_at?->format('d/m/Y H:i') ?? __('jamais')]) }}</span></span>
+          @if (! $t->revoked_at && $canEdit)
+            <form method="POST" action="{{ route('network.organizations.api.revoke', $t->id) }}">@csrf<button class="h-9 rounded-xl border border-clay/40 px-3 text-sm text-clay">{{ __('Révoquer') }}</button></form>
+          @endif
+        </div>
+      @endforeach
+    </section>
+  @endif
+
   @if (! empty($accessRoles))
     <section class="mt-6 rounded-2xl bg-white shadow-sm ring-1 ring-ink/[.06]">
       <div class="px-5 py-4 sm:px-6">

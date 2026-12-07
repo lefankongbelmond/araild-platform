@@ -19,6 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
             // Images publiques du réseau social (sans lien symbolique, sans session).
             Illuminate\Support\Facades\Route::get('media/{path}', App\Http\Controllers\MediaController::class)
                 ->where('path', 'social/[A-Za-z0-9/_.-]+')->name('media');
+            // API des organisations v1 (phase 7, lot I1) : sans session ni cookie, jeton « Bearer », lecture seule.
+            Illuminate\Support\Facades\Route::prefix('api/org/v1')->name('orgapi.')->middleware('throttle:org-api')->group(function () {
+                $c = App\Http\Controllers\Api\OrganizationApiController::class;
+                Illuminate\Support\Facades\Route::get('openapi.json', [$c, 'openapi'])->name('openapi');
+                Illuminate\Support\Facades\Route::middleware(App\Http\Middleware\OrganizationApiAuth::class)->group(function () use ($c) {
+                    Illuminate\Support\Facades\Route::get('organisation', [$c, 'me'])->name('me');
+                    Illuminate\Support\Facades\Route::get('federation/indicators', [$c, 'federationIndicators'])->name('federation.indicators');
+                    Illuminate\Support\Facades\Route::get('employer/indicators', [$c, 'employerIndicators'])->name('employer.indicators');
+                    Illuminate\Support\Facades\Route::get('employer/contracts', [$c, 'employerContracts'])->name('employer.contracts');
+                    Illuminate\Support\Facades\Route::get('partner/summary', [$c, 'partnerSummary'])->name('partner.summary');
+                    Illuminate\Support\Facades\Route::get('partner/commissions', [$c, 'partnerCommissions'])->name('partner.commissions');
+                });
+            });
             // Cron par URL (hébergement web sans tâche cron en ligne de commande).
             Illuminate\Support\Facades\Route::get('_cron', App\Http\Controllers\CronController::class)
                 ->middleware('throttle:6,1');

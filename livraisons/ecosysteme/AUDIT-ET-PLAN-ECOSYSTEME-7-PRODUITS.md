@@ -304,6 +304,7 @@ Le plan suit l'ordre du prompt directeur. Chaque lot se livre comme d'habitude :
 | Phase 6 · PA2 | Contrat de partenariat versionné (modèle à valider juridiquement, publication refusée tant qu'il reste « À COMPLÉTER »), acceptation par le responsable ; prospects (coordonnées seulement avec consentement) ; rattachement exclusif et daté d'une mutuelle cliente | Fait (VERSION 2027.01.01, `LISEZMOI-20270101.md`) |
 | Phase 6 · PA3 | Grille de commissions (aucun taux par défaut), commission par facture d'abonnement payée, facture annulée répercutée, validation puis paiement enregistré par deux personnes différentes, portefeuille par devise, preuve possible par un versement CamPay | Fait (VERSION 2027.01.01) |
 | Phase 6 · PA4 | Campagnes à bonus sur les ventes payées (jamais sur le recrutement), clôture après la fin ; relevé mensuel du partenaire (écran, Excel, CSV) | Fait (VERSION 2027.01.01). **Phase 6 terminée.** Suite : phase 7 (intégration) |
+| Phase 7 · I1 | API des organisations par jetons (lecture seule, portées par type, révocables), description OpenAPI 3.1, page développeurs | Fait (VERSION 2027.01.02, `LISEZMOI-20270102.md`). Suite : I2 (tests globaux et rapport final) |
 
 Décisions appliquées par défaut au lancement de la phase 2 (« continuer » du 06/12/2026) : les recommandations du § 8. Elles restent modifiables tant que les lots concernés ne sont pas livrés.
 
@@ -379,6 +380,19 @@ Décisions appliquées par défaut au lancement de la phase 2 (« continuer » d
 | **PA2** | **Contrat et prospects** : contrat type versionné (modèle « à faire valider juridiquement »), acceptation par le partenaire ; prospects (CRM simple, étapes) ; rattachement d'une mutuelle cliente à un partenaire par le super-admin, exclusif et daté | Le prospect accepte d'être suivi par le partenaire, sinon son identité reste masquée ; un seul partenaire par mutuelle |
 | **PA3** | **Commissions** : grille configurable par le super-admin (taux par offre, durée de récurrence, 12 mois par défaut) ; calcul sur les factures payées des mutuelles rattachées ; annulation si la facture est annulée ; validation « 4 yeux » ; portefeuille par devise ; paiements **enregistrés** (MTN, Orange, virement + référence) | Aucun taux par défaut : sans grille, pas de commission ; la plateforme ne verse rien ; montants par devise |
 | **PA4** | **Campagnes et rapports** : bonus de campagne sur les ventes, période et objectif ; relevé mensuel du partenaire (écran, Excel) | Bonus sur les ventes payées seulement, jamais sur le recrutement de partenaires |
+
+## 8 sexies. Phase 7 (intégration et tests globaux) : diagnostic et découpage (02/01/2027)
+
+**Point de départ.**
+- Les six phases précédentes sont livrées.
+- Une seule API existe : l'API adhérent (Sanctum, sous-domaine de la mutuelle), sans documentation publique.
+- Les fédérations, entreprises et partenaires n'ont aucun accès programmable.
+- Les tests de couverture des droits existent par espace (mutuelle, réseau, prestataire, organisation). Il manque une campagne d'ensemble : cloisonnement entre espaces, sécurité (en-têtes, exceptions CSRF, limiteurs), performance sur un gros jeu de données, facturation, et le rapport final.
+
+| Lot | Contenu | Garde-fous |
+|---|---|---|
+| **I1** | **API des organisations** : jetons par organisation (fédération, entreprise, partenaire) créés par l'administrateur de l'espace, affichés une fois, stockés en empreinte, portées par type, 30/90/365 jours, révocables (organisation et équipe MX-CONNECT) ; lecture seule ; description **OpenAPI 3.1** ; page publique `/developpeurs/api` | Mêmes services et mêmes règles que les espaces ; jamais de donnée nominative d'adhérent ni de santé ; 60 requêtes par minute et par jeton ; domaine principal seulement |
+| **I2** | **Tests globaux et rapport final** : matrice de cloisonnement entre espaces et entre organisations, revue de sécurité outillée, test de charge sur un jeu de données volumineux (mutuelle à tables préfixées), facturation de bout en bout, guide de déploiement consolidé, **rapport final de validation** | Aucune donnée volumineuse laissée en base ; mesures réelles, sans extrapolation présentée comme mesure |
 
 ## 9. Ce qui ne sera pas fait sans conditions préalables
 

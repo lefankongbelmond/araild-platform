@@ -98,5 +98,13 @@ Ordre : compte actif → `must_change_password` → `mfa_enabled` → `org_mfa_p
 - Commande `partners:commissions` horaire (idempotente). Super-admin : `Network\PartnerCommissionController` (`network.partners.commissions*`, grille/validation/annulation S/A, calcul et paiement S/A/COM, relevé Excel `network.partners.statement`), `Network\PartnerCampaignController` (`network.partners.campaigns*`, écriture S/A). Espace : `Organization\PartnerEarningsController` (`org.partner.commissions`, `org.partner.statement(.export)` responsable seul ; `org.partner.campaigns` tous ; export partagé `download()`).
 - Tests `ContratProspectsPartenaireTest` (2) et `CommissionsCampagnesPartenaireTest` (2).
 
-## 17. Suite
-Phase 6 terminée. Phase 7 (intégration) selon le plan de l'écosystème.
+## 17. API des organisations (phase 7, lot I1, VERSION 2027.01.02)
+- Table CENTRALE `organization_api_tokens` (migration `2027_01_02_000100`) : `token_hash` sha256 UNIQUE (le jeton `mxo_` + 40 caractères n'est jamais stocké), `prefix` (10 caractères affichés), `scopes` JSON, `expires_at`, `last_used_at`, `use_count`, `revoked_at/by`.
+- Source unique `App\Support\OrganizationApi` : `SCOPES` par type (federation.indicators ; employer.indicators, employer.contracts ; partner.summary, partner.commissions), `ROUTES` route → portée, `DURATIONS` 30/90/365, `spec()` = OpenAPI 3.1 (servie à `/api/org/v1/openapi.json`, lue par la page `/developpeurs/api`).
+- `App\Services\Organization\OrganizationApiService` (`issue` : portées filtrées par type, 10 jetons actifs max, trace `api_token_created` ; `revoke` ; `authenticate` : jeton valide d'une organisation ACTIVE de type federation/employer/partner). Middleware `OrganizationApiAuth` (domaine principal sinon 404, 401 + `WWW-Authenticate`, portée exigée sinon 403 `insufficient_scope`, route non classée refusée, dernier usage au plus une fois par minute). Limiteur NOMMÉ `org-api` (60/min par empreinte de jeton, 429 JSON).
+- Routes déclarées dans `bootstrap/app.php` (`then:`, hors groupe web : ni session ni cookie) : `orgapi.openapi`, `orgapi.me` (`/organisation`), `orgapi.federation.indicators`, `orgapi.employer.indicators`, `orgapi.employer.contracts`, `orgapi.partner.summary`, `orgapi.partner.commissions` ; contrôleur `Api\OrganizationApiController` (réutilise `FederationIndicatorsService`, `EmployerIndicatorsService`, `EmployerSpaceService::contracts`, `PartnerProgramService`, `PartnerCommissionService` ; type d'organisation revérifié).
+- Espace : `Organization\ApiTokenController` (`org.api`, `.store`, `.revoke` = administrateur de chaque type ; menu « API ») ; super-admin : liste et révocation sur la fiche organisation (`network.organizations.api.revoke`, S/A).
+- Tests `ApiOrganisationsTest` (3, dont la cohérence OpenAPI ↔ routes protégées et lecture seule).
+
+## 18. Suite
+Phase 7, lot I2 : tests globaux, guide de déploiement, rapport final.
