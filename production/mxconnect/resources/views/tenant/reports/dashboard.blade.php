@@ -15,6 +15,7 @@
     <x-slot:subtitle>{{ tenant('name') }} — {{ __('du :from au :to', ['from' => $r['from']->format('d/m/Y'), 'to' => $r['to']->format('d/m/Y')]) }}@if ($filterLabel) · {{ $filterLabel }}@endif. {{ __('Chiffres réels, calculés à l’instant ; montants en :currency.', ['currency' => $c->code]) }}</x-slot:subtitle>
     <x-slot:actions>
       <button type="button" onclick="window.print()" class="print:hidden rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 hover:bg-mist">{{ __('Imprimer ou PDF') }}</button>
+      @if (\Illuminate\Support\Facades\Route::has('reports.retention'))<a href="{{ route('reports.retention') }}" class="print:hidden rounded-md border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 hover:bg-mist">{{ __('Renouvellement et fidélisation') }}</a>@endif
       <a href="{{ route('reports.dashboard.export', request()->query()) }}" class="print:hidden rounded-md bg-pine px-4 py-2 text-sm font-medium text-white">{{ __('Exporter (Excel)') }}</a>
     </x-slot:actions>
   </x-tenant.hero>

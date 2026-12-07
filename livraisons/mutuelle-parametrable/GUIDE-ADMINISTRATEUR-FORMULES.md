@@ -360,3 +360,13 @@ Menu **Réseau social → Signalements** (administrateur, community manager). Un
 - Vous ne pouvez pas **classer sans suite** : ce que vous ne masquez pas reste examiné par l'équipe de modération MX-CONNECT, qui peut aussi suspendre un compte.
 - Onglets **Traités** et **Classés** : la décision, sa date, qui l'a prise (votre mutuelle ou l'équipe MX-CONNECT) et le motif.
 - Le bouton **Masquer** d'un commentaire, déjà présent sous vos publications, clôt maintenant aussi ses signalements et laisse une trace au journal.
+
+## 29. Renouvellement et fidélisation (depuis le 27/12/2026)
+Menu **Pilotage → Renouvellement et fidélisation** (mêmes droits que le tableau de bord : administrateur, contrôleur, gestionnaire des prestations, trésorier, auditeur). Lien aussi en tête du tableau de bord.
+- Choisissez l'**année étudiée** (l'année en cours ou l'une des 4 précédentes). L'année en cours est calculée à la date du jour et comparée à l'année précédente **au même jour** (« à date égale »).
+- **Chiffres clés** : taux de renouvellement (renouvelés sur cotisants de l'année précédente, avec l'écart en points), non renouvelés, nouveaux cotisants, retours, cotisants de l'année, adhésions enregistrées.
+- **Renouvellement cumulé, mois par mois**, pour l'année étudiée et l'année précédente.
+- **Fidélité** : nombre d'années avec au moins une cotisation payée (1, 2, 3, 4 ou plus).
+- **Par formule** : taux de renouvellement selon la formule sous laquelle le cotisant a payé en dernier l'année précédente.
+- **Cotisants sans paiement cette année** : liste à contacter en priorité (les 300 premiers à l'écran, liste complète dans l'export), avec le dernier paiement et un lien vers le relevé.
+- Tout repose sur les **paiements de cotisation enregistrés**, hors paiements annulés et hors droit d'adhésion. Les définitions sont rappelées en bas de la page. **Exporter (Excel)** donne cinq feuilles : synthèse, fidélité, par formule, par mois, non renouvelés.

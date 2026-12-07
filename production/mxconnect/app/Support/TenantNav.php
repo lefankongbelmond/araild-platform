@@ -84,6 +84,7 @@ class TenantNav
             ],
             'Pilotage' => [
                 'reports.dashboard'   => ['Tableau de bord', 'chart'],
+                'reports.retention'   => ['Renouvellement et fidélisation', 'history'],
             ],
             'Gestion des adhérents' => [
                 'members.index'       => ['mxconnect.member.plural', 'users'],

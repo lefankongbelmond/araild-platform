@@ -429,6 +429,9 @@ Route::middleware([
         // Tableau de bord de pilotage (2026-11-20) : même droit que les rapports (règle « reports.* »).
         Route::get('pilotage', [\App\Http\Controllers\Tenant\PilotageController::class, 'index'])->name('reports.dashboard');
         Route::get('pilotage/export.xlsx', [\App\Http\Controllers\Tenant\PilotageController::class, 'export'])->name('reports.dashboard.export');
+        // Renouvellement et fidélisation (écosystème, lot A1 — 2026-12-27) : même règle « reports.* ».
+        Route::get('pilotage/fidelisation', [\App\Http\Controllers\Tenant\RetentionController::class, 'index'])->name('reports.retention');
+        Route::get('pilotage/fidelisation/export.xlsx', [\App\Http\Controllers\Tenant\RetentionController::class, 'export'])->name('reports.retention.export');
         Route::get('rapports', [\App\Http\Controllers\Tenant\ReportController::class, 'index'])->name('reports.index');
         Route::get('rapports/export.csv', [\App\Http\Controllers\Tenant\ReportController::class, 'export'])->name('reports.export');
         Route::get('factures-prestataires', [\App\Http\Controllers\Tenant\InvoiceRegisterController::class, 'index'])->name('invoices.index');

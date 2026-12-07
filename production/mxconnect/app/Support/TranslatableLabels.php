@@ -45,7 +45,7 @@ class TranslatableLabels
         [\App\Services\Tenant\MemberSelfService::class, 'PRESTATION_STATUS'], [\App\Services\Tenant\MemberSelfService::class, 'SCHEDULE_STATUS'],
         // Back-office de la mutuelle (M3b)
         [\App\Models\Tenant\AccountingEntry::class, 'KINDS'], [\App\Models\Tenant\AccountingEntry::class, 'STATUSES'],
-        [\App\Models\Tenant\ContributionPayment::class, 'MODES'], [\App\Http\Controllers\Tenant\EngagementController::class, 'TABS'],
+        [\App\Models\Tenant\ContributionPayment::class, 'MODES'], [\App\Http\Controllers\Tenant\RetentionController::class, 'STATUS_LABELS'], [\App\Http\Controllers\Tenant\EngagementController::class, 'TABS'],
         [\App\Models\Tenant\ProviderInvoice::class, 'STATUSES'], [\App\Models\Tenant\ProviderInvoiceLine::class, 'STATUSES'],
         [\App\Models\Tenant\InvoiceEvent::class, 'LABELS'], [\App\Models\Tenant\Preauthorization::class, 'STATUSES'],
         [\App\Support\RightsStatus::class, 'HINTS'],
