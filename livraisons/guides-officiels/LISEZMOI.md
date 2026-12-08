@@ -42,21 +42,21 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 
 | Document | État |
 |---|---|
-| MUTUELLE — Livret 1 (FR) Prise en main et mise en service | 1.0, à relire |
-| MUTUELLE — Livret 2 (FR) Adhérents et cotisations | 1.0, à relire (43 p.) |
-| MUTUELLE — Livret 3 (FR) Prestations et prises en charge | 1.0, à relire (45 p.) |
-| MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | 1.0, à relire (44 p.) — guide MUTUELLE (FR) complet |
+| MUTUELLE — Livret 1 (FR) Prise en main et mise en service | 1.0, à relire (64 p.) |
+| MUTUELLE — Livret 2 (FR) Adhérents et cotisations | 1.0, à relire (46 p.) |
+| MUTUELLE — Livret 3 (FR) Prestations et prises en charge | 1.0, à relire (48 p.) |
+| MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | 1.0, à relire (47 p.) — guide MUTUELLE (FR) complet |
 | MUTUELLE — 4 livrets (EN) | après validation du français |
-| PROVIDER (FR) — guide de l'établissement de soins | 1.0, à relire (46 p.) : `provider/fr/` |
-| FEDERATION (FR) — guide de la fédération | 1.0, à relire (38 p.) : `federation/fr/` |
-| ENTREPRISE (FR) — guide de l'entreprise | 1.0, à relire (35 p.) : `entreprise/fr/` |
-| PARTNERS (FR) — guide du partenaire | 1.0, à relire (31 p.) — sans texte de contrat, taux ni bonus (masqués sur les captures) : `partners/fr/` |
-| COMMUNITY (FR) — Livret 1 « Membres et adhérents » | 1.0, à relire (60 p.) : `community/fr/` |
-| COMMUNITY (FR) — Livret 2 « Pages et animation » | 1.0, à relire (44 p.) : `community/fr/` |
-| Guide général de l'écosystème (présentation + comparatif + orientation) | 1.0, à relire (20 p.) : `general/fr/` |
-| Glossaire général, guide de formation des administrateurs | à rédiger |
+| PROVIDER (FR) — guide de l'établissement de soins | 1.0, à relire (49 p.) : `provider/fr/` |
+| FEDERATION (FR) — guide de la fédération | 1.0, à relire (41 p.) : `federation/fr/` |
+| ENTREPRISE (FR) — guide de l'entreprise | 1.0, à relire (38 p.) : `entreprise/fr/` |
+| PARTNERS (FR) — guide du partenaire | 1.0, à relire (34 p.) — sans texte de contrat, taux ni bonus (masqués sur les captures) : `partners/fr/` |
+| COMMUNITY (FR) — Livret 1 « Membres et adhérents » | 1.0, à relire (63 p.) : `community/fr/` |
+| COMMUNITY (FR) — Livret 2 « Pages et animation » | 1.0, à relire (47 p.) : `community/fr/` |
+| Guide général de l'écosystème (présentation + comparatif + orientation) | 1.0, à relire (23 p.) : `general/fr/` |
+| Glossaire général (7 produits, références numérotées) — aussi repris à la fin de chaque guide (`commun/fr/glossaire.md`) | 1.0, à relire (11 p.) : `general/fr/MX-CONNECT-Glossaire-general-FR` |
+| Guide de formation des administrateurs | à rédiger |
 | Versions anglaises | après validation des versions françaises |
-| Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
 

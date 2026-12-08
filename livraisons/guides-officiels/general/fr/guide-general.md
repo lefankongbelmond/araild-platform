@@ -222,18 +222,19 @@ Un module non inclus reste **consultable** mais ne permet pas de saisir ; un abo
 | Document | Public | Pages |
 |---|---|---|
 | Guide général de l'écosystème (ce document) | Tous | — |
-| MX-CONNECT MUTUELLE — Livret 1 : prise en main et mise en service | Mutuelles | 61 |
-| MX-CONNECT MUTUELLE — Livret 2 : adhérents et cotisations | Mutuelles | 43 |
-| MX-CONNECT MUTUELLE — Livret 3 : prestations et prises en charge | Mutuelles | 45 |
-| MX-CONNECT MUTUELLE — Livret 4 : finances, pilotage et gouvernance | Mutuelles | 44 |
-| MX-CONNECT PROVIDER — Guide de l'établissement de soins | Établissements | 46 |
-| MX-CONNECT FEDERATION — Guide de la fédération | Fédérations | 38 |
-| MX-CONNECT ENTREPRISE — Guide de l'entreprise | Employeurs | 35 |
-| MX-CONNECT PARTNERS — Guide du partenaire | Partenaires commerciaux | 31 |
-| MX-CONNECT COMMUNITY — Livret 1 : membres et adhérents | Grand public, adhérents | 60 |
-| MX-CONNECT COMMUNITY — Livret 2 : pages et animation | Gestionnaires de pages | 44 |
+| MX-CONNECT MUTUELLE — Livret 1 : prise en main et mise en service | Mutuelles | 64 |
+| MX-CONNECT MUTUELLE — Livret 2 : adhérents et cotisations | Mutuelles | 46 |
+| MX-CONNECT MUTUELLE — Livret 3 : prestations et prises en charge | Mutuelles | 48 |
+| MX-CONNECT MUTUELLE — Livret 4 : finances, pilotage et gouvernance | Mutuelles | 47 |
+| MX-CONNECT PROVIDER — Guide de l'établissement de soins | Établissements | 49 |
+| MX-CONNECT FEDERATION — Guide de la fédération | Fédérations | 41 |
+| MX-CONNECT ENTREPRISE — Guide de l'entreprise | Employeurs | 38 |
+| MX-CONNECT PARTNERS — Guide du partenaire | Partenaires commerciaux | 34 |
+| MX-CONNECT COMMUNITY — Livret 1 : membres et adhérents | Grand public, adhérents | 63 |
+| MX-CONNECT COMMUNITY — Livret 2 : pages et animation | Gestionnaires de pages | 47 |
+| Glossaire général de l'écosystème | Tous | 11 |
 
-Chaque guide existe en **Word** (modifiable) et en **PDF** (imprimable). Les versions anglaises suivront.
+Le glossaire figure aussi à la fin de chaque guide. Chaque document existe en **Word** (modifiable) et en **PDF** (imprimable). Les versions anglaises suivront.
 
 # Partie 7 — Questions fréquentes
 
