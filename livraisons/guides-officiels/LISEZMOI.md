@@ -23,8 +23,8 @@ guides-officiels/
     captures/       captures RÉELLES (copie locale, données fictives, secrets masqués)
     fr/livret-1.md  source du livret 1 ; matrice-roles.md tirée de TenantAccess
     fr/MX-CONNECT-MUTUELLE-Livret-1-FR.{docx,pdf}
-    fr/livret-2.md, livret-3.md + matrice-livret2.md, matrice-livret3.md (extraits du tableau des droits)
-    fr/MX-CONNECT-MUTUELLE-Livret-{2,3}-FR.{docx,pdf}
+    fr/livret-2.md … livret-4.md + matrice-livret2.md … matrice-livret4.md (extraits du tableau des droits)
+    fr/MX-CONNECT-MUTUELLE-Livret-{2,3,4}-FR.{docx,pdf}
 ```
 
 ## Fabriquer un livret
@@ -45,7 +45,7 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | MUTUELLE — Livret 1 (FR) Prise en main et mise en service | 1.0, à relire |
 | MUTUELLE — Livret 2 (FR) Adhérents et cotisations | 1.0, à relire (43 p.) |
 | MUTUELLE — Livret 3 (FR) Prestations et prises en charge | 1.0, à relire (45 p.) |
-| MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | à rédiger |
+| MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | 1.0, à relire (44 p.) — guide MUTUELLE (FR) complet |
 | MUTUELLE — 4 livrets (EN) | après validation du français |
 | PROVIDER, FEDERATION, ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
@@ -60,3 +60,7 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 - Le champ « Remboursement / Tiers payant » du formulaire **Ajouter une prestation** est obligatoire mais n'est pas enregistré (le règlement se décide ensuite dans le cadre Règlement ou par la facture).
 - Les messages de confirmation « Accepter les … lignes en attente ? » et « Enregistrer le paiement de … ? » (factures des prestataires) ne sont pas traduits.
 - Le paiement d'un **remboursement** à l'adhérent (bouton Payer) n'enregistre ni mode ni référence de paiement, contrairement aux factures.
+- **Journal comptable** : les libellés automatiques des écritures de trésorerie restent techniques (« Encaissement contribution », « Décaissement reimbursement », « Décaissement other »).
+- **Journal d'audit** : la partie haute affiche les noms bruts (« updated », « User #1 »), la pagination est en anglais (« Showing 1 to 40 of 88 results ») et un accès à un séjour s'affiche « hospital_stay #2 ».
+- **Solvabilité** : le ratio S/P s'affiche avec un point (« 15.7% ») au lieu du format français.
+- **Bilan** : la note de bas de page dit « aucune écriture de clôture n'est passée par MX-CONNECT », ce qui n'est plus exact depuis la clôture d'exercice (Lot 12).
