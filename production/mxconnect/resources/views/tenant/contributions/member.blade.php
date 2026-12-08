@@ -105,7 +105,7 @@
                 @if ($cancelled)<span class="rounded-full bg-clay/10 px-2 py-0.5 text-xs text-clay">{{ __('Annulé') }}</span>
                 @elseif ($pending)<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">{{ __('Annulation demandée') }}</span>@endif
               </div>
-              <div class="mt-1">{{ $rows->map(fn ($p) => $p->schedule?->label())->filter()->unique()->implode(', ') }}</div>
+              <div class="mt-1">{{ $rows->sortBy(fn ($p) => $p->schedule?->due_date?->format('Ymd') . sprintf('%010d', (int) $p->schedule_id))->map(fn ($p) => $p->schedule?->label())->filter()->unique()->implode(', ') }}</div>
               @if ($first->recordedBy)<div class="text-xs text-ink/50">{{ __('encaissé par :name', ['name' => $first->recordedBy->name]) }}</div>@endif
               @foreach ($approvedAll as $ap)
                 @if ($ap->isPartial())<div class="mt-1 text-xs text-clay">{{ __(':amount annulés le :date (demande de :name, validée par :name2) — motif : :reason', ['amount' => $c->format($ap->amount_minor), 'date' => $ap->decided_at?->format('d/m/Y'), 'name' => $ap->requestedBy?->name, 'name2' => $ap->decidedBy?->name, 'reason' => $ap->reason]) }}</div>

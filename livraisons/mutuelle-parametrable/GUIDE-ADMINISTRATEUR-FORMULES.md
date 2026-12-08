@@ -385,3 +385,18 @@ En bas du **tableau de pilotage** (Pilotage → Tableau de bord), le cadre **Rap
 - **M'envoyer le rapport du mois dernier maintenant** : envoi réel et immédiat, pour vérifier la réception (6 essais par heure au plus).
 - Si l'envoi d'e-mails n'est pas configuré sur la plateforme, un message l'indique et rien ne part. Votre choix est gardé.
 - Si votre compte est désactivé ou perd l'accès au pilotage, l'abonnement s'arrête de lui-même.
+
+## 31. Annuler une partie d'un encaissement (depuis le 10/01/2027)
+Un encaissement peut désormais être annulé **en partie**, par exemple 10 000 saisis au lieu de 5 000. Le contrôle « 4 yeux » reste le même.
+- **Demander** (trésorier) : Cotisations → relevé de l'adhérent → encaissement → **Demander l'annulation**.
+  - Indiquez le motif.
+  - **Montant à annuler** : la somme saisie en trop. Laissez vide pour annuler tout l'encaissement.
+- **Décider** (administrateur ou contrôleur, jamais le demandeur) : **Valider l'annulation** ou **Refuser** avec un motif.
+- **À la validation** :
+  - la somme est retirée des échéances réglées **en dernier** ; les plus anciennes restent réglées ;
+  - une ligne de paiement réduite est remplacée par une ligne au montant maintenu, et l'ancienne ligne reste en base pour l'historique ;
+  - une sortie de trésorerie du **montant annulé exactement** est créée, puis contre-passée en comptabilité après « Poster la trésorerie » ;
+  - le reçu d'origine reste valable, avec le bandeau **« PARTIELLEMENT ANNULÉ »**, le détail et le montant maintenu.
+- **Relevé** : l'encaissement affiche le montant maintenu (« sur … encaissés ») et chaque annulation (montant, date, demandeur, décideur, motif).
+- **Plusieurs annulations** sont possibles sur le même encaissement, une à la fois. Si l'encaissement a changé entre la demande et la décision, la validation est refusée : refusez la demande et faites-en une nouvelle.
+- **Trop-perçu** : il ne peut pas naître au guichet, car un montant supérieur au reste à payer est refusé. Une somme saisie en trop se corrige par cette annulation partielle.
