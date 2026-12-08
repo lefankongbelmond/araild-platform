@@ -20,11 +20,11 @@ final class ProductCatalog
     public const PRODUCTS = [
         'mutuelle'   => ['MX-CONNECT MUTUELLE', 'Gestion complète de la mutuelle : adhérents, cotisations, prestations, finances, pilotage.', 'available'],
         'provider'   => ['MX-CONNECT PROVIDER', 'Espace des établissements de soins : vérification des droits, prises en charge, facturation.', 'available'],
-        'federation' => ['MX-CONNECT FEDERATION', 'Fédérations et réseaux mutualistes : affiliation des mutuelles, puis tableaux agrégés.', 'partial'],
-        'entreprise' => ['MX-CONNECT ENTREPRISE', 'Employeurs : contrats collectifs pour leurs salariés, dans la mutuelle de leur choix.', 'planned'],
-        'community'  => ['MX-CONNECT COMMUNITY', 'Réseau social : publications, groupes, projets, messagerie, adhésion en ligne.', 'available'],
-        'analytics'  => ['MX-CONNECT ANALYTICS', 'Indicateurs et consolidation : pilotage de chaque mutuelle et du réseau.', 'partial'],
-        'partners'   => ['MX-CONNECT PARTNERS', 'Partenaires commerciaux : clients apportés et commissions sur factures payées.', 'planned'],
+        'federation' => ['MX-CONNECT FEDERATION', 'Fédérations et réseaux mutualistes : affiliation des mutuelles, indicateurs agrégés avec seuil de confidentialité, missions de supervision.', 'available'],
+        'entreprise' => ['MX-CONNECT ENTREPRISE', 'Employeurs : contrats collectifs dans la mutuelle de leur choix, espace RH, appels de cotisation groupés, tableau de bord RH.', 'available'],
+        'community'  => ['MX-CONNECT COMMUNITY', 'Réseau social : publications, groupes, projets, événements, messagerie, adhésion en ligne, publication planifiée.', 'available'],
+        'analytics'  => ['MX-CONNECT ANALYTICS', 'Pilotage de chaque mutuelle, fidélisation, statistiques comparées du réseau, rapports mensuels par e-mail.', 'available'],
+        'partners'   => ['MX-CONNECT PARTNERS', 'Partenaires commerciaux : programme, contrat, prospects, commissions sur factures payées, campagnes.', 'available'],
     ];
 
     public const STATES = [

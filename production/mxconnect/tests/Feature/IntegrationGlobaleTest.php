@@ -1,0 +1,86 @@
+<?php
+
+/*
+ * Phase 7, lot I2 (2027-01-06) : garde-fous d'ensemble, rejoués à chaque livraison.
+ *  - toutes les vues Blade se compilent en PHP valide (une vue rarement ouverte peut casser sans qu'aucun test ne l'ouvre) ;
+ *  - tout le code PHP de app/, routes/, config/ et database/ est syntaxiquement valide ;
+ *  - chaque route a un nom unique (sinon « route:cache » échoue sur l'hébergement) ;
+ *  - chaque tâche planifiée appelle une commande qui existe ;
+ *  - les API (organisations, pages) et l'espace organisation n'ont aucune route non classée.
+ */
+
+use App\Support\OrganizationApi;
+use App\Support\PageApi;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
+
+function igParses(string $php): ?string
+{
+    try {
+        token_get_all($php, TOKEN_PARSE);
+
+        return null;
+    } catch (\ParseError $e) {
+        return $e->getMessage() . ' (ligne ' . $e->getLine() . ')';
+    }
+}
+
+it('compile toutes les vues Blade en PHP valide', function () {
+    $compiler = app('blade.compiler');
+    $bad = [];
+    $n = 0;
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'), FilesystemIterator::SKIP_DOTS)) as $f) {
+        if (! str_ends_with($f->getFilename(), '.blade.php')) {
+            continue;
+        }
+        $n++;
+        if ($err = igParses($compiler->compileString(file_get_contents($f->getPathname())))) {
+            $bad[] = str_replace(resource_path('views') . '/', '', $f->getPathname()) . ' : ' . $err;
+        }
+    }
+    expect($n)->toBeGreaterThan(300)->and($bad)->toBe([]);
+});
+
+it('n’a aucune erreur de syntaxe PHP dans le code de l’application', function () {
+    $bad = [];
+    foreach (['app', 'routes', 'config', 'database', 'bootstrap/app.php'] as $dir) {
+        $path = base_path($dir);
+        $files = is_file($path) ? [new SplFileInfo($path)] : new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $f) {
+            if (str_ends_with($f->getFilename(), '.php') && ($err = igParses(file_get_contents($f->getPathname())))) {
+                $bad[] = $f->getPathname() . ' : ' . $err;
+            }
+        }
+    }
+    expect($bad)->toBe([]);
+});
+
+it('ne donne jamais le même nom à deux routes et planifie seulement des commandes existantes', function () {
+    $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => $r->getName());
+    $dupes = $routes->countBy(fn ($r) => $r->getName())->filter(fn ($c) => $c > 1)->keys()->all();
+    expect($dupes)->toBe([]);
+
+    $known = array_keys(Artisan::all());
+    $missing = [];
+    foreach (app(Schedule::class)->events() as $e) {
+        if (preg_match("/artisan'?\\s+'?([a-z0-9:-]+)/i", (string) $e->command, $m) && ! in_array($m[1], $known, true)) {
+            $missing[] = $m[1];
+        }
+    }
+    expect(count(app(Schedule::class)->events()))->toBeGreaterThanOrEqual(12)->and($missing)->toBe([]);
+});
+
+it('classe toutes les routes des API et de l’espace organisation', function () {
+    $names = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => (string) $r->getName());
+    $orgApi = $names->filter(fn ($n) => str_starts_with($n, 'orgapi.') && $n !== 'orgapi.openapi')->values()->all();
+    expect(array_diff($orgApi, array_keys(OrganizationApi::ROUTES)))->toBe([]);
+    $pageApi = $names->filter(fn ($n) => str_starts_with($n, 'pageapi.') && $n !== 'pageapi.openapi')->values()->all();
+    expect(array_values(array_diff($pageApi, PageApi::ROUTES)))->toBe([]);
+    // Espace organisation : en dehors des pages de connexion (avant l'ouverture de l'espace), toute route est classée.
+    $entry = ['org.login', 'org.login.store', 'org.forgot', 'org.forgot.send', 'org.reset', 'org.reset.update', 'org.logout',
+        'org.password', 'org.password.update', 'org.mfa.enroll', 'org.mfa.confirm', 'org.mfa.challenge', 'org.mfa.verify'];
+    $unclassified = $names->filter(fn ($n) => str_starts_with($n, 'org.') && ! in_array($n, $entry, true)
+        && ! array_key_exists($n, \App\Support\OrganizationAccess::ROUTES))->values()->all();
+    expect($unclassified)->toBe([]);
+});

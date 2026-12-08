@@ -50,7 +50,7 @@ Route::middleware([
     // --- Connexion du personnel de la mutuelle (guard 'web', base tenant) ---
     Route::middleware('guest:web')->group(function () {
         Route::get('connexion', [AuthController::class, 'showLogin'])->name('tenant.login');
-        Route::post('connexion', [AuthController::class, 'login'])->middleware('throttle:5,1');
+        Route::post('connexion', [AuthController::class, 'login'])->middleware('throttle:space-login');
     });
     // Entrée depuis l'espace prestataire central (jeton à usage unique, 60 s) — 2026-11-16.
     Route::get('prestataire/entree/{token}', \App\Http\Controllers\Tenant\ProviderEntryController::class)

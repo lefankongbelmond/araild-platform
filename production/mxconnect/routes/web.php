@@ -81,7 +81,7 @@ Route::middleware('central.only')->group(function () {
         $auth = \App\Http\Controllers\Provider\AuthController::class;
         Route::middleware('guest:provider')->group(function () use ($auth) {
             Route::get('connexion', [$auth, 'showLogin'])->name('login');
-            Route::post('connexion', [$auth, 'login'])->name('login.store')->middleware('throttle:5,1');
+            Route::post('connexion', [$auth, 'login'])->name('login.store')->middleware('throttle:space-login');
             Route::get('inscription', [$auth, 'showRegister'])->name('register');
             Route::post('inscription', [$auth, 'register'])->name('register.store')->middleware('throttle:5,10');
             Route::get('mot-de-passe-oublie', [$auth, 'forgot'])->name('forgot');
@@ -139,7 +139,7 @@ Route::middleware('central.only')->prefix('espace-organisation')->name('org.')->
     $auth = \App\Http\Controllers\Organization\AuthController::class;
     Route::middleware('guest:org')->group(function () use ($auth) {
         Route::get('connexion', [$auth, 'showLogin'])->name('login');
-        Route::post('connexion', [$auth, 'login'])->name('login.store')->middleware('throttle:5,1');
+        Route::post('connexion', [$auth, 'login'])->name('login.store')->middleware('throttle:space-login');
         Route::get('mot-de-passe-oublie', [$auth, 'forgot'])->name('forgot');
         Route::post('mot-de-passe-oublie', [$auth, 'sendReset'])->name('forgot.send')->middleware('throttle:5,10');
         Route::get('reinitialiser/{token}', [$auth, 'showReset'])->name('reset');
@@ -243,7 +243,7 @@ Route::get('storage/{path}', function (string $path) {
 Route::middleware('guest:network')->group(function () {
     Route::get('reseau/connexion', [LoginController::class, 'show'])->name('network.login');
     Route::post('reseau/connexion', [LoginController::class, 'store'])
-        ->middleware('throttle:5,1');   // rate limit login attempts
+        ->middleware('throttle:space-login');   // limiteur nommé : par espace, adresse e-mail et IP (lot I2)
 });
 
 Route::middleware('auth:network')->group(function () {

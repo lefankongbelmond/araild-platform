@@ -82,6 +82,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('partner-apply', fn (Request $r) => Limit::perHour(5)->by('pa|' . $r->ip()));
         RateLimiter::for('provider-lookup', fn (Request $r) => Limit::perMinute(20)->by('pl|' . ($r->user('provider')?->id ?? $r->ip())));
         RateLimiter::for('social-report', fn (Request $r) => Limit::perHour(30)->by($who($r)));
+        // Lot I2 : connexions du personnel, du réseau, des établissements et des organisations. Avant : « throttle:5,1 »
+        // anonyme = UN compteur par IP pour TOUS ces espaces (plusieurs personnes d'un même bureau se bloquaient entre elles).
+        // Désormais : 5 essais/min par espace + adresse e-mail + IP, et 30/min par espace + IP.
+        RateLimiter::for('space-login', fn (Request $r) => [
+            Limit::perMinute(5)->by('login|' . $r->getHost() . '|' . $r->path() . '|' . mb_strtolower(trim((string) $r->input('email'))) . '|' . $r->ip()),
+            Limit::perMinute(30)->by('login-ip|' . $r->getHost() . '|' . $r->path() . '|' . $r->ip()),
+        ]);
         RateLimiter::for('accounts-export', fn (Request $r) => Limit::perHour(30)->by('net:' . ($r->user('network')?->id ?? $r->ip())));   // lot N2
         RateLimiter::for('push-test', fn (Request $r) => Limit::perHour(6)->by($who($r)));   // lot N1 : notification d'essai
         RateLimiter::for('social-contact', fn (Request $r) => Limit::perMinutes(10, 5)->by($who($r)));
