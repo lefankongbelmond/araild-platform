@@ -1,6 +1,6 @@
 # Guide : faire publier une mutuelle par Claude ou ChatGPT selon un planning
 
-Version 2027.01.05 (lot N3). Pour l'administrateur ou le community manager d'une mutuelle.
+Version 2027.01.07 (lots N3 et N4). Pour l'administrateur ou le community manager d'une mutuelle, et — depuis le lot N4 — pour les gestionnaires d'une **page créée par un membre** (association, organisation…) : voir le § 7.
 
 ## Le principe en une phrase
 
@@ -84,6 +84,22 @@ Vous pouvez aussi **programmer vous-même** une publication texte, dans le cadre
 - **Mutuelle suspendue** : rien n'est publié.
 - **Jeton « Publication directe » (sans relecture)** : possible seulement en cochant l'engagement de responsabilité. Déconseillé.
 - **Jamais de donnée médicale ni de nom d'adhérent** : c'est rappelé à l'assistant à chaque connexion, et à la personne qui valide.
+
+## 7. Pages créées par les membres (associations, organisations…) — lot N4
+
+Le fonctionnement est le même. Seuls l'endroit et quelques règles changent.
+
+- **Où** : réseau social → **Mes pages** → bouton **Planning** de la page (ou onglet **Planning** dans « Gérer la page »).
+- **Qui fait quoi** :
+  - programmer, corriger, valider ou refuser une proposition, annuler : tout gestionnaire de la page (créateur, administrateur, éditeur) ;
+  - créer ou révoquer un jeton : le créateur et les administrateurs de la page seulement.
+- **Gestionnaires prévenus** : quand un assistant propose une publication, les gestionnaires reçoivent une notification (au plus une par heure et par page).
+- **Responsable** : chaque publication est rattachée à la personne qui l'a programmée ou validée. Elle part à l'heure prévue **seulement si cette personne gère toujours la page**. Sinon, elle passe en « Échec », avec le motif.
+- **Jeton lié à son créateur** : il cesse de fonctionner dès que cette personne n'administre plus la page.
+- **Anti-spam**, avec les mêmes réglages que le reste du réseau (Super-admin → Réseau social → Réglages) :
+  - au plus N publications programmées par page et par jour de publication (20 par défaut) ;
+  - pas de lien dans les publications tant que le compte responsable est récent (3 jours par défaut).
+- **Pages des mutuelles** : leur planning reste dans le back-office (§ 1). Le planning des membres ne s'ouvre pas pour elles.
 
 ## 6. Pour l'équipe technique
 
