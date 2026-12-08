@@ -53,7 +53,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | PARTNERS (FR) — guide du partenaire | 1.0, à relire (31 p.) — sans texte de contrat, taux ni bonus (masqués sur les captures) : `partners/fr/` |
 | COMMUNITY (FR) — Livret 1 « Membres et adhérents » | 1.0, à relire (60 p.) : `community/fr/` |
 | COMMUNITY (FR) — Livret 2 « Pages et animation » | 1.0, à relire (44 p.) : `community/fr/` |
-| Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à rédiger |
+| Guide général de l'écosystème (présentation + comparatif + orientation) | 1.0, à relire (20 p.) : `general/fr/` |
+| Glossaire général, guide de formation des administrateurs | à rédiger |
 | Versions anglaises | après validation des versions françaises |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
