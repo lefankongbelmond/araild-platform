@@ -1,6 +1,6 @@
 # Guide : faire publier une mutuelle par Claude ou ChatGPT selon un planning
 
-Version 2027.01.08 (lots N3, N4 et N5). Pour l'administrateur ou le community manager d'une mutuelle, et — depuis le lot N4 — pour les gestionnaires d'une **page créée par un membre** (association, organisation…) : voir le § 7.
+Version 2027.01.09 (lots N3 à N6). Pour l'administrateur ou le community manager d'une mutuelle, et — depuis le lot N4 — pour les gestionnaires d'une **page créée par un membre** (association, organisation…) : voir le § 7.
 
 ## Le principe en une phrase
 
@@ -71,6 +71,21 @@ Ouvrez **Planning éditorial**, cadre **À valider** :
 Les publications rédigées par un assistant portent la mention discrète **« Rédigé avec l'aide de l'IA »**.
 
 Vous pouvez aussi **programmer vous-même** une publication texte, dans le cadre « Programmer une publication ».
+
+## 4 bis. Calendrier éditorial (lot N6)
+
+En haut du planning, un calendrier montre le mois entier.
+
+- **Chaque jour** porte des pastilles de couleur avec un nombre :
+  - orange : à valider ;
+  - bleu : programmée ;
+  - vert : publiée ;
+  - rouge : en échec ;
+  - gris : publiée directement, hors planning.
+- **Les flèches** passent au mois précédent ou suivant ; « Aujourd'hui » revient au mois en cours.
+- **Cliquer sur un jour** affiche ses publications, avec leur heure et les liens « Corriger », « Modifier » ou « Voir la publication ».
+- **« + Programmer ce jour »**, pour un jour qui n'est pas passé, ouvre le formulaire avec la date pré-remplie à 9 h.
+- Les publications refusées ou annulées n'apparaissent pas dans le calendrier : elles restent dans l'historique.
 
 ## 5. Règles et limites
 

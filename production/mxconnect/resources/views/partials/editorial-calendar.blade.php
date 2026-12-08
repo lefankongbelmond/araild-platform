@@ -21,7 +21,9 @@
   .mxcal{--mxcal-line:rgba(15,46,43,.10);font-size:14px}
   .mxcal__head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .mxcal__nav{display:flex;gap:6px;align-items:center}
+  .mxcal__arrow{display:inline-block}
   .mxcal__nav a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--mxcal-line);border-radius:999px;color:inherit;text-decoration:none;font-weight:600}
+  [dir=rtl] .mxcal__arrow{transform:scaleX(-1)}
   .mxcal__title{font-weight:700;font-size:16px;text-transform:capitalize}
   .mxcal__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .mxcal__dow{font-size:11px;font-weight:700;text-align:center;opacity:.6;text-transform:uppercase;padding:2px 0}
@@ -51,9 +53,9 @@
   <div class="mxcal__head">
     <span class="mxcal__title">{{ $first->translatedFormat('F Y') }}</span>
     <span class="mxcal__nav">
-      <a href="{{ $calUrl(['mois' => $prev]) }}#calendrier" aria-label="{{ __('Mois précédent') }}" rel="nofollow">‹</a>
+      <a href="{{ $calUrl(['mois' => $prev]) }}#calendrier" aria-label="{{ __('Mois précédent') }}" rel="nofollow"><span class="mxcal__arrow" aria-hidden="true">‹</span></a>
       <a href="{{ $calUrl([]) }}#calendrier">{{ __('Aujourd’hui') }}</a>
-      <a href="{{ $calUrl(['mois' => $next]) }}#calendrier" aria-label="{{ __('Mois suivant') }}" rel="nofollow">›</a>
+      <a href="{{ $calUrl(['mois' => $next]) }}#calendrier" aria-label="{{ __('Mois suivant') }}" rel="nofollow"><span class="mxcal__arrow" aria-hidden="true">›</span></a>
     </span>
   </div>
   <div class="mxcal__grid" role="grid" aria-label="{{ __('Calendrier éditorial') }}">
