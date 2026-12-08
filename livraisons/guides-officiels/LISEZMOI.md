@@ -47,7 +47,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | MUTUELLE — Livret 3 (FR) Prestations et prises en charge | 1.0, à relire (45 p.) |
 | MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | 1.0, à relire (44 p.) — guide MUTUELLE (FR) complet |
 | MUTUELLE — 4 livrets (EN) | après validation du français |
-| PROVIDER, FEDERATION, ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
+| PROVIDER (FR) — guide de l'établissement de soins | 1.0, à relire (46 p.) : `provider/fr/` |
+| FEDERATION, ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
@@ -64,3 +65,4 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 - **Journal d'audit** : la partie haute affiche les noms bruts (« updated », « User #1 »), la pagination est en anglais (« Showing 1 to 40 of 88 results ») et un accès à un séjour s'affiche « hospital_stay #2 ».
 - **Solvabilité** : le ratio S/P s'affiche avec un point (« 15.7% ») au lieu du format français.
 - **Bilan** : la note de bas de page dit « aucune écriture de clôture n'est passée par MX-CONNECT », ce qui n'est plus exact depuis la clôture d'exercice (Lot 12).
+- **Espace prestataire → Mutuelles → Convention et tarifs** : une formule du Catalogue des formules s'affiche « Taux de couverture : 0 % » (même cause que le calcul de quote-part) ; la date de début de convention s'affiche un jour plus tôt (« 31/12/2025 » pour une convention du 01/01/2026 : décalage de fuseau horaire probable) ; la page annonce « Les tarifs propres à votre établissement (avec historique) arrivent avec la phase 4 », phrase à retirer (fonction non prévue dans une version datée).
