@@ -17,6 +17,10 @@
     @if ($errors->any())<div class="mx-alert mx-alert--err" role="alert">@foreach ($errors->all() as $er)<div>{{ $er }}</div>@endforeach</div>@endif
   </section>
 
+  <section class="mx-card mx-card__pad">
+    @include('partials.editorial-calendar')
+  </section>
+
   @if ($newToken)
     <section class="mx-card mx-card__pad mx-stack" style="gap:8px;border:1px solid var(--mx-blue,#2E9E4F)">
       <b>{{ __('Votre jeton (affiché une seule fois) :') }}</b>
@@ -92,7 +96,7 @@
       @endif
       <div class="mx-grid-2">
         <div class="mx-field"><label class="mx-label" for="pl-at">{{ __('Date et heure de publication') }}</label>
-          <input class="mx-input" id="pl-at" type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}"></div>
+          <input class="mx-input" id="pl-at" type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? $prefill ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}"></div>
         @unless ($e)
           <div class="mx-field"><label class="mx-label" for="pl-vis">{{ __('Visibilité') }}</label>
             <select class="mx-select" id="pl-vis" name="visibility"><option value="public">{{ __('Public') }}</option><option value="followers">{{ __('Abonnés seulement') }}</option></select></div>

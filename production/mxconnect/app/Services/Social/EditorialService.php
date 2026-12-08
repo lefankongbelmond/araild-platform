@@ -42,6 +42,9 @@ class EditorialService
     public const API_PER_DAY = 10;          // propositions d'un assistant par page et par jour
     public const MAX_OPEN = 100;            // publications en attente (à valider + programmées) par page
     public const MAX_IMAGES = 4;            // lot N5 : photos par publication programmée
+    /** Lot N6 : statuts affichés dans le calendrier éditorial (libellés traduits à l'affichage). */
+    public const CALENDAR_STATUSES = ['proposed' => 'À valider', 'approved' => 'Programmée', 'published' => 'Publiée',
+        'failed' => 'Échec', 'outside' => 'Publiée hors planning'];
 
     public function __construct(private PostService $posts, private MediaService $media) {}
 
@@ -422,6 +425,78 @@ class EditorialService
         }
 
         return $done;
+    }
+
+    /**
+     * Lot N6 (2027-01-09) : calendrier éditorial d'un mois pour une page.
+     * Publications programmées (à valider, programmées, publiées, en échec) ET publications parues hors planning,
+     * rangées par jour (fuseau de l'application). Les refusées et annulées n'y figurent pas.
+     *
+     * @return array{month: Carbon, days: array<string, array<int, array{time:string,status:string,body:string,photos:int,id:?int,post_id:?int}>>, counts: array<string,int>}
+     */
+    public function calendar(Mutual $page, Carbon $month): array
+    {
+        $from = $month->copy()->startOfMonth()->startOfDay();
+        $to = $month->copy()->endOfMonth()->endOfDay();
+        $days = [];
+        $counts = ['proposed' => 0, 'approved' => 0, 'published' => 0, 'failed' => 0, 'outside' => 0];
+        $planned = ScheduledPost::where('mutual_id', $page->id)->whereIn('status', ['proposed', 'approved', 'publishing', 'published', 'failed'])
+            ->whereBetween('publish_at', [$from, $to])->orderBy('publish_at')
+            ->when(self::mediaReady(), fn ($q) => $q->withCount('media'))->get();
+        foreach ($planned as $sp) {
+            $status = $sp->status === 'publishing' ? 'approved' : $sp->status;
+            $counts[$status]++;
+            $days[$sp->publish_at->toDateString()][] = ['time' => $sp->publish_at->format('H:i'), 'status' => $status,
+                'body' => Str::limit((string) $sp->body, 140), 'photos' => (int) ($sp->media_count ?? 0), 'id' => $sp->id, 'post_id' => $sp->post_id];
+        }
+        $fromPlan = $planned->pluck('post_id')->filter()->all();
+        $outside = Post::where('mutual_id', $page->id)->where('status', 'published')->whereNull('group_id')
+            ->whereBetween('published_at', [$from, $to])->whereNotIn('id', $fromPlan ?: [0])
+            ->orderBy('published_at')->limit(300)->get(['id', 'body', 'published_at']);
+        foreach ($outside as $p) {
+            $counts['outside']++;
+            $days[$p->published_at->toDateString()][] = ['time' => $p->published_at->format('H:i'), 'status' => 'outside',
+                'body' => Str::limit((string) $p->body, 140), 'photos' => 0, 'id' => null, 'post_id' => $p->id];
+        }
+        foreach ($days as &$list) {
+            usort($list, fn ($a, $b) => strcmp($a['time'], $b['time']));
+        }
+        unset($list);
+        ksort($days);
+
+        return ['month' => $from, 'days' => $days, 'counts' => $counts];
+    }
+
+    /** Date proposée dans le formulaire quand on choisit un jour du calendrier (9 h, ou dans l'heure si 9 h est passée). */
+    public static function prefillFor(?string $day): ?string
+    {
+        if (! $day || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+            return null;
+        }
+        try {
+            $at = Carbon::createFromFormat('Y-m-d H:i', $day . ' 09:00', config('app.timezone'));
+        } catch (\Throwable) {
+            return null;
+        }
+        if ($at->copy()->endOfDay()->isPast() || $at->gt(now()->addDays(self::MAX_AHEAD_DAYS))) {
+            return null;
+        }
+
+        return ($at->isPast() ? now()->addHour()->startOfHour() : $at)->format('Y-m-d\TH:i');
+    }
+
+    /** Mois demandé (« AAAA-MM »), borné à ± 24 mois autour d'aujourd'hui ; sinon le mois en cours. */
+    public static function monthFrom(?string $value): Carbon
+    {
+        $now = now()->startOfMonth();
+        if ($value && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value)) {
+            $m = Carbon::createFromFormat('Y-m-d', $value . '-01', config('app.timezone'))->startOfMonth();
+            if ($m->between($now->copy()->subMonths(24), $now->copy()->addMonths(24))) {
+                return $m;
+            }
+        }
+
+        return $now;
     }
 
     /** Résumé d'une publication programmée pour l'API (jamais d'information sur les personnes). */

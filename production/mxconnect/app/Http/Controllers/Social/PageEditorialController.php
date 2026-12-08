@@ -44,6 +44,11 @@ class PageEditorialController extends SocialController
             'newToken' => $canTokens ? session('page_token') : null,
             'base' => \App\Support\PageApi::base(),
             'dailyLimit' => \App\Services\Social\SpamGuard::setting('spam_posts_per_day'),
+            // Lot N6 : calendrier du mois.
+            'cal' => $this->svc->calendar($page, EditorialService::monthFrom($request->query('mois'))),
+            'calUrl' => fn (array $q) => route('social.manage.planning', ['slug' => $page->slug] + $q),
+            'selected' => is_string($request->query('jour')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('jour')) ? $request->query('jour') : null,
+            'prefill' => EditorialService::prefillFor($request->query('date')),
         ]);
     }
 

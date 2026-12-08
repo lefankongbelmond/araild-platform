@@ -13,6 +13,7 @@ class TranslatableLabels
     /** Listes du réseau social et du portail adhérent (M2). */
     public const LISTS = [
         [\App\Support\JsTranslations::class, 'SOCIAL'],   // textes du JavaScript du réseau (M2b)
+        [\App\Services\Social\EditorialService::class, 'CALENDAR_STATUSES'],   // calendrier éditorial (N6)
         // Back-office des mutuelles (M3a, 2026-11-30)
         [\App\Support\TenantNav::class, 'ROLE_LABELS'], [\App\Support\TenantNav::class, 'ROLE_DESCRIPTIONS'],
         [\App\Support\CatalogLabels::class, 'STATUSES'], [\App\Models\Tenant\ProviderConvention::class, 'TYPES'],

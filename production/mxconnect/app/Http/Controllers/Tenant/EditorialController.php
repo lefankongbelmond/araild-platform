@@ -32,6 +32,11 @@ class EditorialController extends Controller
             'edit' => $request->integer('modifier') ? $this->find($request->integer('modifier')) : null,
             'newToken' => session('page_token'),
             'base' => \App\Support\PageApi::base(),
+            // Lot N6 : calendrier du mois.
+            'cal' => $this->svc->calendar($page, EditorialService::monthFrom($request->query('mois'))),
+            'calUrl' => fn (array $q) => route('social-presence.planning', $q),
+            'selected' => is_string($request->query('jour')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('jour')) ? $request->query('jour') : null,
+            'prefill' => EditorialService::prefillFor($request->query('date')),
         ]);
     }
 

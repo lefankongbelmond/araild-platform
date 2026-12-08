@@ -28,6 +28,10 @@
     </div>
   @endif
 
+  <x-tenant.panel class="mt-6" :title="__('Calendrier éditorial')" icon="history">
+    <div class="px-5 pb-5 sm:px-6">@include('partials.editorial-calendar')</div>
+  </x-tenant.panel>
+
   <div class="mt-6 grid gap-6 lg:grid-cols-2">
     <x-tenant.panel :title="__('À valider (:count)', ['count' => $proposed->count()])" icon="inbox">
       @if ($proposed->isEmpty())
@@ -91,7 +95,7 @@
           <label class="block text-sm font-medium">{{ __('Photos (facultatif, :n au plus)', ['n' => $E::MAX_IMAGES]) }}<input type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="{{ $f }}"></label>
           <p class="text-xs text-ink/55">{{ __('Jamais de patient, de soin, d’ordonnance ni de visage sans accord. Les photos sont réduites et leurs métadonnées (dont la position GPS) retirées.') }}</p>
         @endif
-        <label class="block text-sm font-medium">{{ __('Date et heure de publication') }}<input type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}" class="{{ $f }}"></label>
+        <label class="block text-sm font-medium">{{ __('Date et heure de publication') }}<input type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? $prefill ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}" class="{{ $f }}"></label>
         @unless ($e)
           <label class="block text-sm font-medium">{{ __('Visibilité') }}<select name="visibility" class="{{ $f }}"><option value="public">{{ __('Public') }}</option><option value="followers">{{ __('Abonnés seulement') }}</option></select></label>
         @endunless
