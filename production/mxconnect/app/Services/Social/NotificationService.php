@@ -38,6 +38,8 @@ class NotificationService
             'title' => Str::limit($title, 185), 'body' => $body ? Str::limit($body, 270) : null,
             'url' => $url ? Str::limit($this->relative($url), 295, '') : null,
         ]);
+        // Lot N1 : prévenir les appareils du destinataire (notification sur l'écran + pastille de l'icône).
+        app(PushService::class)->mark((int) $id);
 
         if (in_array($type, self::EMAIL_TYPES, true)) {
             if ($acc?->email && $acc->email_notifications) {

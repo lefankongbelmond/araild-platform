@@ -80,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('partner-apply', fn (Request $r) => Limit::perHour(5)->by('pa|' . $r->ip()));
         RateLimiter::for('provider-lookup', fn (Request $r) => Limit::perMinute(20)->by('pl|' . ($r->user('provider')?->id ?? $r->ip())));
         RateLimiter::for('social-report', fn (Request $r) => Limit::perHour(30)->by($who($r)));
+        RateLimiter::for('push-test', fn (Request $r) => Limit::perHour(6)->by($who($r)));   // lot N1 : notification d'essai
         RateLimiter::for('social-contact', fn (Request $r) => Limit::perMinutes(10, 5)->by($who($r)));
         RateLimiter::for('social-auth', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('social-register', fn (Request $r) => Limit::perMinutes(10, 6)->by($r->ip()));

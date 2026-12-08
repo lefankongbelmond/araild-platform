@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  MX-CONNECT (bêta) : Trusted Web Activity. Une seule permission : INTERNET.
-  Pas de caméra, micro, localisation, contacts ni notifications système : ce que le site
-  demande (photo d'une publication, par ex.) passe par le sélecteur de fichiers du navigateur.
+  MX-CONNECT (bêta) : Trusted Web Activity. Permissions : INTERNET et, depuis le lot N1 (2027.01.03),
+  POST_NOTIFICATIONS (Android 13+) — demandée seulement quand la personne active les notifications
+  dans Paramètres → Notifications sur vos appareils. Pas de caméra, micro, localisation ni contacts :
+  ce que le site demande (photo d'une publication, par ex.) passe par le sélecteur de fichiers du navigateur.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -69,6 +71,25 @@
                 <data android:scheme="https" android:host="@string/host_name" />
             </intent-filter>
         </activity>
+
+        <!-- Lot N1 : notifications « push » du site affichées AU NOM de l'application (délégation TWA),
+             avec sa petite icône ; la pastille de l'icône suit les notifications affichées. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:exported="false" />
+
+        <service
+            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:enabled="true"
+            android:exported="true">
+            <meta-data
+                android:name="android.support.customtabs.trusted.SMALL_ICON"
+                android:resource="@drawable/ic_notification" />
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- Partage de l'image de démarrage avec le navigateur (exigé par la bibliothèque TWA). -->
         <provider

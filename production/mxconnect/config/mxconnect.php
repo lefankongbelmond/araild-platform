@@ -33,7 +33,7 @@ return [
     'contact_email' => env('MXCONNECT_CONTACT_EMAIL'),
 
     // Version des fichiers CSS/JS (force le rechargement après une mise à jour).
-    'asset_version' => '2027.01.02',
+    'asset_version' => '2027.01.03',
 
     // Réseau social : médias téléversés
     'social' => [
@@ -118,6 +118,10 @@ return [
     'payment_initiation_ttl_minutes' => 30,
     // Faux serveur CamPay pour la copie locale (pris en compte seulement si APP_ENV=local). Jamais en production.
     'campay_test_base_url' => env('CAMPAY_TEST_BASE_URL'),
+
+    // Lot N1 (2027.01.03) : notifications « push » du réseau social sur les appareils (Web Push, clés VAPID
+    // créées automatiquement). Mettre MX_PUSH_ENABLED=false dans .env pour tout arrêter sans rien désinstaller.
+    'push_enabled' => env('MX_PUSH_ENABLED', true),
 
     // --- SYSCOHADA accounting (Module 10) ---
     'accounting' => [

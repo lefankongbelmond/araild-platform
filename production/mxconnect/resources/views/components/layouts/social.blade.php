@@ -32,7 +32,7 @@
   $legalPending = $viewer ? app(\App\Services\Social\LegalService::class)->pendingFor($viewer)->count() : 0;
 @endphp
 <!DOCTYPE html>
-<html {!! \App\Support\Locales::htmlAttributes() !!} data-app="social" data-app-endpoint="/applications/evenement">
+<html {!! \App\Support\Locales::htmlAttributes() !!} data-app="social" data-app-endpoint="/applications/evenement"@if($viewer) data-unread="{{ $unreadNotif }}"@endif>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -242,6 +242,11 @@
   <script src="/js/mx-appcenter.js?v={{ config('mxconnect.asset_version') }}" defer></script>
   <script>document.addEventListener('DOMContentLoaded', function () { if (window.MXApp) MXApp.launch('social', '/applications/evenement'); });</script>
   <script src="/js/mx-social-plus.js?v={{ config('mxconnect.asset_version') }}" defer></script>
+  @if ($viewer)
+    {{-- Lot N1 : notifications sur l'appareil + pastille de l'icône (rien n'est demandé sans un clic). --}}
+    @if ($mxPush = \App\Services\Social\PushService::clientConfig())<script type="application/json" id="mx-push">{!! json_encode($mxPush, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endif
+    <script src="/js/mx-push.js?v={{ config('mxconnect.asset_version') }}" defer></script>
+  @endif
   {{ $scripts ?? '' }}
 </body>
 </html>

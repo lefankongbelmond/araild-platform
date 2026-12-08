@@ -93,7 +93,13 @@ GitHub : il s’ouvrira avec la barre d’adresse, sauf si son empreinte est ajo
 
 ## 6. Limites connues (bêta)
 
-- Pas de notifications système (push) : les notifications restent dans l’application et par e-mail.
+- **Notifications (depuis 0.2.0-beta, VERSION site 2027.01.03)** : les notifications du réseau social
+  s’affichent AU NOM de l’application (délégation TWA, petite icône cloche `ic_notification`) une fois
+  activées par la personne dans Paramètres → Notifications sur vos appareils ; Android 13+ affiche alors
+  la demande d’autorisation du système (permission `POST_NOTIFICATIONS`). Le lanceur affiche un point
+  ou un nombre sur l’icône selon le modèle de téléphone (Android ne permet pas au site de choisir ce
+  nombre). **Il faut réinstaller l’APK 0.2.0-beta** : la version 0.1.0 n’a pas la délégation (les
+  notifications y apparaîtraient au nom de Chrome).
 - Pas de mode hors ligne : page « hors ligne » si le réseau coupe.
 - Connexion Google non proposée (n’existe pas sur le site).
 - Les conditions d’utilisation sont un **modèle à faire valider** : non publiées tant que

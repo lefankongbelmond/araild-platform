@@ -80,10 +80,56 @@
         <label class="mx-check"><input type="checkbox" name="email_notifications" value="1" @checked(old('email_notifications', $account->email_notifications ?? true))> {{ __('Recevoir par e-mail les messages des mutuelles, l’avancement de mes demandes d’adhésion et mes admissions dans les groupes') }}</label>
         @unless ($account->email)<p class="mx-help">{{ __('Ajoutez une adresse e-mail dans la section Compte pour recevoir ces e-mails.') }}</p>@endunless
       </fieldset>
-      <p class="mx-help">{{ __('Les notifications dans l’application restent toujours visibles dans Notifications.') }}</p>
+      <p class="mx-help">{{ __('Les notifications dans l’application restent toujours visibles dans Notifications.') }} <a href="#appareils">{{ __('Recevoir aussi les notifications sur l’écran de cet appareil') }}</a></p>
       <div><button class="mx-btn mx-btn--primary">{{ __('Enregistrer') }}</button></div>
     </section>
   </form>
+
+  {{-- Lot N1 (2027.01.03) : notifications « push » sur les appareils. Le navigateur ne demande l'autorisation qu'au clic. --}}
+  @php $pushDevices = \Illuminate\Support\Facades\Schema::connection('central')->hasTable('push_subscriptions')
+        ? \App\Models\Social\PushSubscription::where('public_account_id', $account->id)->orderByDesc('updated_at')->get() : collect(); @endphp
+  <section class="mx-card mx-card__pad mx-stack" id="appareils" style="{{ $anchor }};margin-top:14px">
+    <h2 class="mx-card__title">{{ __('Notifications sur vos appareils') }}</h2>
+    @if (! \App\Services\Social\PushService::clientConfig())
+      <p class="mx-small mx-muted">{{ __('Les notifications sur les appareils ne sont pas disponibles pour le moment.') }}</p>
+    @else
+      <p class="mx-small">{{ __('Recevez vos notifications sur l’écran du téléphone ou de l’ordinateur, même quand MX-CONNECT est fermé. Sur l’application installée, le nombre de notifications non lues s’affiche aussi sur l’icône.') }}</p>
+      <div data-push hidden class="mx-stack" style="display:none">
+        <div data-push-msg hidden role="status"></div>
+        <div data-push-state="off" hidden class="mx-stack" style="display:none">
+          <p class="mx-small"><b>{{ __('Cet appareil :') }}</b> {{ __('notifications désactivées.') }}</p>
+          <div><button type="button" class="mx-btn mx-btn--primary" data-push-enable data-error="{{ __('Activation impossible sur cet appareil.') }}">{{ __('Activer les notifications sur cet appareil') }}</button></div>
+        </div>
+        <div data-push-state="on" hidden class="mx-stack" style="display:none">
+          <p class="mx-small"><b>{{ __('Cet appareil :') }}</b> {{ __('notifications activées.') }}</p>
+          <div><button type="button" class="mx-btn mx-btn--ghost" data-push-disable data-error="{{ __('Désactivation impossible pour le moment.') }}">{{ __('Désactiver sur cet appareil') }}</button></div>
+        </div>
+        <p data-push-state="denied" hidden class="mx-help">{{ __('Les notifications sont bloquées pour ce site dans le navigateur. Pour les autoriser : touchez le cadenas à gauche de l’adresse (ou « Paramètres du site »), choisissez Notifications → Autoriser, puis rechargez la page.') }}</p>
+        <p data-push-state="ios" hidden class="mx-help">{{ __('Sur iPhone et iPad (iOS 16.4 ou plus récent), installez d’abord MX-CONNECT sur l’écran d’accueil : bouton Partager de Safari, puis « Sur l’écran d’accueil ». Ouvrez ensuite MX-CONNECT depuis son icône et revenez ici.') }}</p>
+        <p data-push-state="unsupported" hidden class="mx-help">{{ __('Ce navigateur ne permet pas les notifications. Essayez Chrome, Edge, Firefox ou Samsung Internet à jour, ou installez l’application.') }}</p>
+      </div>
+      <noscript><p class="mx-help">{{ __('Activez JavaScript pour recevoir les notifications sur cet appareil.') }}</p></noscript>
+      <p class="mx-help">{{ __('Le texte d’une notification peut apparaître sur l’écran verrouillé. Sur un appareil partagé, choisissez « Masquer le texte » : seul le nombre de nouvelles notifications s’affichera.') }}</p>
+      @if ($pushDevices->isNotEmpty())
+        <h3 class="mx-label">{{ __('Appareils qui reçoivent vos notifications') }}</h3>
+        <ul class="mx-stack" style="list-style:none;padding:0;margin:0">
+          @foreach ($pushDevices as $d)
+            <li style="border-top:1px solid var(--mx-border);padding-top:8px">
+              <div class="mx-row mx-row--wrap mx-between">
+                <span><b class="mx-small">{{ $d->device ?: __('Appareil') }}</b>
+                  <span class="mx-xs mx-muted" style="display:block">{{ __('Activé le :date', ['date' => $d->created_at->translatedFormat('d M Y')]) }} · {{ $d->show_preview ? __('texte affiché') : __('texte masqué') }}@if ($d->last_sent_at) · {{ __('dernier envoi :when', ['when' => $d->last_sent_at->diffForHumans()]) }}@endif</span></span>
+                <span class="mx-row mx-row--wrap" style="gap:6px">
+                  <form method="POST" action="{{ route('social.push.preview', $d->id) }}">@csrf<input type="hidden" name="show_preview" value="{{ $d->show_preview ? 0 : 1 }}"><button class="mx-btn mx-btn--ghost mx-btn--sm">{{ $d->show_preview ? __('Masquer le texte') : __('Afficher le texte') }}</button></form>
+                  <form method="POST" action="{{ route('social.push.remove', $d->id) }}">@csrf<button class="mx-btn mx-btn--ghost mx-btn--sm">{{ __('Retirer') }}</button></form>
+                </span>
+              </div>
+            </li>
+          @endforeach
+        </ul>
+        <form method="POST" action="{{ route('social.push.test') }}">@csrf<button class="mx-btn mx-btn--ghost mx-btn--sm">{{ __('Envoyer une notification d’essai') }}</button></form>
+      @endif
+    @endif
+  </section>
 
   <form class="mx-card mx-card__pad mx-stack" method="POST" action="{{ route('social.password') }}" id="securite" style="{{ $anchor }};margin-top:14px">
     @csrf

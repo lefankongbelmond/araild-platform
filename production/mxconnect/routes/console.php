@@ -31,3 +31,5 @@ Schedule::command('reports:monthly')->hourly();
 Schedule::command('payments:campay-sync')->everyFiveMinutes()->withoutOverlapping(10);
 // Commissions des partenaires sur les factures payées (lot PA3, idempotent).
 Schedule::command('partners:commissions')->hourly()->withoutOverlapping(30);
+// Notifications « push » restées en attente (lot N1) : la plupart partent dès la fin de la requête.
+Schedule::command('social:push')->everyMinute()->withoutOverlapping(5);

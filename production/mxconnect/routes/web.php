@@ -548,6 +548,12 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
         Route::get('notifications', [Social\NotificationController::class, 'index'])->name('notifications');
         Route::get('notifications/{notification}', [Social\NotificationController::class, 'open'])->name('notifications.open')->whereNumber('notification');
         Route::post('notifications/tout-lire', [Social\NotificationController::class, 'readAll'])->name('notifications.read');
+        // Lot N1 (2027.01.03) : notifications « push » sur les appareils (écran + pastille de l'icône).
+        Route::post('compte/notifications/appareils', [Social\PushController::class, 'subscribe'])->name('push.subscribe')->middleware('throttle:social-publish');
+        Route::post('compte/notifications/appareils/retirer', [Social\PushController::class, 'unsubscribe'])->name('push.unsubscribe')->middleware('throttle:social-publish');
+        Route::post('compte/notifications/essai', [Social\PushController::class, 'test'])->name('push.test')->middleware('throttle:push-test');
+        Route::post('compte/notifications/appareils/{device}/apercu', [Social\PushController::class, 'preview'])->name('push.preview')->whereNumber('device');
+        Route::post('compte/notifications/appareils/{device}/supprimer', [Social\PushController::class, 'remove'])->name('push.remove')->whereNumber('device');
 
         // Pages créées par les membres
         Route::get('pages', [Social\OrgPageController::class, 'mine'])->name('pages.mine');

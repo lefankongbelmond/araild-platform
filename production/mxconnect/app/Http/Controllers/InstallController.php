@@ -423,6 +423,10 @@ class InstallController extends Controller
         $c[] = ['Envoi de fichiers (documents PDF)', $upload >= $need,
             'upload_max_filesize ' . ini_get('upload_max_filesize') . ' · post_max_size ' . ini_get('post_max_size')
             . ($upload >= $need ? '' : ' — augmenter à ' . round($need / 1048576) . 'M ou plus dans le panneau (Configuration PHP)')];
+        // Lot N1 : notifications « push » (clés EC P-256, échange de clés, AES-128-GCM).
+        $push = \App\Services\Social\WebPush::supported();
+        $c[] = ['Notifications push (OpenSSL EC)', $push, $push ? 'disponibles' . (config('mxconnect.push_enabled', true) ? '' : ' — arrêtées par MX_PUSH_ENABLED=false')
+            : 'OpenSSL sans courbes elliptiques : les notifications restent dans l’application et par e-mail'];
         $c[] = ['Clé APP_KEY', filled(config('app.key')), filled(config('app.key')) ? 'définie' : 'à générer (bouton ci-dessous)'];
         $c[] = ['APP_DEBUG désactivé', ! config('app.debug'), config('app.debug') ? 'mettre APP_DEBUG=false en production' : 'OK'];
         foreach ([storage_path(), storage_path('framework/cache'), storage_path('framework/sessions'), storage_path('framework/views'), storage_path('logs'), base_path('bootstrap/cache')] as $dir) {
