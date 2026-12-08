@@ -10,7 +10,7 @@ Livrable de référence : `mxconnect-maj-20270106.zip` (cumulatif). Déploiement
   - les mêmes règles : isolement des données de chaque mutuelle, aucune donnée médicale hors des espaces habilités, aucun faux chiffre, aucune fonction simulée.
 - **Les 7 produits sont utilisables.** Deux réserves seulement, qui dépendent de vos décisions : les cartes géographiques (décision n° 6) et les données médicales du portail prestataire, CIM-10 et examens (décision n° 5).
 - **Qualité vérifiée** :
-  - {{PEST}} ;
+  - 295 tests automatiques Pest : 294 réussis, 1 mesure de charge lancée sur demande (réussie aussi) ;
   - balayage navigateur de tous les espaces : 184 pages et 251 affichages, aucune erreur serveur, aucun débordement horizontal, aucune erreur JavaScript ;
   - mesure de charge sur une mutuelle de 10 000 adhérents : toutes les pages répondent, la plus lente (pilotage de l'année) en 3 secondes environ sur la machine de test.
 - **Avant la mise en service publique** :
@@ -53,7 +53,12 @@ Le socle commun (lots S1 à S4) comprend :
 ## 4. Tests et mesures du lot I2
 
 ### 4.1 Tests automatiques
-{{PEST_DETAIL}}
+- **Suite complète : 294 tests réussis, 94 739 vérifications, 0 échec** (5 min 40 s). Le 295e test, la mesure de charge, est ignoré par défaut et lancé sur demande (§ 4.3).
+- **Rejoués en mode « tables préfixées »** (comme sur LWS) : les tests du lot et un échantillon de tests des mutuelles (19 tests, 444 vérifications, 0 échec), en plus des rejeux faits à chaque lot.
+- **Nouveaux tests du lot** :
+  - `IntegrationGlobaleTest` (5) : compilation de toutes les vues Blade (plus de 380), syntaxe de tout le code PHP, noms de routes uniques, tâches planifiées liées à des commandes existantes, routes des API et de l'espace organisation toutes classées, icônes des menus des quatre espaces ;
+  - `CloisonnementSecuriteTest` (3) : matrice 4 × 4 des espaces (12 refus), jetons d'organisation et de page non interchangeables, en-têtes de sécurité, exceptions CSRF limitées à 3 adresses, connexions toutes limitées et compteur par espace ;
+  - `ChargeVolumineuseTest` (1, sur demande).
 
 ### 4.2 Balayage navigateur de tous les espaces
 Copie fidèle du site LWS (Apache, PHP 8.4, MariaDB 11.8), Chromium. Un script se connecte à chaque espace avec un vrai compte (double authentification comprise), relève **tous les liens de ses menus** et ouvre chaque page.

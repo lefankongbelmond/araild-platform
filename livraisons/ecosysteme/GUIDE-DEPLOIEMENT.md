@@ -119,5 +119,5 @@ Cocher chaque ligne. En cas d'écart, voir le LISEZMOI du lot indiqué.
 `devtools/copie-lws/` reproduit l'hébergement LWS : Apache, `RewriteBase /`, PHP 8.4, fonctions système désactivées. Voir son LISEZMOI.
 
 Suites à rejouer avant chaque livraison :
-- `vendor/bin/pest` (288 tests au 06/01/2027), puis `MX_TEST_STORAGE=prefix vendor/bin/pest` pour les tests en tables préfixées ;
+- `vendor/bin/pest` (295 tests au 06/01/2027, dont la mesure de charge lancée seulement avec `MX_LOAD_TEST=1`), puis `MX_TEST_STORAGE=prefix vendor/bin/pest` pour les tests en tables préfixées ;
 - `php artisan view:cache && php artisan route:cache && php artisan config:cache` doivent réussir. Le test `IntegrationGlobaleTest` les surveille aussi.
