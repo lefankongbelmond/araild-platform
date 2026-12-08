@@ -51,7 +51,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | FEDERATION (FR) — guide de la fédération | 1.0, à relire (38 p.) : `federation/fr/` |
 | ENTREPRISE (FR) — guide de l'entreprise | 1.0, à relire (35 p.) : `entreprise/fr/` |
 | PARTNERS (FR) — guide du partenaire | 1.0, à relire (31 p.) — sans texte de contrat, taux ni bonus (masqués sur les captures) : `partners/fr/` |
-| COMMUNITY | à rédiger |
+| COMMUNITY (FR) — Livret 1 « Membres et adhérents » | 1.0, à relire (60 p.) : `community/fr/` |
+| COMMUNITY (FR) — Livret 2 « Pages et animation » | à rédiger |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
