@@ -55,7 +55,7 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | COMMUNITY (FR) — Livret 2 « Pages et animation » | 1.0, à relire (47 p.) : `community/fr/` |
 | Guide général de l'écosystème (présentation + comparatif + orientation) | 1.0, à relire (23 p.) : `general/fr/` |
 | Glossaire général (7 produits, références numérotées) — aussi repris à la fin de chaque guide (`commun/fr/glossaire.md`) | 1.0, à relire (11 p.) : `general/fr/MX-CONNECT-Glossaire-general-FR` |
-| Guide de formation des administrateurs | à rédiger |
+| Guide de formation des administrateurs (10 modules sur 5 jours en groupes de trois, modules complémentaires établissement/organisation/communication, questionnaire et grille) | 1.0, à relire (38 p.) : `formation/fr/MX-CONNECT-Formation-administrateurs-FR` |
 | Versions anglaises | après validation des versions françaises |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)

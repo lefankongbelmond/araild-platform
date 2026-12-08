@@ -233,6 +233,7 @@ Un module non inclus reste **consultable** mais ne permet pas de saisir ; un abo
 | MX-CONNECT COMMUNITY — Livret 1 : membres et adhérents | Grand public, adhérents | 63 |
 | MX-CONNECT COMMUNITY — Livret 2 : pages et animation | Gestionnaires de pages | 47 |
 | Glossaire général de l'écosystème | Tous | 11 |
+| Guide de formation des administrateurs | Formateurs, administrateurs | 38 |
 
 Le glossaire figure aussi à la fin de chaque guide. Chaque document existe en **Word** (modifiable) et en **PDF** (imprimable). Les versions anglaises suivront.
 
