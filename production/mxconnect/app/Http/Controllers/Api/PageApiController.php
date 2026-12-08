@@ -39,7 +39,8 @@ class PageApiController extends Controller
     {
         try {
             $sp = $this->svc->schedule($this->page($request), ['body' => $request->input('body'), 'publish_at' => $request->input('publish_at'),
-                'visibility' => $request->input('visibility'), 'ai_assisted' => true], 'api', $this->token($request), $this->token($request)->name);
+                'visibility' => $request->input('visibility'), 'ai_assisted' => true, 'image_urls' => $this->urls($request->input('image_urls'))],
+                'api', $this->token($request), $this->token($request)->name);
         } catch (EditorialRefusal $e) {
             return PageApiAuth::error('refused', $e->getMessage(), 422);
         }
@@ -140,7 +141,7 @@ class PageApiController extends Controller
             'informations_page' => $this->pageInfo($request),
             'lister_planning' => ['publications' => $this->list($request, (string) ($a['statut'] ?? ''))],
             'planifier_publication' => EditorialService::present($this->svc->schedule($page, ['body' => $a['texte'] ?? '', 'publish_at' => $a['date_heure'] ?? null,
-                'visibility' => $a['visibilite'] ?? 'public', 'ai_assisted' => true], 'api', $token, $token->name)),
+                'visibility' => $a['visibilite'] ?? 'public', 'ai_assisted' => true, 'image_urls' => $this->urls($a['images'] ?? null)], 'api', $token, $token->name)),
             'annuler_publication' => (function () use ($page, $token, $a) {
                 $sp = ScheduledPost::where('mutual_id', $page->id)->find((int) ($a['id'] ?? 0));
                 if (! $sp) {
@@ -153,6 +154,16 @@ class PageApiController extends Controller
         };
     }
 
+    /** Adresses de photos proposées par l'assistant : une liste de chaînes, sinon rien (le service contrôle le nombre). */
+    private function urls(mixed $v): array
+    {
+        if (is_string($v)) {
+            $v = [$v];
+        }
+
+        return is_array($v) ? array_values(array_filter($v, 'is_string')) : [];
+    }
+
     private function pageInfo(Request $request): array
     {
         $page = $this->page($request);
@@ -161,6 +172,7 @@ class PageApiController extends Controller
         $member = EditorialService::isMemberPage($page);
         $rules = ['Aucune donnée médicale ni information sur la santé d’une personne.', 'Aucun nom d’adhérent.',
             'Au plus ' . EditorialService::MAX_BODY . ' caractères.', 'Au plus ' . EditorialService::API_PER_DAY . ' propositions par jour.',
+            'Au plus ' . EditorialService::MAX_IMAGES . ' photos par publication : adresses https publiques d’images JPEG, PNG, WebP ou GIF de 5 Mo au plus ; jamais de patient, de soin ni de document médical.',
             'Date au moins ' . EditorialService::MIN_LEAD_MINUTES . ' minutes dans le futur, au plus ' . EditorialService::MAX_AHEAD_DAYS . ' jours.'];
         if ($member && ($limit = \App\Services\Social\SpamGuard::setting('spam_posts_per_day')) > 0) {
             $rules[] = 'Au plus ' . $limit . ' publications programmées par jour de publication pour cette page.';

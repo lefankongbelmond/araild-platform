@@ -33,23 +33,26 @@ class PostService
             throw new \InvalidArgumentException('Une publication doit avoir un auteur.');
         }
         $max = config('mxconnect.social.max_images', 6);
-        if (count($images) > $max) {
+        // Lot N5 : photos déjà ré-encodées et rangées (publication programmée), reprises telles quelles.
+        $prestored = array_values(array_map(fn ($m) => array_intersect_key((array) $m, array_flip(['path', 'thumb_path', 'mime', 'width', 'height', 'size'])),
+            (array) ($data['stored_images'] ?? [])));
+        if (count($images) + count($prestored) > $max) {
             throw ValidationException::withMessages(['images' => __('Maximum :max images par publication.', ['max' => $max])]);
         }
         $video = $data['video'] ?? null;      // vidéo déjà contrôlée et rangée par VideoService::finalize()
-        if (trim((string) ($data['body'] ?? '')) === '' && ! $images && ! $video) {
+        if (trim((string) ($data['body'] ?? '')) === '' && ! $images && ! $prestored && ! $video) {
             throw ValidationException::withMessages(['body' => __('Écrivez un message ou ajoutez une photo ou une vidéo.')]);
         }
 
         // Aperçu du premier lien (seulement sans photo ni vidéo, comme sur Facebook).
         $preview = null;
-        if (! $images && ! $video && empty($data['link_url'])) {
+        if (! $images && ! $prestored && ! $video && empty($data['link_url'])) {
             $url = \App\Support\SocialText::firstUrl($data['body'] ?? null);
             $preview = $url ? ($this->previews->fetch($url) ?? ['link_url' => $url]) : null;
         }
 
         // Images traitées AVANT la transaction (fichiers), nettoyées si l'enregistrement échoue.
-        $stored = [];
+        $stored = $prestored;
         try {
             foreach (array_values($images) as $file) {
                 $stored[] = $this->media->storeImage($file, 'social/posts');

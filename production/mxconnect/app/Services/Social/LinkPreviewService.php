@@ -56,6 +56,21 @@ class LinkPreviewService
         }
     }
 
+    /**
+     * Télécharge une image publique (même protection : IP publique seulement, 4 redirections, taille bornée).
+     * Lot N5 : photos proposées par un assistant. Renvoie le contenu brut, ou null.
+     */
+    public function downloadImage(string $url, int $max = self::MAX_IMAGE): ?string
+    {
+        try {
+            [$data] = $this->get($url, 'image', $max);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $data !== null && strlen($data) <= $max ? $data : null;
+    }
+
     /** @return array{0:?string,1:string} contenu + adresse finale */
     private function get(string $url, string $expect, int $max): array
     {

@@ -36,6 +36,7 @@
       <div class="mx-stack" style="gap:6px;border-top:1px solid rgba(15,46,43,.08);padding-top:10px">
         <p class="mx-xs mx-muted">{{ $dt($x->publish_at) }} · {{ __($SP::SOURCES[$x->source]) }}@if ($x->token) · {{ $x->token->name }}@endif @if ($x->ai_assisted) · {{ __('Rédigé avec l’aide de l’IA') }}@endif</p>
         <p class="mx-small" style="{{ $box }}">{{ $x->body }}</p>
+        @if ($x->relationLoaded('media') && $x->media->isNotEmpty())<div class="mx-row mx-row--wrap" style="gap:6px">@foreach ($x->media as $m)<img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="72" height="72" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:8px">@endforeach</div>@endif
         <form method="POST" action="{{ route('social.manage.planning.approve', [$page->slug, $x->id]) }}" class="mx-stack" style="gap:6px">@csrf
           <label class="mx-check mx-small"><input type="checkbox" name="medical_ack" value="1" required> <span>{{ $ack }}</span></label>
           <div class="mx-row mx-row--wrap" style="gap:6px"><button class="mx-btn mx-btn--primary mx-btn--sm">{{ __('Valider') }}</button>
@@ -58,6 +59,7 @@
       <div class="mx-stack" style="gap:6px;border-top:1px solid rgba(15,46,43,.08);padding-top:10px">
         <p class="mx-xs mx-muted">{{ $dt($x->publish_at) }} · {{ __($SP::STATUSES[$x->status]) }}@if ($x->ai_assisted) · {{ __('Rédigé avec l’aide de l’IA') }}@endif @if ($x->decided_by_name) · {{ __('validée par :name', ['name' => $x->decided_by_name]) }}@endif</p>
         <p class="mx-small" style="white-space:pre-line;overflow-wrap:anywhere">{{ \Illuminate\Support\Str::limit($x->body, 400) }}</p>
+        @if ($x->relationLoaded('media') && $x->media->isNotEmpty())<div class="mx-row mx-row--wrap" style="gap:6px">@foreach ($x->media as $m)<img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="72" height="72" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:8px">@endforeach</div>@endif
         @if ($x->status === 'approved')
           <div class="mx-row mx-row--wrap" style="gap:6px">
             <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.manage.planning', [$page->slug, 'modifier' => $x->id]) }}#edition">{{ __('Modifier') }}</a>
@@ -71,10 +73,23 @@
   </section>
 
   <section class="mx-card mx-card__pad" id="edition">
-    <form method="POST" action="{{ $e ? route('social.manage.planning.update', [$page->slug, $e->id]) : route('social.manage.planning.store', $page->slug) }}" class="mx-stack" style="gap:10px">@csrf
+    <form method="POST" action="{{ $e ? route('social.manage.planning.update', [$page->slug, $e->id]) : route('social.manage.planning.store', $page->slug) }}" enctype="multipart/form-data" class="mx-stack" style="gap:10px">@csrf
       <h2 style="font-size:17px">{{ $e ? __('Modifier la publication') : __('Programmer une publication') }}</h2>
       <div class="mx-field"><label class="mx-label" for="pl-body">{{ __('Texte') }}</label>
         <textarea class="mx-textarea" id="pl-body" name="body" required maxlength="{{ $E::MAX_BODY }}" style="min-height:140px">{{ old('body', $e?->body) }}</textarea></div>
+      @if ($E::mediaReady())
+        @if ($e && $e->media->isNotEmpty())
+          <div class="mx-row mx-row--wrap" style="gap:10px">
+            @foreach ($e->media as $m)
+              <label class="mx-stack mx-xs" style="gap:4px;align-items:center"><img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="72" height="72" style="width:72px;height:72px;object-fit:cover;border-radius:8px">
+                <span><input type="checkbox" name="remove_media[]" value="{{ $m->id }}"> {{ __('Retirer') }}</span></label>
+            @endforeach
+          </div>
+        @endif
+        <div class="mx-field"><label class="mx-label" for="pl-images">{{ __('Photos (facultatif, :n au plus)', ['n' => $E::MAX_IMAGES]) }}</label>
+          <input class="mx-input" id="pl-images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="height:auto;padding:8px">
+          <p class="mx-help">{{ __('Jamais de patient, de soin, d’ordonnance ni de visage sans accord. Les photos sont réduites et leurs métadonnées (dont la position GPS) retirées.') }}</p></div>
+      @endif
       <div class="mx-grid-2">
         <div class="mx-field"><label class="mx-label" for="pl-at">{{ __('Date et heure de publication') }}</label>
           <input class="mx-input" id="pl-at" type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}"></div>
@@ -86,7 +101,7 @@
       <label class="mx-check mx-small"><input type="checkbox" name="medical_ack" value="1" required> <span>{{ $ack }}</span></label>
       <div class="mx-row mx-row--wrap" style="gap:6px"><button class="mx-btn mx-btn--primary">{{ $e ? __('Enregistrer') : __('Programmer') }}</button>
         @if ($e)<a class="mx-btn mx-btn--ghost" href="{{ route('social.manage.planning', $page->slug) }}">{{ __('Annuler') }}</a>@endif</div>
-      <p class="mx-xs mx-muted">{{ __('Publication à l’heure prévue (au rythme de la tâche planifiée, à quelques minutes près). Texte seulement ; ajoutez photos et documents depuis « Nouvelle publication ».') }}</p>
+      <p class="mx-xs mx-muted">{{ __('Publication à l’heure prévue (au rythme de la tâche planifiée, à quelques minutes près). Pour une vidéo ou un document, passez par « Nouvelle publication ».') }}</p>
     </form>
   </section>
 

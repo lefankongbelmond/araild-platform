@@ -25,8 +25,8 @@ class EditorialController extends Controller
         $base = ScheduledPost::where('mutual_id', $page->id);
 
         return view('tenant.social.planning', [
-            'proposed' => (clone $base)->where('status', 'proposed')->orderBy('publish_at')->get(),
-            'upcoming' => (clone $base)->whereIn('status', ['approved', 'publishing'])->orderBy('publish_at')->get(),
+            'proposed' => (clone $base)->where('status', 'proposed')->with(EditorialService::mediaReady() ? ['media'] : [])->orderBy('publish_at')->get(),
+            'upcoming' => (clone $base)->whereIn('status', ['approved', 'publishing'])->with(EditorialService::mediaReady() ? ['media'] : [])->orderBy('publish_at')->get(),
             'history' => (clone $base)->whereIn('status', ['published', 'rejected', 'cancelled', 'failed'])->orderByDesc('updated_at')->limit(30)->get(),
             'tokens' => PageApiToken::where('mutual_id', $page->id)->orderByDesc('id')->limit(20)->get(),
             'edit' => $request->integer('modifier') ? $this->find($request->integer('modifier')) : null,
@@ -38,18 +38,22 @@ class EditorialController extends Controller
     public function store(Request $request)
     {
         $d = $request->validate(['body' => ['required', 'string', 'max:' . EditorialService::MAX_BODY], 'publish_at' => ['required', 'date'],
-            'visibility' => ['required', 'in:public,followers'], 'medical_ack' => ['accepted']],
+            'visibility' => ['required', 'in:public,followers'], 'medical_ack' => ['accepted'], 'images' => ['nullable', 'array', 'max:' . EditorialService::MAX_IMAGES], 'images.*' => ['file', 'max:' . (int) config('mxconnect.social.max_upload_kb', 8192)],
+            'remove_media' => ['nullable', 'array'], 'remove_media.*' => ['integer'], ],
             ['medical_ack.accepted' => __('Confirmez que la publication ne contient aucune donnée médicale.')]);
 
-        return $this->attempt(fn () => $this->svc->schedule($this->page(), $d, 'manual', null, $request->user()->name), __('Publication programmée.'));
+        return $this->attempt(fn () => $this->svc->schedule($this->page(), $d, 'manual', null, $request->user()->name, null, (array) $request->file('images', [])),
+            __('Publication programmée.'));
     }
 
     public function update(Request $request, int $item)
     {
         $d = $request->validate(['body' => ['required', 'string', 'max:' . EditorialService::MAX_BODY], 'publish_at' => ['required', 'date'],
-            'medical_ack' => ['accepted']], ['medical_ack.accepted' => __('Confirmez que la publication ne contient aucune donnée médicale.')]);
+            'medical_ack' => ['accepted'], 'images' => ['nullable', 'array', 'max:' . EditorialService::MAX_IMAGES], 'images.*' => ['file', 'max:' . (int) config('mxconnect.social.max_upload_kb', 8192)],
+            'remove_media' => ['nullable', 'array'], 'remove_media.*' => ['integer'], ], ['medical_ack.accepted' => __('Confirmez que la publication ne contient aucune donnée médicale.')]);
 
-        return $this->attempt(fn () => $this->svc->update($this->find($item), $d), __('Publication modifiée.'));
+        return $this->attempt(fn () => $this->svc->update($this->find($item), $d, null, (array) $request->file('images', []), (array) ($d['remove_media'] ?? [])),
+            __('Publication modifiée.'));
     }
 
     public function approve(Request $request, int $item)

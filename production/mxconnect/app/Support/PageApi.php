@@ -34,12 +34,15 @@ class PageApi
             'lister_planning' => ['Liste les publications programmées de la page (à valider, programmées, publiées récemment, refusées avec leur motif).',
                 ['type' => 'object', 'properties' => ['statut' => ['type' => 'string', 'enum' => ['proposed', 'approved', 'published', 'rejected', 'cancelled', 'failed'],
                     'description' => 'Filtrer sur un statut (facultatif).']], 'additionalProperties' => false]],
-            'planifier_publication' => ['Programme une publication texte sur la page MX-CONNECT à la date et l’heure indiquées. ' . $rules,
+            'planifier_publication' => ['Programme une publication (texte et, si besoin, photos) sur la page MX-CONNECT à la date et l’heure indiquées. ' . $rules,
                 ['type' => 'object', 'required' => ['texte', 'date_heure'], 'additionalProperties' => false, 'properties' => [
                     'texte' => ['type' => 'string', 'description' => 'Texte de la publication (sauts de ligne permis, liens https permis).'],
                     'date_heure' => ['type' => 'string', 'description' => 'Date et heure ISO 8601 avec fuseau, au moins ' . EditorialService::MIN_LEAD_MINUTES
                         . ' minutes dans le futur et au plus ' . EditorialService::MAX_AHEAD_DAYS . ' jours. Exemple : 2027-01-10T09:00:00+01:00 (heure du Cameroun).'],
                     'visibilite' => ['type' => 'string', 'enum' => ['public', 'followers'], 'description' => 'public (par défaut) ou abonnés seulement.'],
+                    'images' => ['type' => 'array', 'maxItems' => EditorialService::MAX_IMAGES, 'items' => ['type' => 'string'],
+                        'description' => 'Photos facultatives : au plus ' . EditorialService::MAX_IMAGES . ' adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus). '
+                            . 'Jamais de patient, de soin, d’ordonnance ni de visage sans accord.'],
                 ]]],
             'annuler_publication' => ['Annule une publication programmée (à valider ou programmée) par son numéro.',
                 ['type' => 'object', 'required' => ['id'], 'additionalProperties' => false, 'properties' => ['id' => ['type' => 'integer']]]],
@@ -53,6 +56,7 @@ class PageApi
             'status_label' => ['type' => 'string'], 'publish_at' => ['type' => 'string', 'format' => 'date-time'], 'body' => ['type' => 'string'],
             'visibility' => ['type' => 'string'], 'ai_assisted' => ['type' => 'boolean'], 'source' => ['type' => 'string'],
             'decision_note' => ['type' => ['string', 'null']], 'post_url' => ['type' => ['string', 'null']], 'created_at' => ['type' => 'string'],
+            'images' => ['type' => 'array', 'items' => ['type' => 'string']],
         ]];
         $error = ['description' => 'Erreur', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
             'error' => ['type' => 'string'], 'message' => ['type' => 'string']]]]]];
@@ -78,12 +82,14 @@ class PageApi
                         'parameters' => [['name' => 'status', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => array_keys(\App\Models\Social\ScheduledPost::STATUSES)]]],
                         'responses' => ['200' => ['description' => 'Liste', 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
                             'data' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/ScheduledPost']]]]]]], '401' => $error]],
-                    'post' => ['operationId' => 'planifierPublication', 'summary' => 'Programmer une publication texte',
+                    'post' => ['operationId' => 'planifierPublication', 'summary' => 'Programmer une publication (texte, photos facultatives)',
                         'description' => 'Aucune donnée médicale ni nom d’adhérent. Date ISO 8601 avec fuseau, au moins ' . EditorialService::MIN_LEAD_MINUTES . ' minutes dans le futur.',
                         'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => ['type' => 'object', 'required' => ['body', 'publish_at'], 'properties' => [
                             'body' => ['type' => 'string', 'maxLength' => EditorialService::MAX_BODY],
                             'publish_at' => ['type' => 'string', 'format' => 'date-time', 'example' => '2027-01-10T09:00:00+01:00'],
                             'visibility' => ['type' => 'string', 'enum' => ['public', 'followers']],
+                            'image_urls' => ['type' => 'array', 'maxItems' => EditorialService::MAX_IMAGES, 'items' => ['type' => 'string', 'format' => 'uri'],
+                                'description' => 'Photos facultatives : adresses https publiques d’images JPEG, PNG, WebP ou GIF (5 Mo au plus).'],
                         ]]]]],
                         'responses' => ['201' => ['description' => 'Programmée', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/ScheduledPost']]]],
                             '401' => $error, '422' => $error, '429' => $error]],

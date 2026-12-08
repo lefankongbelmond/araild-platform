@@ -36,8 +36,8 @@ class PageEditorialController extends SocialController
             'page' => $page, 'tab' => 'planning', 'canInbox' => $canTokens,
             'openRequests' => $canTokens ? SocialRequest::where('mutual_id', $page->id)->where('status', 'submitted')->count() : 0,
             'canTokens' => $canTokens,
-            'proposed' => (clone $base)->where('status', 'proposed')->with('token')->orderBy('publish_at')->get(),
-            'upcoming' => (clone $base)->whereIn('status', ['approved', 'publishing'])->orderBy('publish_at')->get(),
+            'proposed' => (clone $base)->where('status', 'proposed')->with(EditorialService::mediaReady() ? ['token', 'media'] : ['token'])->orderBy('publish_at')->get(),
+            'upcoming' => (clone $base)->whereIn('status', ['approved', 'publishing'])->with(EditorialService::mediaReady() ? ['media'] : [])->orderBy('publish_at')->get(),
             'history' => (clone $base)->whereIn('status', ['published', 'rejected', 'cancelled', 'failed'])->orderByDesc('updated_at')->limit(30)->get(),
             'tokens' => $canTokens ? PageApiToken::where('mutual_id', $page->id)->orderByDesc('id')->limit(20)->get() : collect(),
             'edit' => $request->integer('modifier') ? $this->find($page, $request->integer('modifier')) : null,
@@ -51,18 +51,22 @@ class PageEditorialController extends SocialController
     {
         $page = $this->page($slug);
         $d = $request->validate(['body' => ['required', 'string', 'max:' . EditorialService::MAX_BODY], 'publish_at' => ['required', 'date'],
-            'visibility' => ['required', 'in:public,followers'], 'medical_ack' => ['accepted']], $this->ackMessage());
+            'visibility' => ['required', 'in:public,followers'], 'medical_ack' => ['accepted'], 'images' => ['nullable', 'array', 'max:' . EditorialService::MAX_IMAGES], 'images.*' => ['file', 'max:' . (int) config('mxconnect.social.max_upload_kb', 8192)],
+            'remove_media' => ['nullable', 'array'], 'remove_media.*' => ['integer'], ], $this->ackMessage());
 
-        return $this->attempt($page, fn () => $this->svc->schedule($page, $d, 'manual', null, $this->viewer()->name, $this->viewer()), __('Publication programmée.'));
+        return $this->attempt($page, fn () => $this->svc->schedule($page, $d, 'manual', null, $this->viewer()->name, $this->viewer(), (array) $request->file('images', [])),
+            __('Publication programmée.'));
     }
 
     public function update(Request $request, string $slug, int $item)
     {
         $page = $this->page($slug);
         $d = $request->validate(['body' => ['required', 'string', 'max:' . EditorialService::MAX_BODY], 'publish_at' => ['required', 'date'],
-            'medical_ack' => ['accepted']], $this->ackMessage());
+            'medical_ack' => ['accepted'], 'images' => ['nullable', 'array', 'max:' . EditorialService::MAX_IMAGES], 'images.*' => ['file', 'max:' . (int) config('mxconnect.social.max_upload_kb', 8192)],
+            'remove_media' => ['nullable', 'array'], 'remove_media.*' => ['integer'], ], $this->ackMessage());
 
-        return $this->attempt($page, fn () => $this->svc->update($this->find($page, $item), $d, $this->viewer()), __('Publication modifiée.'));
+        return $this->attempt($page, fn () => $this->svc->update($this->find($page, $item), $d, $this->viewer(), (array) $request->file('images', []), (array) ($d['remove_media'] ?? [])),
+            __('Publication modifiée.'));
     }
 
     public function approve(Request $request, string $slug, int $item)

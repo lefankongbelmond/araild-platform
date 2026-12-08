@@ -38,6 +38,7 @@
             <li class="py-3 text-sm">
               <p class="text-xs text-ink/55">{{ $dt($x->publish_at) }} · {{ __($SP::SOURCES[$x->source]) }}@if ($x->token) · {{ $x->token->name }}@endif @if ($x->ai_assisted) · {{ __('Rédigé avec l’aide de l’IA') }}@endif</p>
               <p class="mt-1 rounded-md bg-paper p-3" style="white-space:pre-line;overflow-wrap:anywhere">{{ $x->body }}</p>
+              @if ($x->relationLoaded('media') && $x->media->isNotEmpty())<div class="mt-2 flex flex-wrap gap-2">@foreach ($x->media as $m)<img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="64" height="64" loading="lazy" class="rounded-md" style="width:64px;height:64px;object-fit:cover">@endforeach</div>@endif
               <form method="POST" action="{{ route('social-presence.planning.approve', $x->id) }}" class="mt-2 space-y-2">@csrf
                 <label class="flex items-start gap-2 text-xs"><input type="checkbox" name="medical_ack" value="1" required> <span>{{ $ack }}</span></label>
                 <div class="flex flex-wrap gap-2"><button class="rounded-md bg-pine px-3 py-1.5 text-xs font-medium text-white">{{ __('Valider') }}</button>
@@ -62,6 +63,7 @@
             <li class="py-3 text-sm">
               <p class="text-xs text-ink/55">{{ $dt($x->publish_at) }} · {{ __($SP::STATUSES[$x->status]) }}@if ($x->ai_assisted) · {{ __('Rédigé avec l’aide de l’IA') }}@endif @if ($x->decided_by_name) · {{ __('validée par :name', ['name' => $x->decided_by_name]) }}@endif</p>
               <p class="mt-1" style="white-space:pre-line;overflow-wrap:anywhere">{{ \Illuminate\Support\Str::limit($x->body, 400) }}</p>
+              @if ($x->relationLoaded('media') && $x->media->isNotEmpty())<div class="mt-2 flex flex-wrap gap-2">@foreach ($x->media as $m)<img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="64" height="64" loading="lazy" class="rounded-md" style="width:64px;height:64px;object-fit:cover">@endforeach</div>@endif
               @if ($x->status === 'approved')
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
                   <a href="{{ route('social-presence.planning', ['modifier' => $x->id]) }}#edition" class="rounded-md border border-ink/15 px-3 py-1.5">{{ __('Modifier') }}</a>
@@ -75,8 +77,20 @@
     </x-tenant.panel>
 
     <div id="edition"><x-tenant.panel :title="$e ? __('Modifier la publication') : __('Programmer une publication')" icon="plus">
-      <form method="POST" action="{{ $e ? route('social-presence.planning.update', $e->id) : route('social-presence.planning.store') }}" class="space-y-3 px-5 pb-5 sm:px-6">@csrf
+      <form method="POST" action="{{ $e ? route('social-presence.planning.update', $e->id) : route('social-presence.planning.store') }}" enctype="multipart/form-data" class="space-y-3 px-5 pb-5 sm:px-6">@csrf
         <label class="block text-sm font-medium">{{ __('Texte') }}<textarea name="body" required maxlength="{{ $E::MAX_BODY }}" rows="6" class="{{ $f }}">{{ old('body', $e?->body) }}</textarea></label>
+        @if ($E::mediaReady())
+          @if ($e && $e->media->isNotEmpty())
+            <div class="flex flex-wrap gap-3">
+              @foreach ($e->media as $m)
+                <label class="text-center text-xs"><img src="{{ $m->thumbUrl() }}" alt="{{ __('Photo :n', ['n' => $loop->iteration]) }}" width="64" height="64" class="rounded-md" style="width:64px;height:64px;object-fit:cover">
+                  <span class="mt-1 block"><input type="checkbox" name="remove_media[]" value="{{ $m->id }}"> {{ __('Retirer') }}</span></label>
+              @endforeach
+            </div>
+          @endif
+          <label class="block text-sm font-medium">{{ __('Photos (facultatif, :n au plus)', ['n' => $E::MAX_IMAGES]) }}<input type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="{{ $f }}"></label>
+          <p class="text-xs text-ink/55">{{ __('Jamais de patient, de soin, d’ordonnance ni de visage sans accord. Les photos sont réduites et leurs métadonnées (dont la position GPS) retirées.') }}</p>
+        @endif
         <label class="block text-sm font-medium">{{ __('Date et heure de publication') }}<input type="datetime-local" name="publish_at" required value="{{ old('publish_at', $e?->publish_at?->format('Y-m-d\TH:i') ?? now()->addHour()->startOfHour()->format('Y-m-d\TH:i')) }}" class="{{ $f }}"></label>
         @unless ($e)
           <label class="block text-sm font-medium">{{ __('Visibilité') }}<select name="visibility" class="{{ $f }}"><option value="public">{{ __('Public') }}</option><option value="followers">{{ __('Abonnés seulement') }}</option></select></label>
@@ -84,7 +98,7 @@
         <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="medical_ack" value="1" required> <span>{{ $ack }}</span></label>
         <div class="flex flex-wrap gap-2"><button class="rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white">{{ $e ? __('Enregistrer') : __('Programmer') }}</button>
           @if ($e)<a href="{{ route('social-presence.planning') }}" class="rounded-md border border-ink/15 px-4 py-2 text-sm">{{ __('Annuler') }}</a>@endif</div>
-        <p class="text-xs text-ink/55">{{ __('Publication à l’heure prévue (au rythme de la tâche planifiée, à quelques minutes près). Texte seulement ; ajoutez photos et documents depuis « Nouvelle publication ».') }}</p>
+        <p class="text-xs text-ink/55">{{ __('Publication à l’heure prévue (au rythme de la tâche planifiée, à quelques minutes près). Pour une vidéo ou un document, passez par « Nouvelle publication ».') }}</p>
       </form>
     </x-tenant.panel></div>
 

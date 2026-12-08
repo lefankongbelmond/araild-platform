@@ -7,6 +7,7 @@ use App\Models\Central\PublicAccount;
 use App\Models\Social\PageApiToken;
 use App\Models\Social\Post;
 use App\Models\Social\ScheduledPost;
+use App\Models\Social\ScheduledPostMedia;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -40,8 +41,86 @@ class EditorialService
     public const MIN_LEAD_MINUTES = 5;
     public const API_PER_DAY = 10;          // propositions d'un assistant par page et par jour
     public const MAX_OPEN = 100;            // publications en attente (à valider + programmées) par page
+    public const MAX_IMAGES = 4;            // lot N5 : photos par publication programmée
 
-    public function __construct(private PostService $posts) {}
+    public function __construct(private PostService $posts, private MediaService $media) {}
+
+    /** Lot N5 : table des photos présente. */
+    public static function mediaReady(): bool
+    {
+        static $ok = null;
+
+        return $ok ??= self::ready() && Schema::connection('central')->hasTable('scheduled_post_media');
+    }
+
+    /**
+     * Lot N5 : ré-encode et range les photos (WebP, sans métadonnées). $files = photos envoyées par une personne,
+     * $urls = adresses https proposées par un assistant (téléchargées avec la protection anti-SSRF).
+     * Tout ou rien : à la moindre photo refusée, rien n'est gardé.
+     *
+     * @return array<int, array{path:string,thumb_path:string,mime:string,width:int,height:int,size:int,source:string}>
+     */
+    public function storeImages(array $files, array $urls, int $already = 0): array
+    {
+        $files = array_values(array_filter($files));
+        $urls = array_values(array_filter(array_map(fn ($u) => is_string($u) ? trim($u) : '', $urls), 'strlen'));
+        if (! $files && ! $urls) {
+            return [];
+        }
+        if (! self::mediaReady()) {
+            throw new EditorialRefusal(__('Les photos ne sont pas encore disponibles : mise à jour en cours.'));
+        }
+        if ($already + count($files) + count($urls) > self::MAX_IMAGES) {
+            throw new EditorialRefusal(__('Au plus :n photos par publication programmée.', ['n' => self::MAX_IMAGES]));
+        }
+        $stored = [];
+        try {
+            foreach ($files as $f) {
+                $stored[] = $this->media->storeImage($f, 'social/posts') + ['source' => 'upload'];
+            }
+            foreach ($urls as $u) {
+                $data = app(RemoteImage::class)->fetch($u);
+                $info = $data ? @getimagesizefromstring($data) : false;
+                $img = $info && in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true) ? @imagecreatefromstring($data) : false;
+                if (! $img) {
+                    throw new EditorialRefusal(__('Photo introuvable ou non valable (adresse https publique d’une image JPEG, PNG, WebP ou GIF de 5 Mo au plus) : :url',
+                        ['url' => Str::limit($u, 120)]));
+                }
+                $stored[] = $this->media->storeGd($img, 'social/posts/' . now()->format('Y/m') . '/' . Str::uuid(),
+                    (int) config('mxconnect.social.image_max_side', 1600)) + ['source' => 'url'];
+            }
+        } catch (\Throwable $e) {
+            foreach ($stored as $m) {
+                $this->media->delete($m['path'], $m['thumb_path']);
+            }
+            if ($e instanceof \Illuminate\Validation\ValidationException) {
+                throw new EditorialRefusal((string) collect($e->errors())->flatten()->first());
+            }
+            throw $e;
+        }
+
+        return $stored;
+    }
+
+    /** Supprime les photos (fichiers + lignes) d'une publication qui ne sera pas publiée. */
+    public function purgeMedia(ScheduledPost|int $sp): void
+    {
+        if (! self::mediaReady()) {
+            return;
+        }
+        $id = $sp instanceof ScheduledPost ? $sp->id : $sp;
+        foreach (ScheduledPostMedia::where('scheduled_post_id', $id)->get() as $m) {
+            $this->media->delete($m->path, $m->thumb_path);
+            $m->delete();
+        }
+    }
+
+    private function attachMedia(int $spId, array $stored, int $from = 0): void
+    {
+        foreach (array_values($stored) as $i => $m) {
+            ScheduledPostMedia::create(['scheduled_post_id' => $spId, 'position' => $from + $i] + $m);
+        }
+    }
 
     public static function ready(): bool
     {
@@ -135,7 +214,7 @@ class EditorialService
      * Programme une publication. $in = ['body', 'publish_at', 'ai_assisted'?, 'visibility'?].
      * Personne (manual) → « Programmée ». Assistant (api) → « À valider », sauf jeton à publication directe.
      */
-    public function schedule(Mutual $page, array $in, string $source, ?PageApiToken $token, string $byName, ?PublicAccount $actor = null): ScheduledPost
+    public function schedule(Mutual $page, array $in, string $source, ?PageApiToken $token, string $byName, ?PublicAccount $actor = null, array $files = []): ScheduledPost
     {
         $body = \App\Support\SocialText::normalize(trim((string) ($in['body'] ?? '')));
         if ($body === '') {
@@ -151,8 +230,10 @@ class EditorialService
             $this->assertMemberRules($responsible, $body);
         }
         $visibility = in_array($in['visibility'] ?? 'public', ['public', 'followers'], true) ? ($in['visibility'] ?? 'public') : 'public';
+        $stored = $this->storeImages($files, (array) ($in['image_urls'] ?? []));
 
-        $sp = DB::connection('central')->transaction(function () use ($page, $body, $at, $visibility, $source, $token, $byName, $in, $member, $responsible) {
+        try {
+        $sp = DB::connection('central')->transaction(function () use ($page, $body, $at, $visibility, $source, $token, $byName, $in, $member, $responsible, $stored) {
             Mutual::whereKey($page->id)->lockForUpdate()->first();   // compteurs relus sous verrou
             $open = ScheduledPost::where('mutual_id', $page->id)->whereIn('status', ['proposed', 'approved'])->count();
             if ($open >= self::MAX_OPEN) {
@@ -173,12 +254,21 @@ class EditorialService
             }
             $status = $source === 'api' && (! $token || $token->requires_review) ? 'proposed' : 'approved';
 
-            return ScheduledPost::create([
+            $sp = ScheduledPost::create([
                 'mutual_id' => $page->id, 'source' => $source, 'page_api_token_id' => $token?->id, 'body' => $body,
                 'visibility' => $visibility, 'ai_assisted' => $source === 'api' ? (bool) ($in['ai_assisted'] ?? true) : (bool) ($in['ai_assisted'] ?? false),
                 'publish_at' => $at, 'status' => $status, 'created_by_name' => Str::limit($byName, 160, ''),
             ] + (self::accountsReady() && $responsible ? ['account_id' => $responsible->id] : []));
+            $this->attachMedia($sp->id, $stored);
+
+            return $sp;
         });
+        } catch (\Throwable $e) {
+            foreach ($stored as $m) {
+                $this->media->delete($m['path'], $m['thumb_path']);
+            }
+            throw $e;
+        }
         if ($member && $sp->status === 'proposed') {
             $this->notifyManagers($page);
         }
@@ -216,7 +306,7 @@ class EditorialService
     }
 
     /** Correction du texte ou de l'heure avant publication. */
-    public function update(ScheduledPost $sp, array $in, ?PublicAccount $actor = null): void
+    public function update(ScheduledPost $sp, array $in, ?PublicAccount $actor = null, array $files = [], array $removeIds = []): void
     {
         if (! $sp->isOpen()) {
             throw new EditorialRefusal(__('Cette publication ne peut plus être modifiée.'));
@@ -229,7 +319,17 @@ class EditorialService
         if ($page && self::isMemberPage($page)) {
             $this->assertMemberRules($actor, $body);
         }
-        $sp->forceFill(['body' => $body, 'publish_at' => $this->parseDate($in['publish_at'] ?? null)])->save();
+        $at = $this->parseDate($in['publish_at'] ?? null);
+        $keep = self::mediaReady() ? ScheduledPostMedia::where('scheduled_post_id', $sp->id)->whereNotIn('id', array_map('intval', $removeIds))->count() : 0;
+        $stored = $this->storeImages($files, [], $keep);
+        $sp->forceFill(['body' => $body, 'publish_at' => $at])->save();
+        if (self::mediaReady()) {
+            foreach (ScheduledPostMedia::where('scheduled_post_id', $sp->id)->whereIn('id', array_map('intval', $removeIds))->get() as $m) {
+                $this->media->delete($m->path, $m->thumb_path);
+                $m->delete();
+            }
+            $this->attachMedia($sp->id, $stored, (int) ScheduledPostMedia::where('scheduled_post_id', $sp->id)->max('position') + 1);
+        }
     }
 
     public function approve(ScheduledPost $sp, string $byName, ?PublicAccount $actor = null): void
@@ -255,6 +355,7 @@ class EditorialService
         if (! $n) {
             throw new EditorialRefusal(__('Cette proposition a déjà été traitée.'));
         }
+        $this->purgeMedia($sp);
     }
 
     public function cancel(ScheduledPost $sp, string $byName, ?PublicAccount $actor = null): void
@@ -264,6 +365,7 @@ class EditorialService
         if (! $n) {
             throw new EditorialRefusal(__('Cette publication ne peut plus être annulée.'));
         }
+        $this->purgeMedia($sp);
     }
 
     private function decider(?PublicAccount $actor): array
@@ -298,8 +400,13 @@ class EditorialService
                     }
                     $label = null;
                 }
-                $post = $this->posts->create(['type' => 'texte', 'body' => $sp->body, 'visibility' => $sp->visibility, 'status' => 'published'],
-                    [], $account, $page, null, $label);
+                $images = self::mediaReady() ? ScheduledPostMedia::where('scheduled_post_id', $sp->id)->orderBy('position')->get()
+                    ->map(fn ($m) => $m->only(['path', 'thumb_path', 'mime', 'width', 'height', 'size']))->all() : [];
+                $post = $this->posts->create(['type' => 'texte', 'body' => $sp->body, 'visibility' => $sp->visibility,
+                    'status' => 'published', 'stored_images' => $images], [], $account, $page, null, $label);
+                if ($images) {
+                    ScheduledPostMedia::where('scheduled_post_id', $sp->id)->delete();   // les fichiers appartiennent désormais à la publication
+                }
                 if ($sp->ai_assisted && Schema::connection('central')->hasColumn('social_posts', 'ai_assisted')) {
                     Post::whereKey($post->id)->update(['ai_assisted' => true]);
                 }
@@ -310,6 +417,7 @@ class EditorialService
                     report($e);
                 }
                 ScheduledPost::whereKey($sp->id)->update(['status' => 'failed', 'error' => Str::limit($e->getMessage(), 300, '')]);
+                $this->purgeMedia($sp->id);
             }
         }
 
@@ -324,6 +432,7 @@ class EditorialService
             'publish_at' => $sp->publish_at->toIso8601String(), 'body' => $sp->body, 'visibility' => $sp->visibility,
             'ai_assisted' => $sp->ai_assisted, 'source' => $sp->source, 'decision_note' => $sp->decision_note,
             'post_url' => $sp->post_id ? rtrim((string) config('app.url'), '/') . '/publications/' . $sp->post_id : null,
+            'images' => self::mediaReady() ? ScheduledPostMedia::where('scheduled_post_id', $sp->id)->orderBy('position')->get()->map(fn ($m) => $m->url())->all() : [],
             'created_at' => $sp->created_at?->toIso8601String(),
         ];
     }

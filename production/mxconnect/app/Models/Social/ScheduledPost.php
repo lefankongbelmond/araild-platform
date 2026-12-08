@@ -23,6 +23,11 @@ class ScheduledPost extends Model
         return $this->belongsTo(PageApiToken::class, 'page_api_token_id');
     }
 
+    public function media()
+    {
+        return $this->hasMany(ScheduledPostMedia::class)->orderBy('position');
+    }
+
     public function isOpen(): bool
     {
         return in_array($this->status, ['proposed', 'approved'], true);
