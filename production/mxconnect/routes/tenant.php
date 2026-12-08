@@ -521,6 +521,8 @@ Route::middleware([
         // Anti-fraud alerts
         Route::get('alertes', [AlertController::class, 'index'])->name('alerts.index');
         Route::post('alertes/{alert}/traitement', [AlertController::class, 'clear'])->name('alerts.clear');
+        Route::post('alertes/traitement-groupe', [AlertController::class, 'bulk'])->name('alerts.bulk');
+        Route::get('alertes/export', [AlertController::class, 'export'])->name('alerts.export');
 
         // --- Module 10: treasury + SYSCOHADA accounting ---
         Route::get('tresorerie', [TreasuryController::class, 'dashboard'])->name('treasury.dashboard');

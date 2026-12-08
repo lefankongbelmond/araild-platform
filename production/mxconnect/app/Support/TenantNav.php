@@ -99,7 +99,7 @@ class TenantNav
                 'stays.index'         => ['Hospitalisations', 'stethoscope'],
                 'pharmacy.index'      => ['Pharmacie', 'pill'],
                 'stock.index'         => ['Ruptures de stock', 'alert'],
-                'alerts.index'        => ['mxconnect.alert.plural', 'bell'],
+                'alerts.index'        => ['Signaux anti-fraude', 'bell'],
             ],
             'Facturation et finances' => [
                 'billing.dashboard'   => ['Facturation', 'receipt'],

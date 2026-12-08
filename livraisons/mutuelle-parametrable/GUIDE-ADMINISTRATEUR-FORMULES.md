@@ -400,3 +400,17 @@ Un encaissement peut désormais être annulé **en partie**, par exemple 10 000 
 - **Relevé** : l'encaissement affiche le montant maintenu (« sur … encaissés ») et chaque annulation (montant, date, demandeur, décideur, motif).
 - **Plusieurs annulations** sont possibles sur le même encaissement, une à la fois. Si l'encaissement a changé entre la demande et la décision, la validation est refusée : refusez la demande et faites-en une nouvelle.
 - **Trop-perçu** : il ne peut pas naître au guichet, car un montant supérieur au reste à payer est refusé. Une somme saisie en trop se corrige par cette annulation partielle.
+
+## 32. Tableau des signaux anti-fraude (depuis le 11/01/2027)
+Menu **Recours et prestations → Signaux anti-fraude** (`/alertes`). Réservé à l'administrateur et au contrôleur.
+- **Ce qu'est un signal** : une alerte posée automatiquement à la saisie d'une prestation (montant supérieur au tarif de l'acte, doublon, même acte répété, soins tardifs ou datés dans le futur, plafond atteint, pharmacie, urgence sans accord préalable). Un signal n'est **jamais un refus** ni une sanction, et il n'est **jamais montré à l'établissement**.
+- **Filtres** : période (366 jours au plus, 90 derniers jours par défaut), statut, niveau, type de signal, établissement.
+- **Chiffres de la période**, calculés sur les signaux réels :
+  - à traiter (dont critiques), fondés, non fondés, délai moyen de traitement ;
+  - **par type de signal** : nombre, à traiter, fondés, non fondés ;
+  - **par établissement** : part des prestations enregistrées sur la période qui ont reçu au moins un signal (par exemple « 2 prestations signalées sur 3 enregistrées »). Un taux élevé appelle une vérification, pas une conclusion.
+- **Traiter un signal** : **Traiter ce signal** → « Fondé » ou « Non fondé » + motif (5 caractères au moins). La décision est définitive et garde qui l'a prise et quand.
+- **Jamais votre propre saisie** : si vous avez saisi la prestation, une autre personne de l'équipe traite son signal.
+- **Traitement groupé** : cochez des signaux de la page, choisissez la décision et un motif commun. Les signaux déjà traités ou saisis par vous sont laissés tels quels.
+- **Historique** : statuts « Fondés », « Non fondés », « Tous les traités », avec le motif. Les signaux traités avant cette version apparaissent « Traité », sans décision.
+- **Export (CSV)** : avec les filtres choisis. L'acte n'apparaît qu'avec le droit « Voir le détail médical » ; chaque ouverture du tableau par une personne habilitée est inscrite au journal d'audit (« Tableau des signaux »).

@@ -90,7 +90,7 @@ class FraudDetectionService
             'object_id'   => $prestation->id,
             'details'     => ['code' => $code],
             'status'      => 'open',
-        ]);
+        ] + (Alert::hasBoardColumns() ? ['code' => $code] : []));
 
         return ['category' => $category, 'level' => $level, 'message' => $code];
     }
