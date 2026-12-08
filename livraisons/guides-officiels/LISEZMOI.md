@@ -23,6 +23,8 @@ guides-officiels/
     captures/       captures RÉELLES (copie locale, données fictives, secrets masqués)
     fr/livret-1.md  source du livret 1 ; matrice-roles.md tirée de TenantAccess
     fr/MX-CONNECT-MUTUELLE-Livret-1-FR.{docx,pdf}
+    fr/livret-2.md, livret-3.md + matrice-livret2.md, matrice-livret3.md (extraits du tableau des droits)
+    fr/MX-CONNECT-MUTUELLE-Livret-{2,3}-FR.{docx,pdf}
 ```
 
 ## Fabriquer un livret
@@ -42,7 +44,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 |---|---|
 | MUTUELLE — Livret 1 (FR) Prise en main et mise en service | 1.0, à relire |
 | MUTUELLE — Livret 2 (FR) Adhérents et cotisations | 1.0, à relire (43 p.) |
-| MUTUELLE — Livrets 3, 4 (FR) | à rédiger |
+| MUTUELLE — Livret 3 (FR) Prestations et prises en charge | 1.0, à relire (45 p.) |
+| MUTUELLE — Livret 4 (FR) Finances, pilotage et gouvernance | à rédiger |
 | MUTUELLE — 4 livrets (EN) | après validation du français |
 | PROVIDER, FEDERATION, ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
@@ -53,3 +56,7 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 - Le libellé de la matrice des droits dit encore « Alertes anti-fraude » alors que le menu s'appelle « Signaux anti-fraude ».
 - La périodicité des souscriptions s'affiche en anglais (« monthly ») dans Souscriptions et sur la fiche d'une souscription.
 - Le champ date des formulaires suit la langue du navigateur (mm/dd/yyyy sur un navigateur anglais).
+- **Calcul de quote-part** (Facturation) : il n'applique que le taux unique d'une garantie du mode simple ; pour une formule du **Catalogue des formules** (garanties par catégorie de soins), il affiche « 0 % pris en charge ». La saisie réelle des prestations, elle, applique bien le moteur de prise en charge. Le livret 3 (fiche D2) oriente vers le simulateur de la formule.
+- Le champ « Remboursement / Tiers payant » du formulaire **Ajouter une prestation** est obligatoire mais n'est pas enregistré (le règlement se décide ensuite dans le cadre Règlement ou par la facture).
+- Les messages de confirmation « Accepter les … lignes en attente ? » et « Enregistrer le paiement de … ? » (factures des prestataires) ne sont pas traduits.
+- Le paiement d'un **remboursement** à l'adhérent (bouton Payer) n'enregistre ni mode ni référence de paiement, contrairement aux factures.
