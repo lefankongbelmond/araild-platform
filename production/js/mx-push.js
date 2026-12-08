@@ -14,6 +14,24 @@
     if ('setAppBadge' in navigator) { (unread > 0 ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(function () {}); }
   } catch (e) {}
 
+  // Lot N2 : mode (site / application installée / application Android) et type de réseau, une fois par session.
+  // Le type de réseau n'est connu que si le navigateur le donne (API Network Information) : sinon « non communiqué ».
+  (function () {
+    var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+    var url = root.getAttribute('data-device-beacon');
+    if (!url || ss('mx_dev')) return;
+    if (document.referrer.indexOf('android-app://') === 0) ss('mx_twa', '1');
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var mode = ss('mx_twa') ? 'twa' : (standalone ? 'pwa' : 'web');
+    var c = navigator.connection || {}, net = 'unknown';
+    if (c.type) net = ({ wifi: 'wifi', cellular: 'cellular', ethernet: 'ethernet', none: 'other', other: 'other', wimax: 'other', bluetooth: 'other', mixed: 'other' })[c.type] || 'unknown';
+    var body = { mode: mode, net: net };
+    if (['slow-2g', '2g', '3g', '4g'].indexOf(c.effectiveType) >= 0) body.eff = c.effectiveType;
+    var m = document.querySelector('meta[name="csrf-token"]');
+    fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': m ? m.content : '' }, body: JSON.stringify(body) })
+      .then(function (r) { if (r.ok) ss('mx_dev', '1'); }).catch(function () {});
+  })();
+
   if (!cfg.key) return;
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

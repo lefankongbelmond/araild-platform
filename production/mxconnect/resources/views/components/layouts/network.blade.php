@@ -35,7 +35,8 @@
           ['network.social.settings', __('Réglages du réseau'), 'sliders', 'network.social.settings*'],
       ],
       __('App Center') => [
-          ['network.appcenter.index', __('Applications et statistiques'), 'grid', 'network.appcenter.*'],
+          ['network.appcenter.index', __('Applications et statistiques'), 'grid', ['network.appcenter.index', 'network.appcenter.edit']],
+          ['network.appcenter.accounts', __('Comptes et appareils'), 'users', 'network.appcenter.accounts*'],
       ],
       __('Application Android') => [
           ['network.android.legal', __('Documents légaux'), 'file', 'network.android.legal*'],

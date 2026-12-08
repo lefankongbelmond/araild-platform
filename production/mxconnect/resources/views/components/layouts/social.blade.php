@@ -32,7 +32,7 @@
   $legalPending = $viewer ? app(\App\Services\Social\LegalService::class)->pendingFor($viewer)->count() : 0;
 @endphp
 <!DOCTYPE html>
-<html {!! \App\Support\Locales::htmlAttributes() !!} data-app="social" data-app-endpoint="/applications/evenement"@if($viewer) data-unread="{{ $unreadNotif }}"@endif>
+<html {!! \App\Support\Locales::htmlAttributes() !!} data-app="social" data-app-endpoint="/applications/evenement"@if($viewer) data-unread="{{ $unreadNotif }}" data-device-beacon="{{ route('social.device.beacon', [], false) }}"@endif>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -40,7 +40,18 @@
         <div class="mx-field"><label class="mx-label" for="st-fn">{{ __('Prénom') }}</label><input class="mx-input" id="st-fn" name="first_name" value="{{ old('first_name', $account->first_name) }}" required maxlength="120">@error('first_name')<p class="mx-error">{{ $message }}</p>@enderror</div>
         <div class="mx-field"><label class="mx-label" for="st-ln">{{ __('Nom') }}</label><input class="mx-input" id="st-ln" name="last_name" value="{{ old('last_name', $account->last_name) }}" required maxlength="120">@error('last_name')<p class="mx-error">{{ $message }}</p>@enderror</div>
         <div class="mx-field"><label class="mx-label" for="st-city">{{ __('Ville') }}</label><input class="mx-input" id="st-city" name="city" value="{{ old('city', $account->city) }}" maxlength="120"></div>
+        {{-- Lot N2 : pays et sexe, facultatifs, déclarés par la personne (jamais déduits). --}}
+        @php $acc = $account->getAttributes(); @endphp
+        <div class="mx-field"><label class="mx-label" for="st-country">{{ __('Pays de résidence') }}</label>
+          <select class="mx-input" id="st-country" name="country_code"><option value="">{{ __('Non renseigné') }}</option>
+            @foreach (\App\Support\CountryCatalog::all() as $iso => $c)<option value="{{ $iso }}" @selected(old('country_code', $acc['country_code'] ?? null) === $iso)>{{ $c[1] }}</option>@endforeach
+          </select>@error('country_code')<p class="mx-error">{{ $message }}</p>@enderror</div>
+        <div class="mx-field"><label class="mx-label" for="st-gender">{{ __('Sexe') }}</label>
+          <select class="mx-input" id="st-gender" name="gender"><option value="">{{ __('Non renseigné') }}</option>
+            @foreach (\App\Models\Social\AccountDevice::GENDERS as $k => $v)<option value="{{ $k }}" @selected(old('gender', $acc['gender'] ?? null) === $k)>{{ __($v) }}</option>@endforeach
+          </select>@error('gender')<p class="mx-error">{{ $message }}</p>@enderror</div>
       </div>
+      <p class="mx-help">{{ __('Pays et sexe sont facultatifs. Ils ne s’affichent jamais sur votre profil : seule l’équipe d’administration de MX-CONNECT les voit, pour les statistiques du réseau.') }}</p>
       <div class="mx-field"><label class="mx-label" for="st-bio">{{ __('Présentation') }}</label><textarea class="mx-textarea" id="st-bio" name="bio" maxlength="280" style="min-height:70px">{{ old('bio', $account->bio) }}</textarea><p class="mx-help">{{ __('280 caractères maximum. N\'indiquez pas d\'information sur votre santé.') }}</p></div>
       <fieldset class="mx-field" style="border:0;padding:0">
         <legend class="mx-label">{{ __('Centres d\'intérêt') }}</legend>

@@ -57,6 +57,8 @@ Route::middleware('central.only')->group(function () {
         Route::post('mes-espaces/relier/{token}', [\App\Http\Controllers\Shared\SpacesController::class, 'accept'])->name('spaces.accept')->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:20,1');
         Route::post('mes-espaces/{link}/retirer', [\App\Http\Controllers\Shared\SpacesController::class, 'unlink'])->name('spaces.unlink')->whereNumber('link');
         Route::get('mes-espaces/{link}/ouvrir', [\App\Http\Controllers\Shared\SpacesController::class, 'open'])->name('spaces.open')->whereNumber('link');
+        // Lot N2 : mode d'application et type de réseau de l'appareil (envoyé une fois par session par la page).
+        Route::post('compte/appareil', [\App\Http\Controllers\Social\DeviceController::class, 'beacon'])->name('social.device.beacon')->middleware('throttle:social-actions');
     });
     // Accueil du réseau social pour les visiteurs (ancienne page d'accueil).
     Route::get('communaute', [Social\PageController::class, 'landing'])->name('social.landing');
@@ -287,6 +289,9 @@ Route::middleware('auth:network')->group(function () {
         Route::post('android/reglages', [\App\Http\Controllers\Network\AndroidAdminController::class, 'saveSettings'])->name('android.settings.save');
         // App Center (2026-11-13) : applications installables, APK signé, statistiques anonymes
         Route::get('app-center', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'index'])->name('appcenter.index');
+        // Lot N2 : comptes et appareils (filtres, export Excel/CSV journalisé).
+        Route::get('app-center/comptes', [\App\Http\Controllers\Network\AccountsDashboardController::class, 'index'])->name('appcenter.accounts');
+        Route::get('app-center/comptes/export', [\App\Http\Controllers\Network\AccountsDashboardController::class, 'export'])->name('appcenter.accounts.export')->middleware('throttle:accounts-export');
         Route::get('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'edit'])->name('appcenter.edit')->whereIn('key', ['mutuelle', 'social', 'provider']);
         Route::post('app-center/{key}', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'update'])->name('appcenter.update')->whereIn('key', ['mutuelle', 'social', 'provider']);
         Route::post('app-center/{key}/icone', [\App\Http\Controllers\Network\AppCenterAdminController::class, 'icon'])->name('appcenter.icon')->whereIn('key', ['mutuelle', 'social', 'provider']);

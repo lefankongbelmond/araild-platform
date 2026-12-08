@@ -73,6 +73,7 @@ class AuthController extends Controller
 
         Auth::guard('member')->login($account, $app);   // application : session conservée sur l'appareil
         $request->session()->regenerate();
+        $this->recordDevice($account, $request);
 
         // Documents encore dus (ex. règles communautaires dans l'application) : écran « Conditions ».
         $after = $app ? route('social.app.ready') : route('social.mutuals');
@@ -85,6 +86,17 @@ class AuthController extends Controller
 
         return redirect()->route('social.mutuals')
             ->with('ok', __('Bienvenue sur MX-CONNECT, :name ! Suivez quelques mutuelles pour personnaliser votre fil.', ['name' => $account->first_name]));
+    }
+
+    /** Lot N2 : appareil de connexion (dernière connexion, IP gardée 90 jours). Jamais bloquant. */
+    private function recordDevice(PublicAccount $account, Request $request): void
+    {
+        try {
+            app(\App\Services\Social\DeviceActivityService::class)->touch($account, $request, [], true);
+            $request->session()->put('mx_dev_at', time());
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function showLogin()
@@ -120,6 +132,7 @@ class AuthController extends Controller
 
         Auth::guard('member')->login($account, $request->boolean('remember'));
         $request->session()->regenerate();
+        $this->recordDevice($account, $request);
 
         // Nouvelle version d'un document à valider : écran « Conditions » d'abord (2026-11-09).
         if (app(LegalService::class)->pendingFor($account)->isNotEmpty()) {

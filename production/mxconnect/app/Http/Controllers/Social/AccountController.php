@@ -76,6 +76,8 @@ class AccountController extends SocialController
             // Compte sans téléphone (inscription par e-mail, 2026-11-09) : l'e-mail est son seul identifiant.
             'email'              => [$account->phone ? 'nullable' : 'required', 'email:rfc', 'max:180', Rule::unique('central.public_accounts', 'email')->ignore($account->id)],
             'city'               => ['nullable', 'string', 'max:120'],
+            'country_code'       => ['nullable', 'string', 'size:2', 'in:' . implode(',', array_keys(\App\Support\CountryCatalog::all()))],
+            'gender'             => ['nullable', 'in:' . implode(',', array_keys(\App\Models\Social\AccountDevice::GENDERS))],
             'bio'                => ['nullable', 'string', 'max:280'],
             'interests'          => ['nullable', 'array'],
             'interests.*'        => ['in:' . implode(',', array_keys(self::INTERESTS))],
@@ -88,6 +90,11 @@ class AccountController extends SocialController
         ]);
 
         $update = collect($data)->only(['first_name', 'last_name', 'email', 'city', 'bio', 'profile_visibility'])->all();
+        // Lot N2 : pays et sexe facultatifs (colonnes présentes après la migration 2027_01_04_000100).
+        if (array_key_exists('gender', $account->getAttributes()) || \Illuminate\Support\Facades\Schema::connection('central')->hasColumn('public_accounts', 'gender')) {
+            $update['country_code'] = $data['country_code'] ?? null;
+            $update['gender'] = $data['gender'] ?? null;
+        }
         $update['interests'] = array_values($data['interests'] ?? []);
         $update['email_notifications'] = $request->boolean('email_notifications');
 

@@ -14,7 +14,7 @@ Découpage en trois lots, livrés l'un après l'autre (une version du site par l
 | Lot | Contenu | Version | État |
 |---|---|---|---|
 | **N1** | Notifications « push » sur le téléphone / l'ordinateur + pastille de l'icône | 2027.01.03 | **livré** |
-| **N2** | Tableau de bord « Comptes et appareils » de l'App Center (filtres, export Excel/CSV) | 2027.01.04 | prévu |
+| **N2** | Tableau de bord « Comptes et appareils » de l'App Center (filtres, export Excel/CSV) | 2027.01.04 | **livré** |
 | **N3** | Publication planifiée par IA (Claude, ChatGPT) : planning éditorial, jetons, API, MCP | 2027.01.05 | prévu |
 
 ---
@@ -36,7 +36,7 @@ Découpage en trois lots, livrés l'un après l'autre (une version du site par l
   de la cloche (jamais de donnée médicale) ; option « Masquer le texte » par appareil (écran verrouillé).
 - Interrupteur général : `MX_PUSH_ENABLED=false` dans `.env`.
 
-## N2 — Tableau de bord « Comptes et appareils » (prévu)
+## N2 — Tableau de bord « Comptes et appareils » (livré, 2027.01.04)
 
 Ce qui sera montré, et d'où viennent les chiffres (aucun chiffre inventé) :
 
@@ -51,8 +51,9 @@ Ce qui sera montré, et d'où viennent les chiffres (aucun chiffre inventé) :
 | Dernière connexion, adresse IP | enregistrées à chaque connexion | IP visible du super-admin et de l'administrateur sécurité seulement, **effacée après 90 jours** |
 | Appareils avec notifications activées | `push_subscriptions` (N1) | |
 
-Filtres (période, pays, ville, sexe, appareil, mode, réseau, notifications) ; export Excel/CSV journalisé
-(qui a téléchargé quoi, quand). **Obligations** : ces données personnelles doivent être annoncées dans la
+Filtres (dernière activité, pays, ville, sexe, appareil, système, mode, réseau, notifications, statut) ; export
+Excel/CSV journalisé (qui a téléchargé quoi, quand, avec ou sans IP). Accès : super-administrateur, administrateur
+ARAILD et administrateur sécurité (ni modérateurs ni analystes) ; adresse IP : super-administrateur et sécurité seulement. **Obligations** : ces données personnelles doivent être annoncées dans la
 politique de confidentialité (le modèle 2.0 est encore « À COMPLÉTER ») et respecter la loi camerounaise sur
 la protection des données personnelles (à faire valider par un juriste) ; pas de localisation GPS.
 

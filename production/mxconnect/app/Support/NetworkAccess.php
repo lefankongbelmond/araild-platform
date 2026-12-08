@@ -96,6 +96,11 @@ final class NetworkAccess
             'network.social.*'              => [$S, $A, $M],
             // Applications
             'network.appcenter.index'       => [$S, $A, $M],
+            // Comptes et appareils (lot N2) : données personnelles → pas les modérateurs ni les analystes ;
+            // adresses IP : super-administrateur et administrateur sécurité seulement.
+            'network.appcenter.accounts'        => [$S, $A, $SEC],
+            'network.appcenter.accounts.export' => [$S, $A, $SEC],
+            'capacite.ip-appareils'             => [$S, $SEC],
             'network.appcenter.*'           => [$S],
             'network.android.feedback'      => [$S, $A, $M],
             'network.android.feedback.*'    => [$S, $A, $M],

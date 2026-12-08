@@ -33,3 +33,5 @@ Schedule::command('payments:campay-sync')->everyFiveMinutes()->withoutOverlappin
 Schedule::command('partners:commissions')->hourly()->withoutOverlapping(30);
 // Notifications « push » restées en attente (lot N1) : la plupart partent dès la fin de la requête.
 Schedule::command('social:push')->everyMinute()->withoutOverlapping(5);
+// Adresses IP des appareils des membres : effacées après 90 jours d'inactivité (lot N2).
+Schedule::command('social:purge-device-ips')->dailyAt('03:40');
