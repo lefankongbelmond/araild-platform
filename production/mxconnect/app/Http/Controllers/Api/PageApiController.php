@@ -158,14 +158,21 @@ class PageApiController extends Controller
         $page = $this->page($request);
         $token = $this->token($request);
 
+        $member = EditorialService::isMemberPage($page);
+        $rules = ['Aucune donnée médicale ni information sur la santé d’une personne.', 'Aucun nom d’adhérent.',
+            'Au plus ' . EditorialService::MAX_BODY . ' caractères.', 'Au plus ' . EditorialService::API_PER_DAY . ' propositions par jour.',
+            'Date au moins ' . EditorialService::MIN_LEAD_MINUTES . ' minutes dans le futur, au plus ' . EditorialService::MAX_AHEAD_DAYS . ' jours.'];
+        if ($member && ($limit = \App\Services\Social\SpamGuard::setting('spam_posts_per_day')) > 0) {
+            $rules[] = 'Au plus ' . $limit . ' publications programmées par jour de publication pour cette page.';
+        }
+
         return [
-            'page' => ['name' => $page->name, 'tagline' => $page->profile?->tagline, 'description' => $page->profile?->description,
-                'coverage_zone' => $page->profile?->coverage_zone, 'url' => rtrim((string) config('app.url'), '/') . '/mutuelles/' . $page->slug],
-            'review' => $token->requires_review ? 'Chaque publication proposée est relue et validée par la mutuelle avant sa mise en ligne.'
+            'page' => ['name' => $page->name, 'kind' => $member ? 'member_page' : 'mutual', 'tagline' => $page->profile?->tagline,
+                'description' => $page->profile?->description, 'coverage_zone' => $page->profile?->coverage_zone,
+                'url' => rtrim((string) config('app.url'), '/') . '/mutuelles/' . $page->slug],
+            'review' => $token->requires_review ? 'Chaque publication proposée est relue et validée par un gestionnaire de la page avant sa mise en ligne.'
                 : 'Les publications programmées sont mises en ligne à l’heure prévue sans relecture.',
-            'rules' => ['Aucune donnée médicale ni information sur la santé d’une personne.', 'Aucun nom d’adhérent.',
-                'Au plus ' . EditorialService::MAX_BODY . ' caractères.', 'Au plus ' . EditorialService::API_PER_DAY . ' propositions par jour.',
-                'Date au moins ' . EditorialService::MIN_LEAD_MINUTES . ' minutes dans le futur, au plus ' . EditorialService::MAX_AHEAD_DAYS . ' jours.'],
+            'rules' => $rules,
             'timezone' => config('app.timezone'),
             'token_expires_at' => $token->expires_at->toIso8601String(),
         ];

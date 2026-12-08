@@ -26,7 +26,7 @@ class PageApi
     {
         $rules = 'Règles : aucune donnée médicale ni information sur la santé d’une personne ; pas de nom d’adhérent ; ton '
             . 'professionnel ; au plus ' . EditorialService::MAX_BODY . ' caractères. La publication est en général « À valider » : '
-            . 'une personne de la mutuelle la relira avant sa mise en ligne.';
+            . 'un gestionnaire de la page la relira avant sa mise en ligne.';
 
         return [
             'informations_page' => ['Donne le nom de la page MX-CONNECT reliée à ce jeton, sa ville, sa présentation et les règles de publication.',
@@ -60,8 +60,9 @@ class PageApi
         return [
             'openapi' => '3.1.0',
             'info' => ['title' => 'MX-CONNECT — API de publication des pages', 'version' => '1.0.0',
-                'description' => 'Planning éditorial d’une page (mutuelle) du réseau MX-CONNECT. Le jeton (mxp_…) est créé dans le back-office '
-                    . 'de la mutuelle (Réseau social → Planning éditorial) et ne donne accès qu’à cette page. Les publications proposées '
+                'description' => 'Planning éditorial d’une page du réseau MX-CONNECT (mutuelle ou page créée par un membre). Le jeton (mxp_…) '
+                    . 'est créé dans le back-office de la mutuelle (Réseau social → Planning éditorial) ou, pour une page de membre, dans '
+                    . '« Gérer la page → Planning ». Il ne donne accès qu’à cette page. Les publications proposées '
                     . 'restent « À valider » sauf réglage contraire du jeton. Aucune donnée médicale.'],
             'servers' => [['url' => self::base()]],
             'components' => [

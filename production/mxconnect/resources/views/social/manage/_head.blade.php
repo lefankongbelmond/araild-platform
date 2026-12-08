@@ -8,6 +8,10 @@
   <nav class="mx-segment" aria-label="{{ __('Gestion de la page') }}">
     <a href="{{ route('social.manage.projects', $page->slug) }}" @class(['is-active' => $tab === 'projets'])>{{ __('Projets') }}</a>
     <a href="{{ route('social.manage.opportunities', $page->slug) }}" @class(['is-active' => $tab === 'opportunites'])>{{ __('Opportunités') }}</a>
+    @if ($page->profile?->owner_account_id && \Illuminate\Support\Facades\Route::has('social.manage.planning') && \App\Services\Social\EditorialService::accountsReady())
+      @php $waiting = \App\Models\Social\ScheduledPost::where('mutual_id', $page->id)->where('status', 'proposed')->count(); @endphp
+      <a href="{{ route('social.manage.planning', $page->slug) }}" @class(['is-active' => $tab === 'planning'])>{{ __('Planning') }} @if($waiting)({{ $waiting }})@endif</a>
+    @endif
     @if ($canInbox)
       <a href="{{ route('social.manage.requests', $page->slug) }}" @class(['is-active' => $tab === 'demandes'])>{{ __('Demandes reçues') }} @if($openRequests)({{ $openRequests }})@endif</a>
     @endif

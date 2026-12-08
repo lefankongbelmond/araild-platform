@@ -50,6 +50,7 @@
       <h2 id="publication" style="margin-top:36px;font-size:22px">{{ __('Publication planifiée par un assistant (Claude, ChatGPT)') }}</h2>
       <ul style="padding-inline-start:20px;line-height:1.6">
         <li>{{ __('La mutuelle crée un jeton « Publication » (mxp_…) dans son back-office : Réseau social → Planning éditorial. Il ne donne accès qu’à sa page, est révocable et n’est affiché qu’une fois.') }}</li>
+        <li>{{ __('Une page créée par un membre (association, organisation…) le crée dans « Mes pages → Planning ». Seuls le créateur et les administrateurs de la page peuvent le faire ; le jeton cesse de fonctionner si la personne n’administre plus la page.') }}</li>
         <li>{{ __('L’assistant propose des publications texte datées. Par défaut, elles restent « À valider » : une personne de la mutuelle les relit, les corrige si besoin et les valide.') }}</li>
         <li>{{ __('Mise en ligne à l’heure prévue par la tâche planifiée, avec la mention « Rédigé avec l’aide de l’IA ». Jamais de donnée médicale ni de nom d’adhérent.') }}</li>
         <li>{{ __('Limites : :n propositions par jour et par page, texte de :max caractères au plus, date de :min minutes à :days jours.', ['n' => \App\Services\Social\EditorialService::API_PER_DAY, 'max' => \App\Services\Social\EditorialService::MAX_BODY, 'min' => \App\Services\Social\EditorialService::MIN_LEAD_MINUTES, 'days' => \App\Services\Social\EditorialService::MAX_AHEAD_DAYS]) }}</li>

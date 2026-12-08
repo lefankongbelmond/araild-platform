@@ -603,6 +603,17 @@ Route::middleware(['central.only', \App\Http\Middleware\SocialActiveMember::clas
             Route::post('demandes/{reference}/decision', 'decide')->name('request.decide');
             Route::get('demandes/{reference}/cv', 'requestCv')->name('request.cv');
         });
+        // Lot N4 (2027.01.07) : planning éditorial d'une page créée par un membre (+ jetons Claude / ChatGPT).
+        Route::prefix('pages/{slug}/planning')->name('manage.planning')->controller(Social\PageEditorialController::class)->whereNumber(['item', 'token'])->group(function () {
+            Route::get('', 'index');
+            Route::post('', 'store')->name('.store')->middleware('throttle:social-publish');
+            Route::post('{item}/modifier', 'update')->name('.update');
+            Route::post('{item}/valider', 'approve')->name('.approve');
+            Route::post('{item}/refuser', 'reject')->name('.reject');
+            Route::post('{item}/annuler', 'cancel')->name('.cancel');
+            Route::post('jetons', 'tokenStore')->name('.tokens.store')->middleware('throttle:social-publish');
+            Route::post('jetons/{token}/revoquer', 'tokenRevoke')->name('.tokens.revoke');
+        });
         // Compte annonceur et publications sponsorisées
         Route::get('annonceur', [Social\AdvertiserController::class, 'index'])->name('ads');
         Route::post('annonceur', [Social\AdvertiserController::class, 'save'])->name('ads.save')->middleware('throttle:social-publish');

@@ -27,6 +27,10 @@
         @endif
         <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.manage.projects', $m->slug) }}"><x-mx.icon name="target" :size="14"/> {{ __('Projets') }}</a>
         <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.manage.opportunities', $m->slug) }}"><x-mx.icon name="briefcase" :size="14"/> {{ __('Opportunités') }}</a>
+        @if ($m->profile?->owner_account_id && \Illuminate\Support\Facades\Route::has('social.manage.planning') && \App\Services\Social\EditorialService::accountsReady())
+          @php $waitingPl = \App\Models\Social\ScheduledPost::where('mutual_id', $m->id)->where('status', 'proposed')->count(); @endphp
+          <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.manage.planning', $m->slug) }}"><x-mx.icon name="clock" :size="14"/> {{ __('Planning') }} @if($waitingPl)<span class="mx-badge mx-badge--blue">{{ $waitingPl }}</span>@endif</a>
+        @endif
         @if (\App\Services\Social\PageService::canAdminister(auth('member')->user(), $m))
           @php $newReq = \App\Models\Social\SocialRequest::where('mutual_id', $m->id)->where('status', 'submitted')->count(); @endphp
           <a class="mx-btn mx-btn--ghost mx-btn--sm" href="{{ route('social.manage.requests', $m->slug) }}"><x-mx.icon name="handshake" :size="14"/> {{ __('Demandes') }} @if($newReq)<span class="mx-badge mx-badge--blue">{{ $newReq }}</span>@endif</a>
