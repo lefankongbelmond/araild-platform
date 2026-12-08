@@ -41,7 +41,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | Document | État |
 |---|---|
 | MUTUELLE — Livret 1 (FR) Prise en main et mise en service | 1.0, à relire |
-| MUTUELLE — Livrets 2, 3, 4 (FR) | à rédiger après validation du livret 1 |
+| MUTUELLE — Livret 2 (FR) Adhérents et cotisations | 1.0, à relire (43 p.) |
+| MUTUELLE — Livrets 3, 4 (FR) | à rédiger |
 | MUTUELLE — 4 livrets (EN) | après validation du français |
 | PROVIDER, FEDERATION, ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
@@ -50,3 +51,5 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 
 - La page **Équipe et rôles → Rôles et droits** n'affiche pas les colonnes « Médecin-conseil » et « Gestionnaire des cotisations » (les droits sont pourtant appliqués). Le guide donne le tableau complet (section 3.5).
 - Le libellé de la matrice des droits dit encore « Alertes anti-fraude » alors que le menu s'appelle « Signaux anti-fraude ».
+- La périodicité des souscriptions s'affiche en anglais (« monthly ») dans Souscriptions et sur la fiche d'une souscription.
+- Le champ date des formulaires suit la langue du navigateur (mm/dd/yyyy sur un navigateur anglais).
