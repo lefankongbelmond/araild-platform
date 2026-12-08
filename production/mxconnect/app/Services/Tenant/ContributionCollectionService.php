@@ -128,7 +128,11 @@ class ContributionCollectionService
     // trésorerie inverse daté du jour (contre-passation en comptabilité), reçu marqué « ANNULÉ ».
     // ------------------------------------------------------------------------------------
 
-    public function requestCancellation(string $collectionRef, string $reason, int $userId): CollectionCancellation
+    /**
+     * $amountMinor null (ou égal au montant restant) = annulation de tout l'encaissement ; sinon annulation PARTIELLE
+     * (2027-01-10) : seule cette somme est annulée, sur les échéances couvertes en DERNIER.
+     */
+    public function requestCancellation(string $collectionRef, string $reason, int $userId, ?int $amountMinor = null): CollectionCancellation
     {
         $payments = ContributionPayment::where('collection_ref', $collectionRef)->with('schedule.subscription')->get();
         if ($payments->isEmpty()) {
@@ -137,11 +141,20 @@ class ContributionCollectionService
         if (CollectionCancellation::where('collection_ref', $collectionRef)->where('status', 'pending')->exists()) {
             $this->refuse(__('Une demande d’annulation de cet encaissement attend déjà une décision.'));
         }
+        $total = (int) $payments->sum('amount_minor');
+        $amount = $amountMinor ?? $total;
+        if ($amount <= 0 || $amount > $total) {
+            $this->refuse(__('Le montant à annuler doit être supérieur à zéro et ne pas dépasser :amount.', ['amount' => $this->currency()->format($total)]));
+        }
+        $partial = $amount < $total;
+        if ($partial && ! $this->partialReady()) {
+            $this->refuse(__('L’annulation partielle n’est pas encore disponible : mise à jour en cours.'));
+        }
 
         return CollectionCancellation::create([
             'collection_ref' => $collectionRef, 'member_id' => $payments->first()->schedule->subscription->member_id,
-            'amount_minor' => (int) $payments->sum('amount_minor'), 'reason' => $reason, 'requested_by' => $userId,
-        ]);
+            'amount_minor' => $amount, 'reason' => $reason, 'requested_by' => $userId,
+        ] + ($this->partialReady() ? ['partial' => $partial] : []));
     }
 
     public function approveCancellation(CollectionCancellation $c, int $userId): void
@@ -156,21 +169,48 @@ class ContributionCollectionService
         }
 
         DB::transaction(function () use ($c, $userId, $today) {
-            $payments = ContributionPayment::where('collection_ref', $c->collection_ref)->with('schedule')->get();
-            $movements = TreasuryMovement::where('linked_reference', $c->collection_ref)->where('direction', 'inflow')->get();
+            // Lignes encore valables, les échéances couvertes en DERNIER d'abord : une annulation partielle rouvre
+            // les périodes les plus récentes et laisse réglées les plus anciennes.
+            $payments = ContributionPayment::where('collection_ref', $c->collection_ref)->with('schedule')->lockForUpdate()->get()
+                ->sortByDesc(fn ($p) => sprintf('%s-%010d-%010d', $p->schedule?->due_date?->format('Ymd') ?? '00000000', (int) $p->schedule_id, $p->id))->values();
+            $live = (int) $payments->sum('amount_minor');
+            $toCancel = (int) $c->amount_minor;
+            if ($live === 0 || $toCancel > $live) {
+                $this->refuse(__('L’encaissement a changé depuis la demande (montant restant : :amount) : refusez cette demande et faites-en une nouvelle.', ['amount' => $this->currency()->format($live)]));
+            }
+            $inflows = TreasuryMovement::where('linked_reference', $c->collection_ref)->where('direction', 'inflow')->get()->keyBy('source');
+            $left = $toCancel;
+            $bySource = [];
+            $touched = collect();
             foreach ($payments as $p) {
-                $p->delete();
+                if ($left === 0) {
+                    break;
+                }
+                $part = min($left, (int) $p->amount_minor);
+                $source = $p->schedule?->isFee() ? 'membership_fee' : 'contribution';
+                $bySource[$source] = ($bySource[$source] ?? 0) + $part;
+                $p->delete();   // gardée en base, exclue des totaux
+                if ($part < (int) $p->amount_minor) {
+                    // Ligne réduite : une ligne remplaçante porte le montant maintenu (même reçu, même référence).
+                    // array_merge (et non « + ») : le montant réduit doit REMPLACER celui de la ligne d'origine.
+                    ContributionPayment::create(array_merge(collect($p->getAttributes())->except(['id', 'deleted_at', 'created_at', 'updated_at', 'replaces_id'])->all(),
+                        ['amount_minor' => (int) $p->amount_minor - $part], $this->partialReady() ? ['replaces_id' => $p->id] : []));
+                }
+                $left -= $part;
+                $touched->push($p->schedule);
             }
             // Échéances rouvertes : à payer, ou en retard si leur date est passée.
-            foreach ($payments->pluck('schedule')->filter()->unique('id') as $s) {
+            foreach ($touched->filter()->unique('id') as $s) {
                 $s->refresh();
                 if ($s->remainingMinor() > 0) {
                     $s->update(['status' => $s->due_date->lt($today) ? 'overdue' : 'to_pay']);
                 }
             }
-            foreach ($movements as $m) {
+            // Sortie de trésorerie = EXACTEMENT le montant annulé, par source (contre-passation en comptabilité).
+            foreach ($bySource as $source => $sum) {
+                $mode = $inflows[$source]->mode ?? self::TREASURY_MODE[$payments->first()->mode] ?? 'cash';
                 TreasuryMovement::create([
-                    'direction' => 'outflow', 'source' => $m->source, 'amount_minor' => $m->amount_minor, 'mode' => $m->mode,
+                    'direction' => 'outflow', 'source' => $source, 'amount_minor' => $sum, 'mode' => $mode,
                     'linked_reference' => 'ANN-' . $c->collection_ref, 'moved_on' => $today->toDateString(),
                 ]);
             }
@@ -192,6 +232,15 @@ class ContributionCollectionService
         if ((int) $c->requested_by === $userId) {
             $this->refuse(__('Vous avez demandé cette annulation : une autre personne doit décider (contrôle « 4 yeux »).'));
         }
+    }
+
+    private ?bool $partialReady = null;
+
+    /** Colonnes de l'annulation partielle présentes (migration TENANT 2027_01_10_000100). */
+    public function partialReady(): bool
+    {
+        return $this->partialReady ??= \Illuminate\Support\Facades\Schema::hasColumn('collection_cancellations', 'partial')
+            && \Illuminate\Support\Facades\Schema::hasColumn('contribution_payments', 'replaces_id');
     }
 
     private ?bool $hasKind = null;

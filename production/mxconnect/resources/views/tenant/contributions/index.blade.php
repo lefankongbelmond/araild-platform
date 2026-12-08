@@ -23,7 +23,7 @@
       <ul class="mt-2 divide-y divide-ink/5 text-sm">
         @foreach ($cancellations as $x)
           <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-            <span class="min-w-0"><span class="font-mono text-xs">{{ $x->collection_ref }}</span> · {{ $x->member?->last_name }} {{ $x->member?->first_name }} · {{ $c->format($x->amount_minor) }}
+            <span class="min-w-0"><span class="font-mono text-xs">{{ $x->collection_ref }}</span> · {{ $x->member?->last_name }} {{ $x->member?->first_name }} · {{ $c->format($x->amount_minor) }}@if ($x->isPartial()) <span class="text-xs text-clay">({{ __('annulation partielle') }})</span>@endif
               <span class="block text-xs text-ink/55">{{ __('demandée par :name — :reason', ['name' => $x->requestedBy?->name, 'reason' => $x->reason]) }}</span></span>
             @if ($x->member)<a href="{{ route('contributions.member', $x->member) }}" class="text-sm text-pine hover:underline">{{ $canDecide ? __('Décider') : __('Voir') }}</a>@endif
           </li>

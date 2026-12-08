@@ -83,11 +83,16 @@
     <div class="mt-2 space-y-3">
       @forelse ($collections as $ref => $rows)
         @php
-          $first = $rows->first();
-          $cancelled = $first->trashed();
+          // Annulation partielle (2027-01-10) : lignes valables, lignes d'origine (hors lignes remplaçantes).
+          $live = $rows->whereNull('deleted_at');
+          $first = $live->first() ?? $rows->first();
+          $cancelled = $live->isEmpty();
+          $original = (int) $rows->filter(fn ($p) => empty($p->getAttributes()['replaces_id'] ?? null))->sum('amount_minor');
+          $kept = (int) $live->sum('amount_minor');
           $reqs = $byRef[$first->collection_ref] ?? collect();
           $pending = $reqs->firstWhere('status', 'pending');
-          $approved = $reqs->firstWhere('status', 'approved');
+          $approvedAll = $reqs->where('status', 'approved')->sortBy('id');
+          $approved = $approvedAll->last();
           $refused = $reqs->where('status', 'rejected')->sortByDesc('id')->first();
         @endphp
         <article class="rounded-lg border bg-white p-4 {{ $cancelled ? 'border-clay/30' : ($pending ? 'border-amber-200' : 'border-ink/10') }}">
@@ -102,11 +107,17 @@
               </div>
               <div class="mt-1">{{ $rows->map(fn ($p) => $p->schedule?->label())->filter()->unique()->implode(', ') }}</div>
               @if ($first->recordedBy)<div class="text-xs text-ink/50">{{ __('encaissé par :name', ['name' => $first->recordedBy->name]) }}</div>@endif
-              @if ($approved)<div class="mt-1 text-xs text-clay">{{ __('Annulé le :date (demande de :name, validée par :name2) — motif : :reason', ['date' => $approved->decided_at?->format('d/m/Y'), 'name' => $approved->requestedBy?->name, 'name2' => $approved->decidedBy?->name, 'reason' => $approved->reason]) }}</div>@endif
-              @if ($pending)<div class="mt-1 text-xs text-amber-700">{{ __('Demandée par :name — motif : :reason', ['name' => $pending->requestedBy?->name, 'reason' => $pending->reason]) }}</div>@endif
+              @foreach ($approvedAll as $ap)
+                @if ($ap->isPartial())<div class="mt-1 text-xs text-clay">{{ __(':amount annulés le :date (demande de :name, validée par :name2) — motif : :reason', ['amount' => $c->format($ap->amount_minor), 'date' => $ap->decided_at?->format('d/m/Y'), 'name' => $ap->requestedBy?->name, 'name2' => $ap->decidedBy?->name, 'reason' => $ap->reason]) }}</div>
+                @else<div class="mt-1 text-xs text-clay">{{ __('Annulé le :date (demande de :name, validée par :name2) — motif : :reason', ['date' => $ap->decided_at?->format('d/m/Y'), 'name' => $ap->requestedBy?->name, 'name2' => $ap->decidedBy?->name, 'reason' => $ap->reason]) }}</div>@endif
+              @endforeach
+              @if ($pending)<div class="mt-1 text-xs text-amber-700">{{ $pending->isPartial() ? __('Annulation partielle de :amount demandée par :name — motif : :reason', ['amount' => $c->format($pending->amount_minor), 'name' => $pending->requestedBy?->name, 'reason' => $pending->reason]) : __('Demandée par :name — motif : :reason', ['name' => $pending->requestedBy?->name, 'reason' => $pending->reason]) }}</div>@endif
               @if ($refused && ! $cancelled && ! $pending)<div class="mt-1 text-xs text-ink/55">{{ __('Annulation refusée le :date : :decision_note', ['date' => $refused->decided_at?->format('d/m/Y'), 'decision_note' => $refused->decision_note]) }}</div>@endif
             </div>
-            <div class="text-right font-semibold tabular-nums whitespace-nowrap" @if ($cancelled) style="text-decoration:line-through" @endif>{{ $c->format($rows->sum('amount_minor')) }}</div>
+            <div class="text-right tabular-nums whitespace-nowrap">
+              <div class="font-semibold" @if ($cancelled) style="text-decoration:line-through" @endif>{{ $c->format($cancelled ? $original : $kept) }}</div>
+              @if (! $cancelled && $kept < $original)<div class="text-xs text-clay">{{ __('sur :amount encaissés', ['amount' => $c->format($original)]) }}</div>@endif
+            </div>
           </div>
           @if (! $cancelled && $first->collection_ref)
             @if ($pending && $canDecide)
@@ -129,9 +140,11 @@
                 <summary class="cursor-pointer text-sm text-clay">{{ __('Demander l’annulation (erreur de saisie)') }}</summary>
                 <form method="POST" action="{{ route('contributions.cancel.request', $first->collection_ref) }}" class="mt-2 flex flex-wrap items-end gap-2">@csrf
                   <label class="min-w-0 text-xs text-ink/60">{{ __('Motif') }}<input name="reason" maxlength="500" required class="{{ $f }} mt-1 block" style="max-width:100%"></label>
+                  <label class="min-w-0 text-xs text-ink/60">{{ __('Montant à annuler (vide = tout)') }}<input name="amount" inputmode="decimal" maxlength="24" placeholder="{{ $c->format($kept) }}" class="{{ $f }} mt-1 block" style="max-width:100%"></label>
                   <button class="rounded-md border border-clay/30 bg-white px-3 py-2 text-sm font-medium text-clay">{{ __('Envoyer la demande') }}</button>
                 </form>
                 <p class="mt-1 text-xs text-ink/50">{{ __('L’administrateur ou le contrôleur décide. Une fois validée, les échéances sont rouvertes et la trésorerie corrigée.') }}</p>
+                <p class="mt-1 text-xs text-ink/50">{{ __('Annulation partielle : indiquez seulement la somme saisie en trop. Elle est retirée des échéances réglées en dernier ; les plus anciennes restent réglées.') }}</p>
               </details>
             @endif
           @endif

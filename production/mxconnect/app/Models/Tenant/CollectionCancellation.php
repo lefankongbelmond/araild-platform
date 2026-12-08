@@ -12,9 +12,15 @@ class CollectionCancellation extends Model implements Auditable
     use AuditableTrait;
 
     protected $guarded = [];
-    protected $casts = ['amount_minor' => 'integer', 'decided_at' => 'datetime'];
+    protected $casts = ['amount_minor' => 'integer', 'decided_at' => 'datetime', 'partial' => 'boolean'];
 
     public const STATUSES = ['pending' => 'À valider', 'approved' => 'Annulé', 'rejected' => 'Refusée'];
+
+    /** Annulation partielle (2027-01-10) ; colonne absente avant la migration = annulation complète. */
+    public function isPartial(): bool
+    {
+        return (bool) ($this->getAttributes()['partial'] ?? false);
+    }
 
     public function member()      { return $this->belongsTo(Member::class); }
     public function requestedBy() { return $this->belongsTo(User::class, 'requested_by'); }

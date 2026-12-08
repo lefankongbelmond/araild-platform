@@ -130,15 +130,19 @@ class ContributionController extends Controller
     /** Demande d'annulation d'un encaissement (trésorier, motif) : décidée par une autre personne. */
     public function requestCancellation(Request $request, string $ref)
     {
-        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']],
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500'], 'amount' => ['nullable', 'string', 'max:24']],
             ['reason.required' => __('Indiquez le motif de l’annulation.'), 'reason.min' => __('Précisez le motif de l’annulation.')]);
+        // Montant facultatif (2027-01-10) : vide = tout l'encaissement ; sinon annulation partielle.
+        $amount = isset($data['amount']) && trim($data['amount']) !== '' ? $this->currency()->toMinor($this->amount($data['amount'])) : null;
         try {
-            $c = $this->collections->requestCancellation($ref, trim($data['reason']), (int) $request->user()->id);
+            $c = $this->collections->requestCancellation($ref, trim($data['reason']), (int) $request->user()->id, $amount);
         } catch (AccountingRefusal $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', __('Annulation de l’encaissement :ref demandée. Elle attend la décision de l’administrateur ou du contrôleur.', ['ref' => $c->collection_ref]));
+        return back()->with('success', $c->isPartial()
+            ? __('Annulation partielle de l’encaissement :ref demandée (:amount). Elle attend la décision de l’administrateur ou du contrôleur.', ['ref' => $c->collection_ref, 'amount' => $this->currency()->format($c->amount_minor)])
+            : __('Annulation de l’encaissement :ref demandée. Elle attend la décision de l’administrateur ou du contrôleur.', ['ref' => $c->collection_ref]));
     }
 
     public function approveCancellation(Request $request, CollectionCancellation $cancellation)
@@ -149,7 +153,9 @@ class ContributionController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', __('Encaissement :ref annulé : échéances rouvertes, mouvement de trésorerie inverse créé, reçu marqué « ANNULÉ ».', ['ref' => $cancellation->collection_ref]));
+        return back()->with('success', $cancellation->fresh()->isPartial()
+            ? __('Encaissement :ref partiellement annulé (:amount) : échéances concernées rouvertes, sortie de trésorerie du même montant créée.', ['ref' => $cancellation->collection_ref, 'amount' => $this->currency()->format($cancellation->amount_minor)])
+            : __('Encaissement :ref annulé : échéances rouvertes, mouvement de trésorerie inverse créé, reçu marqué « ANNULÉ ».', ['ref' => $cancellation->collection_ref]));
     }
 
     public function rejectCancellation(Request $request, CollectionCancellation $cancellation)
@@ -237,10 +243,19 @@ class ContributionController extends Controller
         abort_unless($payment->receipt_path && Storage::disk('local')->exists($payment->receipt_path), 404);
 
         $html = Storage::disk('local')->get($payment->receipt_path);
-        if ($payment->trashed()) {
-            $c = $this->hasCancellations() ? CollectionCancellation::where('collection_ref', $payment->collection_ref)->where('status', 'approved')->latest('id')->first() : null;
+        $live = $payment->collection_ref ? (int) ContributionPayment::where('collection_ref', $payment->collection_ref)->sum('amount_minor') : (int) ($payment->trashed() ? 0 : $payment->amount_minor);
+        $approved = $this->hasCancellations() && $payment->collection_ref
+            ? CollectionCancellation::where('collection_ref', $payment->collection_ref)->where('status', 'approved')->orderBy('id')->get() : collect();
+        if ($live === 0 && ($payment->trashed() || $approved->isNotEmpty())) {
+            $c = $approved->last();
             $banner = '<div style="border:2px solid #C0392B;color:#C0392B;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">ANNULÉ'
                 . ($c ? ' le ' . e($c->decided_at?->format('d/m/Y')) . ' — motif : ' . e($c->reason) : '') . '. Ce reçu n’a plus de valeur.</div>';
+            $html = preg_replace('/<body([^>]*)>/', '<body$1>' . $banner, $html, 1);
+        } elseif ($approved->isNotEmpty()) {
+            // Annulation partielle (2027-01-10) : le reçu d'origine reste, avec le montant réellement maintenu.
+            $lines = $approved->map(fn ($c) => e($this->currency()->format((int) $c->amount_minor)) . ' annulés le ' . e($c->decided_at?->format('d/m/Y')) . ' — motif : ' . e($c->reason))->implode('<br>');
+            $banner = '<div style="border:2px solid #B9770E;color:#7E5109;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">PARTIELLEMENT ANNULÉ.<br>'
+                . $lines . '<br>Montant maintenu : ' . e($this->currency()->format($live)) . '.</div>';
             $html = preg_replace('/<body([^>]*)>/', '<body$1>' . $banner, $html, 1);
         }
 
