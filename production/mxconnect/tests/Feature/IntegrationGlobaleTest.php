@@ -84,3 +84,54 @@ it('classe toutes les routes des API et de l’espace organisation', function ()
         && ! array_key_exists($n, \App\Support\OrganizationAccess::ROUTES))->values()->all();
     expect($unclassified)->toBe([]);
 });
+
+it('dessine une icône pour chaque entrée des menus des quatre espaces', function () {
+    $keys = function (string $file): array {
+        $t = file_get_contents($file);
+        $i = strpos($t, '$icons = [');
+        $block = substr($t, $i, strpos($t, '];', $i) - $i);
+        preg_match_all("/^\\s*'([a-z-]+)'\\s*=>/m", $block, $m);
+
+        return $m[1];
+    };
+    $component = $keys(resource_path('views/components/tenant/icon.blade.php'));
+    $missing = [];
+    // Back-office des mutuelles : icônes de TenantNav, dessinées par le gabarit lui-même.
+    $tenant = $keys(resource_path('views/components/layouts/tenant.blade.php'));
+    preg_match_all("/=>\\s*\\['[^']+',\\s*'([a-z-]+)'\\]/", file_get_contents(app_path('Support/TenantNav.php')), $m);
+    foreach (array_unique($m[1]) as $n) {
+        if (! in_array($n, $tenant, true)) {
+            $missing[] = 'tenant:' . $n;
+        }
+    }
+    // Super-admin : icônes du gabarit réseau.
+    $network = $keys(resource_path('views/components/layouts/network.blade.php'));
+    $t = file_get_contents(resource_path('views/components/layouts/network.blade.php'));
+    preg_match_all("/__\\('(?:[^'\\\\]|\\\\.)*'\\),\\s*'([a-z-]+)'/", $t, $m);
+    foreach (array_unique($m[1]) as $n) {
+        if (! in_array($n, $network, true)) {
+            $missing[] = 'network:' . $n;
+        }
+    }
+    // Établissements et organisations : composant <x-tenant.icon>, et partout où il est employé.
+    foreach (['provider', 'organization'] as $l) {
+        preg_match_all("/__\\('(?:[^'\\\\]|\\\\.)*'\\),\\s*'([a-z-]+)'/", file_get_contents(resource_path("views/components/layouts/{$l}.blade.php")), $m);
+        foreach (array_unique($m[1]) as $n) {
+            if (! in_array($n, $component, true)) {
+                $missing[] = $l . ':' . $n;
+            }
+        }
+    }
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views')));
+    foreach ($it as $f) {
+        if (str_ends_with($f->getFilename(), '.blade.php')) {
+            preg_match_all('/<x-tenant\.icon\s+name="([a-z-]+)"/', file_get_contents($f->getPathname()), $m);
+            foreach ($m[1] as $n) {
+                if (! in_array($n, $component, true)) {
+                    $missing[] = basename($f->getPathname()) . ':' . $n;
+                }
+            }
+        }
+    }
+    expect(array_values(array_unique($missing)))->toBe([]);
+});
