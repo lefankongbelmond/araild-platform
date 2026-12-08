@@ -11,8 +11,8 @@ Livrable de référence : `mxconnect-maj-20270106.zip` (cumulatif). Déploiement
 - **Les 7 produits sont utilisables.** Deux réserves seulement, qui dépendent de vos décisions : les cartes géographiques (décision n° 6) et les données médicales du portail prestataire, CIM-10 et examens (décision n° 5).
 - **Qualité vérifiée** :
   - {{PEST}} ;
-  - balayage navigateur de tous les espaces : {{SWEEP}} ;
-  - mesure de charge sur une mutuelle de 10 000 adhérents : {{LOAD}}.
+  - balayage navigateur de tous les espaces : 184 pages et 251 affichages, aucune erreur serveur, aucun débordement horizontal, aucune erreur JavaScript ;
+  - mesure de charge sur une mutuelle de 10 000 adhérents : toutes les pages répondent, la plus lente (pilotage de l'année) en 3 secondes environ sur la machine de test.
 - **Avant la mise en service publique** :
   - compléter et publier les documents légaux ;
   - activer CamPay en mode réel ;
@@ -56,10 +56,48 @@ Le socle commun (lots S1 à S4) comprend :
 {{PEST_DETAIL}}
 
 ### 4.2 Balayage navigateur de tous les espaces
-{{SWEEP_DETAIL}}
+Copie fidèle du site LWS (Apache, PHP 8.4, MariaDB 11.8), Chromium. Un script se connecte à chaque espace avec un vrai compte (double authentification comprise), relève **tous les liens de ses menus** et ouvre chaque page.
+
+| Espace | Pages | Affichages | Erreurs serveur | Débordements | Erreurs JavaScript |
+|---|---|---|---|---|---|
+| Public (accueil, communauté, applications, partenaires, développeurs, annuaire, aide…) | 14 | 28 | 0 | 0 | 0 |
+| Membre du réseau social | 52 | 60 | 0 | 0 | 0 |
+| Super-admin | 34 | 42 | 0 | 0 | 0 |
+| Administrateur de mutuelle | 51 | 59 | 0 | 0 | 0 |
+| Établissement de soins | 10 | 18 | 0 | 0 | 0 |
+| Fédération | 7 | 14 | 0 | 0 | 0 |
+| Entreprise | 6 | 12 | 0 | 0 | 0 |
+| Partenaire | 10 | 18 | 0 | 0 | 0 |
+| **Total** | **184** | **251** | **0** | **0** | **0** |
+
+- Largeurs : 1366 px pour toutes les pages ; 360 px en plus pour les 8 premières pages de chaque espace et pour les pages publiques.
+- Aucune page refusée (403/404) dans les menus : chaque lien affiché mène à une page autorisée.
+- Défaut trouvé par le balayage et corrigé : l'icône des entrées « Contrats collectifs » et « Catalogue des formules » du back-office ne s'affichait pas (icône absente du gabarit). Un test vérifie désormais toutes les icônes des menus des quatre espaces.
+- Comptes d'essai (établissement, fédération, entreprise, partenaire) créés pour le balayage puis supprimés.
 
 ### 4.3 Mesure de charge
-{{LOAD_DETAIL}}
+Test `ChargeVolumineuseTest`, lancé sur demande (`MX_LOAD_TEST=1`) dans la base de TEST, jamais dans la base du site. Il crée une mutuelle de **10 000 adhérents** (5 % suspendus), **240 000 échéances** mensuelles (2025–2026) et **204 000 paiements**, mesure les services et les pages, puis **supprime toutes ces données** (vérifié : 0 ligne restante).
+
+Machine de mesure : copie locale (4 processeurs, 16 Go, MariaDB 11.8 dans Docker). **Ce ne sont pas des mesures LWS.**
+
+| Mesure (10 000 adhérents) | Tables préfixées (comme LWS) | Base dédiée |
+|---|---|---|
+| Chargement des données | 6,9 s | 7,0 s |
+| Service de pilotage (année entière) | 2,9 s | 2,9 s |
+| Service de fidélisation | 1,7 s | 1,7 s |
+| Page Adhérents | 0,05 s | 0,07 s |
+| Recherche d'un adhérent | 0,02 s | 0,03 s |
+| Page Cotisations | 0,8 s | 0,8 s |
+| Page Pilotage | 3,0 s | 2,9 s |
+| Page Fidélisation | 1,6 s | 1,5 s |
+| Page Renouvellements | 1,1 s | 1,1 s |
+
+Toutes les pages répondent 200. Mémoire maximale du processus de test : 205 Mo (chargement des 240 000 lignes compris ; une page seule en demande beaucoup moins, non mesurée à part).
+
+Lecture :
+- les écrans du quotidien (adhérents, recherche, cotisations) restent rapides ;
+- le pilotage et la fidélisation d'une année entière demandent 2 à 3 secondes ici ; **sur l'hébergement mutualisé, comptez plusieurs fois plus**. À vérifier après installation avec la première grosse mutuelle. Si une page dépasse 10 secondes, la piste est une mise en cache des indicateurs (déjà faite pour les statistiques du réseau et les tableaux des organisations) ;
+- au-delà de 10 000 adhérents par mutuelle : non mesuré.
 
 ### 4.4 Défaut corrigé pendant ce lot
 Les connexions du super-admin, du personnel des mutuelles, des établissements et des organisations partageaient **un seul compteur de 5 essais par minute et par adresse IP**, tous espaces confondus. Plusieurs personnes d'un même bureau ou d'un même cybercafé pouvaient donc se bloquer entre elles.

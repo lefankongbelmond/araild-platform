@@ -4,8 +4,8 @@
  * Phase 7, lot I2 (2027-01-06) : mesure de charge sur une mutuelle VOLUMINEUSE (10 000 adhérents, 2 ans de
  * cotisations mensuelles). Lancé seulement sur demande, de préférence en tables préfixées (comme sur LWS) :
  *   MX_LOAD_TEST=1 MX_TEST_STORAGE=prefix vendor/bin/pest tests/Feature/ChargeVolumineuseTest.php
- * Les temps mesurés sont écrits dans storage/app/mesure-charge.json. Les données sont dans la base de TEST
- * (supprimées par le test suivant ou par le nettoyage des tables préfixées), jamais dans la base du site.
+ * Les temps mesurés sont écrits dans storage/app/mesure-charge.json. Les données sont dans la base de TEST,
+ * jamais dans la base du site, et sont supprimées à la fin du test.
  */
 
 use App\Services\Tenant\PilotageService;
@@ -87,6 +87,25 @@ it('reste utilisable avec 10 000 adhérents et 2 ans de cotisations', function (
         expect($status)->toBeLessThan(400, $path);
     }
     $r['memoire_max_mo'] = round(memory_get_peak_usage(true) / 1048576);
-    file_put_contents(storage_path('app/mesure-charge.json'), json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     fwrite(STDERR, json_encode($r, JSON_UNESCAPED_UNICODE) . "\n");
+    // base_path : dans le contexte d'une mutuelle, storage_path() est suffixé « tenant<id> ».
+    file_put_contents(base_path('storage/app/mesure-charge.json'), json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    // Aucune donnée volumineuse laissée dans la base de test.
+    $this->mutual->run(function () {
+        $db = DB::connection('tenant');
+        $ids = $db->table('members')->where('member_code', 'like', 'CHG-%')->pluck('id');
+        foreach ($ids->chunk(1000) as $c) {
+            $sub = $db->table('subscriptions')->whereIn('member_id', $c)->pluck('id');
+            $sched = $db->table('contribution_schedules')->whereIn('subscription_id', $sub)->pluck('id');
+            foreach ($sched->chunk(5000) as $s) {
+                $db->table('contribution_payments')->whereIn('schedule_id', $s)->delete();
+            }
+            $db->table('contribution_schedules')->whereIn('subscription_id', $sub)->delete();
+            $db->table('subscriptions')->whereIn('id', $sub)->delete();
+            $db->table('members')->whereIn('id', $c)->delete();
+        }
+        $g = $db->table('guarantees')->where('code', 'CHG')->value('id');
+        $db->table('guarantee_versions')->where('guarantee_id', $g)->delete();
+        $db->table('guarantees')->where('id', $g)->delete();
+    });
 })->group('charge');
