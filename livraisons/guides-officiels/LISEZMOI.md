@@ -49,7 +49,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | MUTUELLE — 4 livrets (EN) | après validation du français |
 | PROVIDER (FR) — guide de l'établissement de soins | 1.0, à relire (46 p.) : `provider/fr/` |
 | FEDERATION (FR) — guide de la fédération | 1.0, à relire (38 p.) : `federation/fr/` |
-| ENTREPRISE, COMMUNITY, PARTNERS | à rédiger, un par un |
+| ENTREPRISE (FR) — guide de l'entreprise | 1.0, à relire (35 p.) : `entreprise/fr/` |
+| PARTNERS, COMMUNITY | à rédiger, un par un |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
@@ -68,3 +69,4 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 - **Bilan** : la note de bas de page dit « aucune écriture de clôture n'est passée par MX-CONNECT », ce qui n'est plus exact depuis la clôture d'exercice (Lot 12).
 - **Espace prestataire → Mutuelles → Convention et tarifs** : une formule du Catalogue des formules s'affiche « Taux de couverture : 0 % » (même cause que le calcul de quote-part) ; la date de début de convention s'affiche un jour plus tôt (« 31/12/2025 » pour une convention du 01/01/2026 : décalage de fuseau horaire probable) ; la page annonce « Les tarifs propres à votre établissement (avec historique) arrivent avec la phase 4 », phrase à retirer (fonction non prévue dans une version datée).
 - **Espace organisation → Connexion** : la présentation annonce « puis les tableaux de bord et le suivi des contrats collectifs au fil des prochaines versions », alors que ces écrans sont disponibles (indicateurs du réseau, contrats collectifs, tableau RH) : phrase à mettre à jour.
+- **Espace organisation → Contrats et salariés → fiche d'un contrat** : le chiffre libellé « Salariés couverts » compte tous les salariés rattachés (9), y compris ceux en « Couverture suspendue », alors que le Tableau de bord RH affiche « 6 Salariés couverts sur 9 rattachés » : libellé à corriger (« Salariés rattachés ») ou calcul à aligner.
