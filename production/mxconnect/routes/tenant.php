@@ -185,6 +185,19 @@ Route::middleware([
                 Route::post('{entry}/deplacer', 'move')->name('move');
             });
 
+        // --- Réseau social (lot N3, 2027-01-05) : planning éditorial et publication par un assistant ---
+        Route::prefix('reseau-social/planning')->name('social-presence.planning')->controller(\App\Http\Controllers\Tenant\EditorialController::class)
+            ->group(function () {
+                Route::get('/', 'index');
+                Route::post('/', 'store')->name('.store');
+                Route::post('{item}', 'update')->name('.update')->whereNumber('item');
+                Route::post('{item}/valider', 'approve')->name('.approve')->whereNumber('item');
+                Route::post('{item}/refuser', 'reject')->name('.reject')->whereNumber('item');
+                Route::post('{item}/annuler', 'cancel')->name('.cancel')->whereNumber('item');
+                Route::post('jetons', 'tokenStore')->name('.tokens.store');
+                Route::post('jetons/{token}/revoquer', 'tokenRevoke')->name('.tokens.revoke')->whereNumber('token');
+            });
+
         // --- Réseau social (lot C3b, 2026-12-26) : signalements délégués à la mutuelle ---
         Route::get('reseau-social/signalements', [\App\Http\Controllers\Tenant\SocialReportController::class, 'index'])->name('social-presence.reports');
         Route::post('reseau-social/signalements/{report}/masquer', [\App\Http\Controllers\Tenant\SocialReportController::class, 'hide'])->name('social-presence.reports.hide')->whereNumber('report');

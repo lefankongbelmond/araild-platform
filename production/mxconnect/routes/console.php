@@ -35,3 +35,5 @@ Schedule::command('partners:commissions')->hourly()->withoutOverlapping(30);
 Schedule::command('social:push')->everyMinute()->withoutOverlapping(5);
 // Adresses IP des appareils des membres : effacées après 90 jours d'inactivité (lot N2).
 Schedule::command('social:purge-device-ips')->dailyAt('03:40');
+// Planning éditorial des pages (lot N3) : publications programmées mises en ligne à leur heure.
+Schedule::command('social:scheduled-posts')->everyMinute()->withoutOverlapping(10);

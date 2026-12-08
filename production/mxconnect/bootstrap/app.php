@@ -32,6 +32,20 @@ return Application::configure(basePath: dirname(__DIR__))
                     Illuminate\Support\Facades\Route::get('partner/commissions', [$c, 'partnerCommissions'])->name('partner.commissions');
                 });
             });
+            // API de publication des pages v1 (lot N3) : planning éditorial pour un assistant (ChatGPT : actions OpenAPI ;
+            // Claude : serveur MCP). Sans session ni cookie, jeton « Bearer mxp_… » limité à une page.
+            Illuminate\Support\Facades\Route::prefix('api/page/v1')->name('pageapi.')->middleware('throttle:page-api')->group(function () {
+                $c = App\Http\Controllers\Api\PageApiController::class;
+                Illuminate\Support\Facades\Route::get('openapi.json', [$c, 'openapi'])->name('openapi');
+                Illuminate\Support\Facades\Route::middleware(App\Http\Middleware\PageApiAuth::class)->group(function () use ($c) {
+                    Illuminate\Support\Facades\Route::get('page', [$c, 'me'])->name('me');
+                    Illuminate\Support\Facades\Route::get('scheduled-posts', [$c, 'index'])->name('posts.index');
+                    Illuminate\Support\Facades\Route::post('scheduled-posts', [$c, 'store'])->name('posts.store');
+                    Illuminate\Support\Facades\Route::delete('scheduled-posts/{id}', [$c, 'destroy'])->whereNumber('id')->name('posts.destroy');
+                    Illuminate\Support\Facades\Route::match(['get', 'post'], 'mcp', [$c, 'mcp'])->name('mcp');
+                    Illuminate\Support\Facades\Route::match(['get', 'post'], 'mcp/{key}', [$c, 'mcp'])->where('key', 'mxp_[A-Za-z0-9]{40}')->name('mcp.key');
+                });
+            });
             // Cron par URL (hébergement web sans tâche cron en ligne de commande).
             Illuminate\Support\Facades\Route::get('_cron', App\Http\Controllers\CronController::class)
                 ->middleware('throttle:6,1');

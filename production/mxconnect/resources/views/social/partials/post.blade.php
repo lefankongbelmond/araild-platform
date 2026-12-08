@@ -48,6 +48,7 @@
         <a href="{{ route('social.post', $post) }}" class="mx-muted" title="{{ $post->published_at?->format('d/m/Y H:i') }}">{{ $post->published_at?->diffForHumans(null, true, true) }}</a>
         @endif
         @if ($post->visibility === 'public' && ! $post->group_id)<span class="mx-post__vis" title="{{ __('Publication publique') }}">· <x-mx.icon name="globe" :size="13"/></span>@endif
+        @if (! empty($post->getAttributes()['ai_assisted']))<span class="mx-post__vis" title="{{ __('Texte préparé avec un assistant d’intelligence artificielle, puis publié par la page.') }}">· {{ __('Rédigé avec l’aide de l’IA') }}</span>@endif
         @if ($post->category && isset(\App\Models\Social\Post::ACTIVITY_CATEGORIES[$post->category]))<span>· {{ __(\App\Models\Social\Post::ACTIVITY_CATEGORIES[$post->category]) }}</span>@endif
         @if ($post->visibility === 'followers')<span title="{{ __('Visible par les abonnés') }}">{{ __('· Abonnés') }}</span>@endif
       </div>

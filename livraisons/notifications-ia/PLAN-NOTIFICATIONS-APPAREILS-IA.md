@@ -15,7 +15,7 @@ Découpage en trois lots, livrés l'un après l'autre (une version du site par l
 |---|---|---|---|
 | **N1** | Notifications « push » sur le téléphone / l'ordinateur + pastille de l'icône | 2027.01.03 | **livré** |
 | **N2** | Tableau de bord « Comptes et appareils » de l'App Center (filtres, export Excel/CSV) | 2027.01.04 | **livré** |
-| **N3** | Publication planifiée par IA (Claude, ChatGPT) : planning éditorial, jetons, API, MCP | 2027.01.05 | prévu |
+| **N3** | Publication planifiée par IA (Claude, ChatGPT) : planning éditorial, jetons, API, MCP | 2027.01.05 | **livré** (mutuelles ; pages des membres : plus tard) |
 
 ---
 
@@ -57,7 +57,7 @@ ARAILD et administrateur sécurité (ni modérateurs ni analystes) ; adresse IP 
 politique de confidentialité (le modèle 2.0 est encore « À COMPLÉTER ») et respecter la loi camerounaise sur
 la protection des données personnelles (à faire valider par un juriste) ; pas de localisation GPS.
 
-## N3 — Publication planifiée par Claude ou ChatGPT (prévu)
+## N3 — Publication planifiée par Claude ou ChatGPT (livré, 2027.01.05 — guide : `GUIDE-PUBLICATION-PAR-ASSISTANT.md`)
 
 **Principe : l'IA ne reçoit jamais de mot de passe.** Une page (mutuelle ou page de membre) crée dans son
 back-office un **jeton d'API « Publication »** (portée limitée à SA page, révocable, durée choisie) ; l'IA

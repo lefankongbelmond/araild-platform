@@ -1,0 +1,108 @@
+# Guide : faire publier une mutuelle par Claude ou ChatGPT selon un planning
+
+Version 2027.01.05 (lot N3). Pour l'administrateur ou le community manager d'une mutuelle.
+
+## Le principe en une phrase
+
+L'assistant (Claude ou ChatGPT) **rédige et programme** des publications pour la page de la mutuelle. Par défaut, elles attendent dans **Réseau social → Planning éditorial**, où une personne de la mutuelle les relit, les corrige si besoin et les **valide**. MX-CONNECT les met ensuite en ligne **à l'heure prévue**.
+
+L'assistant ne reçoit **jamais de mot de passe**. Il reçoit un **jeton** qui :
+- ne sert qu'à la page de la mutuelle ;
+- ne donne accès à aucune autre donnée (adhérents, cotisations, santé) ;
+- peut être révoqué en un clic.
+
+## 1. Créer le jeton (une fois)
+
+1. Back-office de la mutuelle → **Réseau social** → **Planning éditorial**.
+2. Cadre **Assistants autorisés (jetons)** :
+   - donner un nom (ex. « Claude — communication ») ;
+   - choisir une validité (30, 90 ou 365 jours) ;
+   - laisser **Relecture obligatoire** cochée (recommandé) ;
+   - cliquer sur **Créer le jeton**.
+3. Copier tout de suite le jeton `mxp_…`, ainsi que les adresses affichées. **Il ne sera plus jamais affiché.** Si vous le perdez, révoquez-le et créez-en un autre.
+
+## 2a. ChatGPT — GPT personnalisé
+
+1. Ouvrir ChatGPT → **Explorer les GPT** → **Créer** → onglet **Configurer**.
+2. Dans **Instructions**, coller par exemple :
+   > Tu es le chargé de communication de la mutuelle. Tu prépares des publications courtes et chaleureuses en français pour sa page MX-CONNECT : prévention, rappels pratiques, vie de la mutuelle, événements. Jamais de donnée médicale ni de nom d'adhérent. Avant d'écrire, lis les informations de la page. Programme chaque publication avec l'action planifierPublication, à l'heure du Cameroun (+01:00).
+3. **Actions** → **Créer une action** → **Importer depuis une URL** :
+   `https://m.araild.com/api/page/v1/openapi.json`
+4. **Authentification** → **Clé API** → type **Bearer** → coller le jeton `mxp_…`.
+5. Enregistrer le GPT (visibilité « Moi uniquement » recommandée).
+6. Essai : « Prépare 3 publications pour la semaine prochaine (lundi, mercredi, vendredi à 9 h) sur la prévention du paludisme. »
+
+## 2b. Claude — connecteur MCP
+
+Adresse du serveur : `https://m.araild.com/api/page/v1/mcp`
+
+**Claude Desktop ou Claude Code**, avec un en-tête (méthode recommandée) :
+
+```
+claude mcp add --transport http mx-connect https://m.araild.com/api/page/v1/mcp --header "Authorization: Bearer mxp_VOTRE_JETON"
+```
+
+**claude.ai**, qui ne permet pas d'ajouter un en-tête :
+- aller dans Paramètres → Connecteurs → **Ajouter un connecteur personnalisé** ;
+- saisir l'adresse qui contient le jeton : `https://m.araild.com/api/page/v1/mcp/mxp_VOTRE_JETON` ;
+- ⚠ cette adresse vaut un mot de passe : ne la partagez pas, et révoquez le jeton en cas de doute.
+
+L'assistant dispose alors de 4 outils :
+- `informations_page` ;
+- `lister_planning` ;
+- `planifier_publication` ;
+- `annuler_publication`.
+
+## 3. Publier « selon un planning » sans y penser
+
+Pour ne pas avoir à le demander chaque semaine, utilisez la fonction de **tâches planifiées** de l'assistant, si votre abonnement la propose (tâches planifiées de Claude, ou tâches de ChatGPT). Exemple de demande :
+
+> Chaque vendredi à 15 h, prépare les publications de la semaine suivante pour la page MX-CONNECT de la mutuelle : 3 publications (lundi, mercredi, vendredi à 9 h), en variant les thèmes (prévention, cotisations, vie de la mutuelle). Programme-les avec l'outil planifier_publication.
+
+Le lundi matin, il suffit d'ouvrir **Planning éditorial** et de valider (ou corriger) les propositions de la semaine.
+
+## 4. Valider, corriger, refuser
+
+Ouvrez **Planning éditorial**, cadre **À valider** :
+- **Valider** : cochez « Je confirme : aucune donnée médicale ni nom d'adhérent », puis validez. La publication sera mise en ligne à l'heure prévue.
+- **Corriger** : modifiez le texte ou l'heure, puis validez.
+- **Refuser** : indiquez un motif. L'assistant peut le relire avec `lister_planning` et proposer mieux.
+
+Les publications rédigées par un assistant portent la mention discrète **« Rédigé avec l'aide de l'IA »**.
+
+Vous pouvez aussi **programmer vous-même** une publication texte, dans le cadre « Programmer une publication ».
+
+## 5. Règles et limites
+
+- **Texte seulement**, 5 000 caractères au plus. Pour les photos et les documents, passez par « Nouvelle publication ».
+- **Date** : au moins 5 minutes dans le futur, au plus 180 jours.
+- **Volume** :
+  - 10 propositions d'assistant par jour et par page ;
+  - 100 publications en attente au plus ;
+  - 5 jetons actifs au plus.
+- **Heure de mise en ligne** : à quelques minutes près, au rythme du cron par URL (5 à 15 minutes).
+- **Mutuelle suspendue** : rien n'est publié.
+- **Jeton « Publication directe » (sans relecture)** : possible seulement en cochant l'engagement de responsabilité. Déconseillé.
+- **Jamais de donnée médicale ni de nom d'adhérent** : c'est rappelé à l'assistant à chaque connexion, et à la personne qui valide.
+
+## 6. Pour l'équipe technique
+
+- **API REST** (jeton Bearer `mxp_…`, 30 requêtes par minute) :
+  - `GET /api/page/v1/page` ;
+  - `GET /api/page/v1/scheduled-posts` ;
+  - `POST /api/page/v1/scheduled-posts` ;
+  - `DELETE /api/page/v1/scheduled-posts/{id}` ;
+  - description : `/api/page/v1/openapi.json` (OpenAPI 3.1).
+- **Serveur MCP** (`/api/page/v1/mcp`) :
+  - transport « Streamable HTTP » sans état, réponses JSON ;
+  - méthodes `initialize`, `ping`, `tools/list`, `tools/call` ;
+  - versions de protocole acceptées : 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05.
+- **Publication** : tâche planifiée `social:scheduled-posts`, chaque minute. Chaque publication est réservée une seule fois.
+- **Code** :
+  - `App\Services\Social\EditorialService` ;
+  - `App\Support\PageApi` ;
+  - `Api\PageApiController` ;
+  - `Tenant\EditorialController`.
+- **Base de données** :
+  - tables centrales `page_api_tokens` et `scheduled_posts` ;
+  - colonne `social_posts.ai_assisted`.
