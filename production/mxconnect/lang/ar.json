@@ -4337,6 +4337,7 @@
     "Photos": "الصور",
     "Photos (facultatif, :n au plus)": "صور (اختياري، :n كحد أقصى)",
     "Photos de :name": "صور :name",
+    "Photos facultatives : jusqu’à :n adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) — champ image_urls (ChatGPT) ou images (Claude). MX-CONNECT les télécharge sans jamais suivre une adresse interne, les réduit et retire leurs métadonnées.": "صور اختيارية: حتى :n عناوين https عامة لصور (JPEG أو PNG أو WebP أو GIF، 5 ميغابايت كحد أقصى) — الحقل image_urls (ChatGPT) أو images (Claude). يُنزّلها MX-CONNECT دون أن يتبع أي عنوان داخلي، ويُصغّرها ويحذف بياناتها الوصفية.",
     "Pilotage": "القيادة",
     "Pilotage & conformité": "القيادة والامتثال",
     "Pilotage de chaque mutuelle, fidélisation, statistiques comparées du réseau, rapports mensuels par e-mail.": "قيادة كل تعاضدية، الاحتفاظ بالأعضاء، إحصاءات مقارنة للشبكة، تقارير شهرية بالبريد الإلكتروني.",

@@ -4337,6 +4337,7 @@
     "Photos": "Photos",
     "Photos (facultatif, :n au plus)": "Photos (optional, :n at most)",
     "Photos de :name": "Photos of :name",
+    "Photos facultatives : jusqu’à :n adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) — champ image_urls (ChatGPT) ou images (Claude). MX-CONNECT les télécharge sans jamais suivre une adresse interne, les réduit et retire leurs métadonnées.": "Optional photos: up to :n public https image addresses (JPEG, PNG, WebP or GIF, 5 MB at most) — field image_urls (ChatGPT) or images (Claude). MX-CONNECT downloads them without ever following an internal address, resizes them and removes their metadata.",
     "Pilotage": "Steering",
     "Pilotage & conformité": "Steering & compliance",
     "Pilotage de chaque mutuelle, fidélisation, statistiques comparées du réseau, rapports mensuels par e-mail.": "Management of each mutual, retention, compared network statistics, monthly reports by e-mail.",

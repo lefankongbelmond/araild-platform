@@ -1,6 +1,6 @@
 # Guide : faire publier une mutuelle par Claude ou ChatGPT selon un planning
 
-Version 2027.01.07 (lots N3 et N4). Pour l'administrateur ou le community manager d'une mutuelle, et — depuis le lot N4 — pour les gestionnaires d'une **page créée par un membre** (association, organisation…) : voir le § 7.
+Version 2027.01.08 (lots N3, N4 et N5). Pour l'administrateur ou le community manager d'une mutuelle, et — depuis le lot N4 — pour les gestionnaires d'une **page créée par un membre** (association, organisation…) : voir le § 7.
 
 ## Le principe en une phrase
 
@@ -74,7 +74,14 @@ Vous pouvez aussi **programmer vous-même** une publication texte, dans le cadre
 
 ## 5. Règles et limites
 
-- **Texte seulement**, 5 000 caractères au plus. Pour les photos et les documents, passez par « Nouvelle publication ».
+- **Texte** : 5 000 caractères au plus.
+- **Photos** (depuis le lot N5) : 4 au plus par publication.
+  - Une personne les ajoute dans le formulaire du planning, et peut en retirer en corrigeant.
+  - Un assistant donne des **adresses https publiques** d'images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) : MX-CONNECT les télécharge, avec une protection qui refuse toute adresse interne.
+  - Les photos sont réduites et leurs métadonnées (dont la position GPS) retirées.
+  - Elles sont **supprimées** si la publication est refusée, annulée ou en échec.
+  - Jamais de patient, de soin, d'ordonnance ni de visage sans accord : c'est à vérifier avant de valider.
+- **Vidéos et documents** : passez par « Nouvelle publication ».
 - **Date** : au moins 5 minutes dans le futur, au plus 180 jours.
 - **Volume** :
   - 10 propositions d'assistant par jour et par page ;
@@ -84,6 +91,12 @@ Vous pouvez aussi **programmer vous-même** une publication texte, dans le cadre
 - **Mutuelle suspendue** : rien n'est publié.
 - **Jeton « Publication directe » (sans relecture)** : possible seulement en cochant l'engagement de responsabilité. Déconseillé.
 - **Jamais de donnée médicale ni de nom d'adhérent** : c'est rappelé à l'assistant à chaque connexion, et à la personne qui valide.
+
+### Photos proposées par l'assistant
+
+- **ChatGPT** : champ `image_urls` (liste d'adresses https) de l'action « planifierPublication ».
+- **Claude** : paramètre `images` (liste d'adresses https) de l'outil `planifier_publication`.
+- **Où trouver l'adresse** : celle d'une image déjà en ligne (site de la mutuelle, banque d'images libre de droits…). Une image générée par ChatGPT n'a pas toujours une adresse publique durable : dans ce cas, ajoutez la photo vous-même en corrigeant la proposition.
 
 ## 7. Pages créées par les membres (associations, organisations…) — lot N4
 

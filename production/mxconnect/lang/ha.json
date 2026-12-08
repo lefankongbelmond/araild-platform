@@ -4337,6 +4337,7 @@
     "Photos": "Hotuna",
     "Photos (facultatif, :n au plus)": "Hotuna (zaɓi, :n a mafi yawa)",
     "Photos de :name": "Hotunan :name",
+    "Photos facultatives : jusqu’à :n adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) — champ image_urls (ChatGPT) ou images (Claude). MX-CONNECT les télécharge sans jamais suivre une adresse interne, les réduit et retire leurs métadonnées.": "Hotuna na zaɓi: har zuwa adiresoshin https :n na jama'a na hotuna (JPEG, PNG, WebP ko GIF, MB 5 a mafi yawa) — filin image_urls (ChatGPT) ko images (Claude). MX-CONNECT na sauke su ba tare da bin adireshin cikin gida ba, yana rage girmansu kuma yana cire bayanansu na ɓoye.",
     "Pilotage": "Jagoranci",
     "Pilotage & conformité": "Jagoranci da bin doka",
     "Pilotage de chaque mutuelle, fidélisation, statistiques comparées du réseau, rapports mensuels par e-mail.": "Jagorancin kowane asusu, riƙe mambobi, ƙididdigar kwatanta ta cibiyar, rahotanni na wata-wata ta imel.",

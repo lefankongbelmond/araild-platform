@@ -53,6 +53,7 @@
         <li>{{ __('Une page créée par un membre (association, organisation…) le crée dans « Mes pages → Planning ». Seuls le créateur et les administrateurs de la page peuvent le faire ; le jeton cesse de fonctionner si la personne n’administre plus la page.') }}</li>
         <li>{{ __('L’assistant propose des publications texte datées. Par défaut, elles restent « À valider » : une personne de la mutuelle les relit, les corrige si besoin et les valide.') }}</li>
         <li>{{ __('Mise en ligne à l’heure prévue par la tâche planifiée, avec la mention « Rédigé avec l’aide de l’IA ». Jamais de donnée médicale ni de nom d’adhérent.') }}</li>
+        <li>{{ __('Photos facultatives : jusqu’à :n adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) — champ image_urls (ChatGPT) ou images (Claude). MX-CONNECT les télécharge sans jamais suivre une adresse interne, les réduit et retire leurs métadonnées.', ['n' => \App\Services\Social\EditorialService::MAX_IMAGES]) }}</li>
         <li>{{ __('Limites : :n propositions par jour et par page, texte de :max caractères au plus, date de :min minutes à :days jours.', ['n' => \App\Services\Social\EditorialService::API_PER_DAY, 'max' => \App\Services\Social\EditorialService::MAX_BODY, 'min' => \App\Services\Social\EditorialService::MIN_LEAD_MINUTES, 'days' => \App\Services\Social\EditorialService::MAX_AHEAD_DAYS]) }}</li>
       </ul>
       <p style="margin:14px 0 4px"><b>{{ __('ChatGPT — GPT personnalisé') }}</b></p>

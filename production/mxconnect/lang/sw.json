@@ -4337,6 +4337,7 @@
     "Photos": "Picha",
     "Photos (facultatif, :n au plus)": "Picha (si lazima, :n kwa juu kabisa)",
     "Photos de :name": "Picha za :name",
+    "Photos facultatives : jusqu’à :n adresses https publiques d’images (JPEG, PNG, WebP ou GIF, 5 Mo au plus) — champ image_urls (ChatGPT) ou images (Claude). MX-CONNECT les télécharge sans jamais suivre une adresse interne, les réduit et retire leurs métadonnées.": "Picha za hiari: hadi anwani :n za https za umma za picha (JPEG, PNG, WebP au GIF, MB 5 kwa juu kabisa) — sehemu image_urls (ChatGPT) au images (Claude). MX-CONNECT huzipakua bila kufuata kamwe anwani ya ndani, huzipunguza na kuondoa data zake za ziada.",
     "Pilotage": "Uongozi",
     "Pilotage & conformité": "Uongozi na uzingatiaji",
     "Pilotage de chaque mutuelle, fidélisation, statistiques comparées du réseau, rapports mensuels par e-mail.": "Usimamizi wa kila mfuko, kudumisha wanachama, takwimu linganishi za mtandao, ripoti za kila mwezi kwa barua pepe.",

@@ -12,12 +12,13 @@ class ScheduledPostMedia extends Model
     protected $table = 'scheduled_post_media';
     protected $guarded = [];
 
-    /** Adresse ABSOLUE de la miniature (les vues du back-office sont servies sur un sous-domaine). */
+    /** Miniature : adresse relative sur le domaine principal, absolue dans le back-office (sous-domaine d'une mutuelle). */
     public function thumbUrl(): string
     {
-        return rtrim((string) config('app.url'), '/') . MediaService::url($this->thumb_path);
+        return (tenancy()->initialized ? rtrim((string) config('app.url'), '/') : '') . MediaService::url($this->thumb_path);
     }
 
+    /** Adresse ABSOLUE (réponses de l'API). */
     public function url(): string
     {
         return rtrim((string) config('app.url'), '/') . MediaService::url($this->path);
