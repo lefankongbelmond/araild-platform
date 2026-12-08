@@ -50,7 +50,8 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | PROVIDER (FR) — guide de l'établissement de soins | 1.0, à relire (46 p.) : `provider/fr/` |
 | FEDERATION (FR) — guide de la fédération | 1.0, à relire (38 p.) : `federation/fr/` |
 | ENTREPRISE (FR) — guide de l'entreprise | 1.0, à relire (35 p.) : `entreprise/fr/` |
-| PARTNERS, COMMUNITY | à rédiger, un par un |
+| PARTNERS (FR) — guide du partenaire | 1.0, à relire (31 p.) — sans texte de contrat, taux ni bonus (masqués sur les captures) : `partners/fr/` |
+| COMMUNITY | à rédiger |
 | Guide général, comparatif, orientation, glossaire général, formation des administrateurs | à la fin |
 
 ## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
