@@ -97,7 +97,7 @@ function providerInvoice(int $amount = 8000): ProviderInvoice
 {
     asAdmin()->post(test()->host . '/parametres/prestataires', ['mode' => 'new', 'name' => 'CSI de Mvog-Mbi', 'type' => 'health_center'])->assertRedirect();
     $conv = test()->mutual->run(fn () => ProviderConvention::latest('id')->firstOrFail());
-    $prov = staffUser('accueil' . random_int(10, 99) . '@csi.test', ['provider'], ['care_provider_id' => $conv->care_provider_id]);
+    $prov = staffUser('accueil-' . $conv->id . '-' . bin2hex(random_bytes(4)) . '@csi.test', ['provider'], ['care_provider_id' => $conv->care_provider_id]);
 
     return test()->mutual->run(function () use ($conv, $prov, $amount) {
         $claim = CareClaim::create(['member_id' => test()->member->id, 'opened_on' => now()->toDateString(), 'status' => 'open']);
