@@ -10,8 +10,8 @@ Livrable de référence : `mxconnect-maj-20270112.zip` (cumulatif). Déploiement
   - les mêmes règles : isolement des données de chaque mutuelle, aucune donnée médicale hors des espaces habilités, aucun faux chiffre, aucune fonction simulée.
 - **Les 7 produits sont utilisables.** Deux réserves seulement, qui dépendent de vos décisions : les cartes géographiques (décision n° 6) et les données médicales du portail prestataire, CIM-10 et examens (décision n° 5).
 - **Qualité vérifiée sur la version finale 2027.01.12** (§ 4 bis) :
-  - __PEST__ ;
-  - la même suite rejouée **en entier** en mode « tables préfixées » (comme sur LWS) : __PREFIX__ ;
+  - 308 tests réussis, 97 152 vérifications, 0 échec (plus la mesure de charge, lancée seulement sur demande) ;
+  - la même suite rejouée **en entier** en mode « tables préfixées » (comme sur LWS) : 308 tests réussis, 97 329 vérifications, 0 échec ;
   - balayage navigateur de tous les espaces : 183 pages et 259 affichages, aucune erreur serveur, aucun débordement horizontal, aucune erreur JavaScript ;
   - mesure de charge sur une mutuelle de 10 000 adhérents, deux modes de stockage, deux passages : toutes les pages répondent ; la plus lente, le pilotage de l'année, demande environ 5 secondes sur la machine de test (plus lente que lors du lot I2, voir § 4 bis).
 - **Avant la mise en service publique** :
@@ -124,11 +124,11 @@ Cinq lots ont été livrés après le lot I2 : planning des pages de membres (N4
 |---|---|---|
 | Interconnexion des modules | `IntegrationGlobaleTest` (toutes les vues compilées, syntaxe PHP, routes uniques et classées, tâches planifiées, icônes des menus) ; tests croisés mutuelle ↔ établissement (avis, factures, messagerie), mutuelle ↔ fédération et entreprise (indicateurs, missions, contrats), « Mes espaces », rapports mensuels | Réussi |
 | Sécurité | `CloisonnementSecuriteTest` : 12 combinaisons d'espaces refusées, jetons d'API non interchangeables, en-têtes de sécurité, exceptions CSRF limitées à 3 adresses, connexions limitées par espace | Réussi |
-| Multi-tenant | Suite **complète** rejouée en mode « tables préfixées », la configuration réelle sur LWS (au lot I2 : échantillon de 19 tests seulement) | __PREFIX__ |
+| Multi-tenant | Suite **complète** rejouée en mode « tables préfixées », la configuration réelle sur LWS (au lot I2 : échantillon de 19 tests seulement) | 308 tests réussis, 97 329 vérifications, 0 échec |
 | Performance | Mesure de charge à 10 000 adhérents, en base dédiée et en tables préfixées, deux passages chacun | Toutes les pages répondent (tableau ci-dessous) |
 | Facturation | Abonnements et modules, CamPay (factures, boosters, versements), commissions et campagnes des partenaires, factures des établissements, appels groupés, cotisations, annulations totale et partielle | Réussi |
 | Permissions | Couverture des 4 matrices de droits (mutuelle, réseau, établissement, organisation), tests par rôle, balayage navigateur : aucun lien de menu refusé | Réussi |
-| Non-régression | 74 fichiers de tests | __PEST__ |
+| Non-régression | 74 fichiers de tests | 308 tests réussis, 97 152 vérifications, 0 échec (plus la mesure de charge, lancée seulement sur demande) |
 
 ### Balayage navigateur
 Même méthode qu'au lot I2, avec, en plus des liens des menus, les pages des lots récents : planning et calendrier de la mutuelle et d'une page de membre, tableau des signaux (et filtre « critique »), relevé d'un adhérent après annulation partielle, changements de formule, fidélisation, renouvellements, « Mon adhésion », « Mes espaces ».
@@ -188,6 +188,9 @@ Correction :
 Garde-fou durable : un nouveau test de `IntegrationGlobaleTest` interdit ces formes dans tous les contrôleurs et services, sauf l'installateur, volontairement en français. Rejoué sur le code d'avant la correction, il relève 29 emplacements ; il en relève 0 aujourd'hui. Le test de l'annulation partielle vérifie désormais le reçu en anglais.
 
 Ce qui reste en français est listé au § 6.
+
+### Test fragile corrigé
+Un passage en tables préfixées a échoué une fois, sur une donnée de test : l'aide `providerInvoice()` du test du lot 10 tirait l'adresse du compte d'accueil au hasard entre 10 et 99. Elle est appelée plusieurs fois par test, d'où environ une chance sur 90 de collision. L'adresse est désormais unique. Le test est rejoué dans les deux modes, puis la suite complète en tables préfixées : 0 échec.
 
 ## 5. Décisions qui restent au fondateur
 
