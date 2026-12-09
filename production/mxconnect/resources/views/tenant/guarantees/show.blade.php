@@ -21,8 +21,8 @@
             <div>{{ __('mxconnect.guarantee.copay') }}: <b>{{ $v->copay_rate }}%</b></div>
             <div>{{ __('mxconnect.guarantee.observation') }}: <b>{{ $v->observation_days }} {{ __('mxconnect.guarantee.days') }}</b></div>
           </div>
-          <div class="mt-2 text-sm text-ink/70">Réseau de soins :
-            @if (is_array($v->provider_network))<b>{{ collect($v->provider_network)->map(fn ($id) => $providers[$id] ?? 'Prestataire n° ' . $id)->implode(', ') }}</b>
+          <div class="mt-2 text-sm text-ink/70">{{ __('Réseau de soins :') }}
+            @if (is_array($v->provider_network))<b>{{ collect($v->provider_network)->map(fn ($id) => $providers[$id] ?? __('Prestataire n° :id', ['id' => $id]))->implode(', ') }}</b>
             @else<b>{{ __('tous les prestataires') }}</b>@endif
           </div>
           @php $exNames = $acts->whereIn('id', (array) $v->exclusions)->pluck('label'); @endphp

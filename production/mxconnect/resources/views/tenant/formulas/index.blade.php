@@ -11,7 +11,7 @@
 
   @if ($isTest)
     <div class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-      <b>{{ __('Environnement de test.') }}</b> Cette mutuelle est la MUTUELLE TEST : les données servent aux essais et peuvent être effacées.
+      <b>{{ __('Environnement de test.') }}</b> {{ __('Cette mutuelle est la MUTUELLE TEST : les données servent aux essais et peuvent être effacées.') }}
       @if ($canEdit && ! $hasExamples)
         <form method="POST" action="{{ route('formulas.examples') }}" class="mt-2">@csrf
           <button class="rounded-md border border-amber-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-mist">{{ __('Charger les formules d’exemple (ESSENTIEL, FAMILLE, SCOLAIRE, CONFORT, SENIOR, PERSONNALISÉE)') }}</button>

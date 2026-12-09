@@ -9,7 +9,7 @@
       ['x-logo', __('X (Twitter)'), 'https://twitter.com/intent/tweet?text=' . $e(trim($intro)) . '&url=' . $e($link), 'mx-share--x'],
       ['linkedin', 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $e($link), 'mx-share--li'],
       ['sms', 'SMS', 'sms:?body=' . $e($text), 'mx-share--sms'],
-      ['mail', __('E-mail'), 'mailto:?subject=' . $e('Rejoins-moi sur MX-CONNECT') . '&body=' . $e($text), 'mx-share--mail'],
+      ['mail', __('E-mail'), 'mailto:?subject=' . $e(__('Rejoins-moi sur MX-CONNECT')) . '&body=' . $e($text), 'mx-share--mail'],
   ];
 @endphp
 <x-layouts.social title="{{ __('Inviter un ami') }}" active="inviter">

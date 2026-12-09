@@ -40,37 +40,37 @@ class PilotageController extends Controller
         $d = $this->data($request);
         $r = $d['r']; $c = $d['currency'];
         $m = fn (int $minor) => round($minor / (10 ** $c->minor_unit), $c->minor_unit);
-        $title = 'Tableau de bord — ' . tenant('name');
-        $period = $r['from']->format('d/m/Y') . ' au ' . $r['to']->format('d/m/Y');
+        $title = __('Tableau de bord — :name', ['name' => tenant('name')]);
+        $period = __(':from au :to', ['from' => $r['from']->format('d/m/Y'), 'to' => $r['to']->format('d/m/Y')]);
         $sheets = [
-            'Synthèse' => [
-                ['Indicateur', 'Valeur', 'Unité'],
-                [$title, $period, 'Devise : ' . $c->code],
-                ['Filtres', $d['filterLabel'] ?: 'aucun'],
-                ['Adhérents (total)', $r['members']['total'], 'personnes'], ['Bénéficiaires couverts', $r['members']['beneficiaries'], 'personnes'],
-                ['Adhésions actives', $r['members']['active']], ['Adhésions suspendues', $r['members']['suspended']],
-                ['Adhésions expirées ou sorties', $r['members']['expired']], ['Adhésions en attente de validation', $r['members']['pending']],
-                ['Cotisations attendues', $m($r['contributions']['expected']), $c->code], ['Cotisations encaissées (période)', $m($r['contributions']['collected']), $c->code],
-                ['Taux de recouvrement', $r['contributions']['rate'], '%'], ['Arriérés', $m($r['contributions']['overdue']), $c->code],
-                ['Prestations facturées', $m($r['prestations']['billed']), $c->code], ['Prise en charge (part mutuelle)', $m($r['prestations']['covered']), $c->code],
-                ['Tickets modérateurs', $m($r['prestations']['copay']), $c->code], ['Prestations validées', $r['prestations']['validated']],
-                ['Prestations en attente', $r['prestations']['pending']], ['Prestations rejetées', $r['prestations']['rejected']],
-                ['Taux de sinistralité (prise en charge / cotisations encaissées)', $r['prestations']['loss_ratio'], '%'],
+            __('Synthèse') => [
+                [__('Indicateur'), __('Valeur'), __('Unité')],
+                [$title, $period, __('Devise : :code', ['code' => $c->code])],
+                [__('Filtres'), $d['filterLabel'] ?: __('aucun')],
+                [__('Adhérents (total)'), $r['members']['total'], __('personnes')], [__('Bénéficiaires couverts'), $r['members']['beneficiaries'], __('personnes')],
+                [__('Adhésions actives'), $r['members']['active']], [__('Adhésions suspendues'), $r['members']['suspended']],
+                [__('Adhésions expirées ou sorties'), $r['members']['expired']], [__('Adhésions en attente de validation'), $r['members']['pending']],
+                [__('Cotisations attendues'), $m($r['contributions']['expected']), $c->code], [__('Cotisations encaissées (période)'), $m($r['contributions']['collected']), $c->code],
+                [__('Taux de recouvrement'), $r['contributions']['rate'], '%'], [__('Arriérés'), $m($r['contributions']['overdue']), $c->code],
+                [__('Prestations facturées'), $m($r['prestations']['billed']), $c->code], [__('Prise en charge (part mutuelle)'), $m($r['prestations']['covered']), $c->code],
+                [__('Tickets modérateurs'), $m($r['prestations']['copay']), $c->code], [__('Prestations validées'), $r['prestations']['validated']],
+                [__('Prestations en attente'), $r['prestations']['pending']], [__('Prestations rejetées'), $r['prestations']['rejected']],
+                [__('Taux de sinistralité (prise en charge / cotisations encaissées)'), $r['prestations']['loss_ratio'], '%'],
             ],
-            'Par formule' => array_merge([['Formule', 'Prestations', 'Montant facturé', 'Part mutuelle']],
+            __('Par formule') => array_merge([[__('Formule'), __('Prestations'), __('Montant facturé'), __('Part mutuelle')]],
                 array_map(fn ($x) => [$x['label'], $x['count'], $m($x['total']), $m($x['mutual'])], $r['by_formula'])),
-            'Par prestataire' => array_merge([['Établissement', 'Prestations', 'Part mutuelle']],
+            __('Par prestataire') => array_merge([[__('Établissement'), __('Prestations'), __('Part mutuelle')]],
                 array_map(fn ($x) => [$x['label'], $x['count'], $m($x['mutual'])], $r['by_provider'])),
-            'Plafonds' => array_merge([['Plafond', 'Formule', 'Montant', 'Titulaires', 'Concernés', '≥ 80 %', 'Épuisés', 'Consommé']],
+            __('Plafonds') => array_merge([[__('Plafond'), __('Formule'), __('Montant'), __('Titulaires'), __('Concernés'), '≥ 80 %', __('Épuisés'), __('Consommé')]],
                 array_map(fn ($x) => [$x['label'], $x['formula'], $m($x['amount']), $x['holder'], $x['holders'], $x['over80'], $x['full'], $m($x['consumed'])], $r['limits'])),
-            'Par mois' => array_merge([['Mois', 'Cotisations encaissées', 'Part mutuelle (prestations validées)']],
+            __('Par mois') => array_merge([[__('Mois'), __('Cotisations encaissées'), __('Part mutuelle (prestations validées)')]],
                 array_map(fn ($x) => [$x['label'], $m($x['collected']), $m($x['mutual'])], array_values($r['monthly']))),
         ];
         if ($d['health']) {
-            $sheets['Par garantie'] = array_merge([['Garantie', 'Prestations', 'Montant facturé', 'Part mutuelle']],
+            $sheets[__('Par garantie')] = array_merge([[__('Garantie'), __('Prestations'), __('Montant facturé'), __('Part mutuelle')]],
                 array_map(fn ($x) => [$x['label'], $x['count'], $m($x['total']), $m($x['mutual'])], $r['by_rule']));
-            $sheets['Pharmacie'] = array_merge([['Indicateur', 'Valeur'], ['Délivrances', $r['pharmacy']['count']], ['Montant délivré', $m($r['pharmacy']['total'])],
-                ['Non pris en charge', $m($r['pharmacy']['excluded'])], ['Part mutuelle (validée)', $m($r['pharmacy']['mutual'])], [], ['Médicament', 'Quantité', 'Montant']],
+            $sheets[__('Pharmacie')] = array_merge([[__('Indicateur'), __('Valeur')], [__('Délivrances'), $r['pharmacy']['count']], [__('Montant délivré'), $m($r['pharmacy']['total'])],
+                [__('Non pris en charge'), $m($r['pharmacy']['excluded'])], [__('Part mutuelle (validée)'), $m($r['pharmacy']['mutual'])], [], [__('Médicament'), __('Quantité'), __('Montant')]],
                 array_map(fn ($x) => [$x['label'], $x['qty'], $m($x['amount'])], $r['pharmacy']['top']));
         }
         $name = 'tableau-de-bord-' . $r['from']->format('Ymd') . '-' . $r['to']->format('Ymd');

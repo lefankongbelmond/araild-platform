@@ -12,7 +12,7 @@
     ['bookmark', __('Enregistrements'), route('social.saved'), null],
     ['users', __('Mes connexions'), route('social.connections'), __('Abonnés et abonnements')],
     ['settings', __('Paramètres et confidentialité'), route('social.settings'), null],
-    ['shield', __('Conditions et confidentialité'), route('social.legal.history'), $legalPending ? $legalPending . ' document(s) à valider' : 'Documents et acceptations'],
+    ['shield', __('Conditions et confidentialité'), route('social.legal.history'), $legalPending ? __(':count document(s) à valider', ['count' => $legalPending]) : __('Documents et acceptations')],
     ['help', __('Centre d’aide'), route('social.help'), __('Questions fréquentes et retours bêta')],
   ];
 @endphp

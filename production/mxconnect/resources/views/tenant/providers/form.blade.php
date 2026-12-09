@@ -5,7 +5,7 @@
   $own = $provider && $provider->created_by_mutual === (string) tenant('id');
   $mode = old('mode', $available->isNotEmpty() ? 'existing' : 'new');
 @endphp
-<x-layouts.tenant :title="$editing ? 'Convention · ' . ($provider?->name ?? '') : 'Ajouter un prestataire conventionné'">
+<x-layouts.tenant :title="$editing ? __('Convention · :name', ['name' => $provider?->name ?? '']) : __('Ajouter un prestataire conventionné')">
   <a href="{{ $editing ? route('providers.show', $convention->id) : route('providers.index') }}" class="text-sm text-pine hover:underline">← {{ $editing ? ($provider?->name ?? __('Prestataire')) : __('Prestataires conventionnés') }}</a>
   <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $editing ? __('Modifier la convention') : __('Ajouter un prestataire conventionné') }}</h1>
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay"><ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
@@ -25,7 +25,7 @@
 
     @if (! $editing || $own)
       <div class="grid gap-4 sm:grid-cols-2">
-        <label class="block text-sm font-medium">Nom de l’établissement @unless($editing)<span class="font-normal text-ink/50">{{ __('(nouvel établissement)') }}</span>@endunless<input name="name" maxlength="180" value="{{ old('name', $provider?->name) }}" class="{{ $f }}"></label>
+        <label class="block text-sm font-medium">{{ __('Nom de l’établissement') }} @unless($editing)<span class="font-normal text-ink/50">{{ __('(nouvel établissement)') }}</span>@endunless<input name="name" maxlength="180" value="{{ old('name', $provider?->name) }}" class="{{ $f }}"></label>
         <label class="block text-sm font-medium">{{ __('Type') }}<select name="type" class="{{ $f }}">@foreach ($T as $k => $v)<option value="{{ $k }}" @selected(old('type', $provider?->type ?? 'health_center') === $k)>{{ __($v) }}</option>@endforeach</select></label>
         <label class="block text-sm font-medium">{{ __('Localité') }}<input name="locality" maxlength="120" value="{{ old('locality', $provider?->locality) }}" class="{{ $f }}"></label>
         <label class="block text-sm font-medium">{{ __('Téléphone') }}<input name="phone" maxlength="30" value="{{ old('phone', $provider?->phone) }}" class="{{ $f }}"></label>

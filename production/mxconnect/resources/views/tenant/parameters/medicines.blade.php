@@ -62,10 +62,10 @@
   {{-- Indicateurs (valeurs réelles du catalogue) --}}
   <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
     @foreach ([
-      ['Médicaments au catalogue', $stats['total'], 'from-brand-500 to-brand-700', $pill],
-      ['Catégories utilisées', $stats['categories'], 'from-violet-500 to-violet-700', '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'],
-      ['Fournisseurs', $stats['suppliers'], 'from-amber-500 to-orange-600', '<path d="M10 17h4V5H2v12h3M14 17h1M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'],
-      ['Devises utilisées', $stats['currencies'], 'from-leaf-500 to-leaf-700', '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6"/>'],
+      [__('Médicaments au catalogue'), $stats['total'], 'from-brand-500 to-brand-700', $pill],
+      [__('Catégories utilisées'), $stats['categories'], 'from-violet-500 to-violet-700', '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>'],
+      [__('Fournisseurs'), $stats['suppliers'], 'from-amber-500 to-orange-600', '<path d="M10 17h4V5H2v12h3M14 17h1M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'],
+      [__('Devises utilisées'), $stats['currencies'], 'from-leaf-500 to-leaf-700', '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6"/>'],
     ] as [$label, $value, $grad, $path])
       <div class="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink/[.05]">
         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br {{ $grad }} text-white">{!! $ico($path, 20) !!}</span>
@@ -249,7 +249,7 @@
               <a href="{{ route('medicines.index', request()->only(['q', 'categorie', 'fournisseur', 'devise', 'page'])) }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink/12 border-ink/10 text-sm font-semibold text-ink/70 hover:bg-paper">{{ __('Annuler') }}</a>
             @else
               <button type="reset" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink/10 text-sm font-semibold text-ink/70 hover:bg-paper">
-                {!! $ico('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', 16) !!} Réinitialiser
+                {!! $ico('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', 16) !!} {{ __('Réinitialiser') }}
               </button>
             @endif
           </div>

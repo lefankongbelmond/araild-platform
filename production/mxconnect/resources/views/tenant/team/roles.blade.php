@@ -46,7 +46,7 @@
     @endforeach
   </div>
   <div class="mt-4 space-y-1 text-xs text-ink/45">
-    <p>Contrôle « 4 yeux » : {{ $pairs }}. {{ collect(config('mxconnect.exclusive_roles', []))->map(fn ($r) => $L[$r] ?? $r)->implode(' et ') }} : jamais cumulés avec un autre rôle.</p>
+    <p>{{ __('Contrôle « 4 yeux » : :pairs.', ['pairs' => $pairs]) }} {{ __(':roles : jamais cumulés avec un autre rôle.', ['roles' => collect(config('mxconnect.exclusive_roles', []))->map(fn ($r) => $L[$r] ?? $r)->implode(' ' . __('et') . ' ')]) }}</p>
     <p>{{ __('Personne, administrateur compris, ne valide, ne rejette ni ne paie ce qu’il a lui-même saisi.') }}</p>
   </div>
 </x-layouts.tenant>

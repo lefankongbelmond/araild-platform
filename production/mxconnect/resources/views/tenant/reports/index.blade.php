@@ -28,8 +28,8 @@
   </form>
 
   <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <x-tenant.kpi label="{{ __('Adhérents actifs') }}" :value="number_format($r['members']['active'], 0, ',', ' ')" icon="users" tone="brand" :hint="$r['members']['new'] . ' nouveau(x) sur la période'" />
-    <x-tenant.kpi label="{{ __('Cotisations encaissées') }}" :value="$fmt($r['contributions']['collected'])" icon="coins" tone="leaf" :hint="'Recouvrement : ' . $pct($r['contributions']['rate'])" />
+    <x-tenant.kpi label="{{ __('Adhérents actifs') }}" :value="number_format($r['members']['active'], 0, ',', ' ')" icon="users" tone="brand" :hint="__(':count nouveau(x) sur la période', ['count' => $r['members']['new']])" />
+    <x-tenant.kpi label="{{ __('Cotisations encaissées') }}" :value="$fmt($r['contributions']['collected'])" icon="coins" tone="leaf" :hint="__('Recouvrement : :rate', ['rate' => $pct($r['contributions']['rate'])])" />
     <x-tenant.kpi label="{{ __('Part de la mutuelle') }}" :value="$fmt($r['prestations']['mutual'])" icon="clipboard" tone="amber" :hint="$r['prestations']['validated'] . ' prestation(s) validée(s)'" />
     <x-tenant.kpi label="{{ __('Prestations / cotisations') }}" :value="$pct($r['prestations']['claims_ratio'])" icon="chart" tone="violet" hint="{{ __('Part mutuelle ÷ encaissements') }}" />
   </div>
@@ -38,7 +38,7 @@
     <h2 class="font-semibold">{{ __('Évolution mois par mois') }}</h2>
     <p class="mt-1 text-xs text-ink/55">{{ __('Cotisations encaissées et part de la mutuelle dans les soins validés, par mois.') }}@if (count($r['monthly']) >= \App\Services\Tenant\ActivityReportService::MAX_MONTHS) {{ __('Les :count derniers mois de la période.', ['count' => \App\Services\Tenant\ActivityReportService::MAX_MONTHS]) }}@endif {{ __('Survolez un mois pour ses montants.') }}</p>
     <x-tenant.month-chart class="mt-3" :months="$r['monthly']" :currency="$c"
-      :series="['collected' => ['Cotisations encaissées', '#0A5FB5'], 'mutual' => ['Part de la mutuelle (soins)', '#D97706']]" />
+      :series="['collected' => [__('Cotisations encaissées'), '#0A5FB5'], 'mutual' => [__('Part de la mutuelle (soins)'), '#D97706']]" />
     <div class="relative mt-4 overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="text-left text-ink/50"><tr>
@@ -61,46 +61,46 @@
     <section class="min-w-0 rounded-lg border border-ink/10 bg-white p-5">
       <h2 class="font-semibold">{{ __('Adhérents et souscriptions') }}</h2>
       <dl class="mt-2 divide-y divide-ink/5 text-sm">
-        {!! $line('Adhérents actifs (aujourd’hui)', number_format($r['members']['active'], 0, ',', ' ')) !!}
-        {!! $line('Nouveaux adhérents', $r['members']['new'], 'date d’adhésion dans la période') !!}
-        {!! $line('Personnes à charge actives', $r['members']['dependents']) !!}
-        {!! $line('Bénéficiaires couverts', $r['members']['active'] + $r['members']['dependents']) !!}
-        {!! $line('Adhérents suspendus (aujourd’hui)', $r['members']['suspended']) !!}
-        {!! $line('Souscriptions validées', $r['subscriptions']['validated']) !!}
-        {!! $line('Souscriptions en attente de validation', $r['subscriptions']['pending']) !!}
+        {!! $line(__('Adhérents actifs (aujourd’hui)'), number_format($r['members']['active'], 0, ',', ' ')) !!}
+        {!! $line(__('Nouveaux adhérents'), $r['members']['new'], __('date d’adhésion dans la période')) !!}
+        {!! $line(__('Personnes à charge actives'), $r['members']['dependents']) !!}
+        {!! $line(__('Bénéficiaires couverts'), $r['members']['active'] + $r['members']['dependents']) !!}
+        {!! $line(__('Adhérents suspendus (aujourd’hui)'), $r['members']['suspended']) !!}
+        {!! $line(__('Souscriptions validées'), $r['subscriptions']['validated']) !!}
+        {!! $line(__('Souscriptions en attente de validation'), $r['subscriptions']['pending']) !!}
       </dl>
     </section>
     <section class="min-w-0 rounded-lg border border-ink/10 bg-white p-5">
       <h2 class="font-semibold">{{ __('Cotisations') }}</h2>
       <dl class="mt-2 divide-y divide-ink/5 text-sm">
-        {!! $line('Cotisations appelées', $fmt($r['contributions']['called']), 'échéances de la période') !!}
-        {!! $line('… dont déjà encaissées', $fmt($r['contributions']['collected_on_called'])) !!}
-        {!! $line('Taux de recouvrement', $pct($r['contributions']['rate'])) !!}
-        {!! $line('Encaissements de la période', $fmt($r['contributions']['collected']), 'toutes échéances confondues') !!}
-        {!! $line('Arriérés (aujourd’hui)', $fmt($r['contributions']['overdue'])) !!}
-        @if ($r['contributions']['fees'] ?? 0){!! $line('Droits d’adhésion encaissés', $fmt($r['contributions']['fees']), 'en plus des cotisations') !!}@endif
+        {!! $line(__('Cotisations appelées'), $fmt($r['contributions']['called']), __('échéances de la période')) !!}
+        {!! $line(__('… dont déjà encaissées'), $fmt($r['contributions']['collected_on_called'])) !!}
+        {!! $line(__('Taux de recouvrement'), $pct($r['contributions']['rate'])) !!}
+        {!! $line(__('Encaissements de la période'), $fmt($r['contributions']['collected']), __('toutes échéances confondues')) !!}
+        {!! $line(__('Arriérés (aujourd’hui)'), $fmt($r['contributions']['overdue'])) !!}
+        @if ($r['contributions']['fees'] ?? 0){!! $line(__('Droits d’adhésion encaissés'), $fmt($r['contributions']['fees']), __('en plus des cotisations')) !!}@endif
       </dl>
     </section>
     <section class="min-w-0 rounded-lg border border-ink/10 bg-white p-5">
       <h2 class="font-semibold">{{ __('Prestations') }}</h2>
       <dl class="mt-2 divide-y divide-ink/5 text-sm">
-        {!! $line('Prestations validées', $r['prestations']['validated'], 'date des soins dans la période') !!}
-        {!! $line('Montant total des soins', $fmt($r['prestations']['total'])) !!}
-        {!! $line('Part de la mutuelle', $fmt($r['prestations']['mutual'])) !!}
-        {!! $line('Part des adhérents (ticket modérateur)', $fmt($r['prestations']['beneficiary'])) !!}
-        {!! $line('En attente de validation', $r['prestations']['pending']) !!}
-        {!! $line('Rejetées', $r['prestations']['rejected']) !!}
-        {!! $line('Ratio prestations / cotisations encaissées', $pct($r['prestations']['claims_ratio'])) !!}
+        {!! $line(__('Prestations validées'), $r['prestations']['validated'], __('date des soins dans la période')) !!}
+        {!! $line(__('Montant total des soins'), $fmt($r['prestations']['total'])) !!}
+        {!! $line(__('Part de la mutuelle'), $fmt($r['prestations']['mutual'])) !!}
+        {!! $line(__('Part des adhérents (ticket modérateur)'), $fmt($r['prestations']['beneficiary'])) !!}
+        {!! $line(__('En attente de validation'), $r['prestations']['pending']) !!}
+        {!! $line(__('Rejetées'), $r['prestations']['rejected']) !!}
+        {!! $line(__('Ratio prestations / cotisations encaissées'), $pct($r['prestations']['claims_ratio'])) !!}
       </dl>
     </section>
     <section class="min-w-0 rounded-lg border border-ink/10 bg-white p-5">
       <h2 class="font-semibold">{{ __('Trésorerie et tiers payant') }}</h2>
       <dl class="mt-2 divide-y divide-ink/5 text-sm">
-        {!! $line('Entrées de trésorerie', $fmt($r['treasury']['in'])) !!}
-        {!! $line('Sorties de trésorerie', $fmt($r['treasury']['out'])) !!}
-        {!! $line('Solde de la période', $fmt($r['treasury']['in'] - $r['treasury']['out'])) !!}
-        {!! $line('Factures des prestataires payées', $fmt($r['invoices']['paid'])) !!}
-        {!! $line('Factures des prestataires à payer (aujourd’hui)', $fmt($r['invoices']['payable'])) !!}
+        {!! $line(__('Entrées de trésorerie'), $fmt($r['treasury']['in'])) !!}
+        {!! $line(__('Sorties de trésorerie'), $fmt($r['treasury']['out'])) !!}
+        {!! $line(__('Solde de la période'), $fmt($r['treasury']['in'] - $r['treasury']['out'])) !!}
+        {!! $line(__('Factures des prestataires payées'), $fmt($r['invoices']['paid'])) !!}
+        {!! $line(__('Factures des prestataires à payer (aujourd’hui)'), $fmt($r['invoices']['payable'])) !!}
       </dl>
     </section>
     <section class="min-w-0 rounded-lg border border-ink/10 bg-white p-5">

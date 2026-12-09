@@ -31,7 +31,7 @@
               <tr class="align-top">
                 <td class="px-4 py-3">{{ __('n° :id', ['id' => $p->id]) }}<div class="text-xs text-ink/50">{{ $p->planned_on?->format('d/m/Y') }} · {{ $p->review_type === 'medical' ? __('médical') : __('administratif') }}</div>@if ($p->emergency)<div class="text-xs font-semibold text-amber-700">{{ __('Urgence') }}</div>@endif</td>
                 <td class="px-4 py-3">{{ $who?->last_name }} {{ $who?->first_name }}<div class="text-xs text-ink/50">{{ $p->member?->member_code }}</div></td>
-                <td class="px-4 py-3">{{ $p->actType?->label }}<div class="text-xs text-ink/50">{{ $providers[$p->provider_id] ?? 'Établissement n° ' . $p->provider_id }}</div></td>
+                <td class="px-4 py-3">{{ $p->actType?->label }}<div class="text-xs text-ink/50">{{ $providers[$p->provider_id] ?? __('Établissement n° :id', ['id' => $p->provider_id]) }}</div></td>
                 <td class="px-4 py-3 tabular-nums">{{ $currency->format($p->estimated_minor) }}</td>
                 <td class="px-4 py-3 text-xs"><b class="{{ in_array($p->status, ['approved', 'used'], true) ? 'text-pine' : ($p->status === 'rejected' ? 'text-clay' : 'text-ink/70') }}">{{ $S[$p->status] ?? $p->status }}</b>@if ($p->number)<div class="font-mono">{{ $p->number }}</div>@endif</td>
                 <td class="px-4 py-3 text-right"><a href="{{ route('preauth.show', $p) }}" class="font-semibold text-pine hover:underline">{{ __('Ouvrir') }}</a></td>
@@ -50,7 +50,7 @@
         <h2 class="font-semibold">{{ __('Saisir une demande') }}</h2>
         <p class="text-xs text-ink/55">{{ __('Pour une demande reçue par un autre canal (courrier, téléphone). Une autre personne l’examinera.') }}</p>
         <label class="block text-sm font-medium">{{ __('N° d’adhérent *') }}<input name="member_code" required maxlength="40" value="{{ old('member_code') }}" class="{{ $f }}"></label>
-        <label class="block text-sm font-medium">{{ __('Établissement conventionné *') }}<select name="provider_id" required class="{{ $f }}"><option value="">—</option>@foreach ($conventions as $pid)<option value="{{ $pid }}" @selected((int) old('provider_id') === $pid)>{{ $providers[$pid] ?? 'Établissement n° ' . $pid }}</option>@endforeach</select></label>
+        <label class="block text-sm font-medium">{{ __('Établissement conventionné *') }}<select name="provider_id" required class="{{ $f }}"><option value="">—</option>@foreach ($conventions as $pid)<option value="{{ $pid }}" @selected((int) old('provider_id') === $pid)>{{ $providers[$pid] ?? __('Établissement n° :id', ['id' => $pid]) }}</option>@endforeach</select></label>
         <label class="block text-sm font-medium">{{ __('Acte *') }}<select name="act_type_id" required class="{{ $f }}"><option value="">—</option>@foreach ($acts as $a)<option value="{{ $a->id }}" @selected((int) old('act_type_id') === $a->id)>{{ $a->label }}</option>@endforeach</select></label>
         <div class="grid grid-cols-2 gap-2">
           <label class="block text-sm font-medium">{{ __('Date prévue *') }}<input type="date" name="planned_on" required min="{{ now()->toDateString() }}" value="{{ old('planned_on') }}" class="{{ $f }}"></label>

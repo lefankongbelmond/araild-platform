@@ -4,10 +4,10 @@
   $L = \App\Support\TenantNav::ROLE_LABELS; $D = \App\Support\TenantNav::ROLE_DESCRIPTIONS;
   $sel = old('roles', $current);
   $allMfa = collect(array_keys($L))->every(fn ($r) => in_array($r, config('mxconnect.mfa_required_roles', []), true));
-  $exclusive = collect(config('mxconnect.exclusive_roles', []))->map(fn ($r) => $L[$r] ?? $r)->implode(' et ');
+  $exclusive = collect(config('mxconnect.exclusive_roles', []))->map(fn ($r) => $L[$r] ?? $r)->implode(' ' . __('et') . ' ');
   $pairs = collect(config('mxconnect.incompatible_role_pairs', []))->map(fn ($p) => ($L[$p[0]] ?? $p[0]) . ' / ' . ($L[$p[1]] ?? $p[1]))->implode(' ; ');
 @endphp
-<x-layouts.tenant :title="$editing ? 'Modifier ' . $member->name : 'Ajouter une personne'">
+<x-layouts.tenant :title="$editing ? __('Modifier :name', ['name' => $member->name]) : __('Ajouter une personne')">
   <a href="{{ route('team.index') }}" class="text-sm text-pine hover:underline">{{ __('← Équipe et rôles') }}</a>
   <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ $editing ? $member->name : __('Ajouter une personne à l’équipe') }}</h1>
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay"><ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
@@ -37,7 +37,7 @@
             <span class="block text-xs text-ink/55">{{ __($D[$code] ?? '') }}</span></span>
         </label>
       @endforeach
-      @if ($pairs)<p class="text-xs text-ink/45">Incompatibles (contrôle « 4 yeux ») : {{ $pairs }}.@if ($exclusive) {{ $exclusive }} : jamais cumulés avec un autre rôle.@endif</p>@endif
+      @if ($pairs)<p class="text-xs text-ink/45">{{ __('Incompatibles (contrôle « 4 yeux ») : :pairs.', ['pairs' => $pairs]) }}@if ($exclusive) {{ __(':roles : jamais cumulés avec un autre rôle.', ['roles' => $exclusive]) }}@endif</p>@endif
       @if ($allMfa)<p class="text-xs text-ink/45">{{ __('Double authentification (application d’authentification sur téléphone) obligatoire pour tous les rôles.') }}</p>@endif
     </fieldset>
     <label class="block text-sm font-medium">{{ __('Prestataire représenté') }} <span class="font-normal text-ink/50">{{ __('(uniquement pour le rôle « Prestataire de soins »)') }}</span>

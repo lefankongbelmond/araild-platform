@@ -8,7 +8,7 @@
   $fmt = fn ($v) => $currency->format((int) $v);
   $rel = ['spouse' => __('conjoint(e)'), 'child' => __('enfant'), 'ascendant' => __('ascendant'), 'other' => __('autre')];
   $memberStatus = ['active' => __('Actif'), 'suspended' => __('Suspendu'), 'left' => __('Sorti'), 'revoked' => __('Radié')];
-  $rate = fn ($v) => $v === null ? 'non défini — à confirmer par la mutuelle' : rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',') . ' %';
+  $rate = fn ($v) => $v === null ? __('non défini — à confirmer par la mutuelle') : rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',') . ' %';
 @endphp
 <x-layouts.tenant title="{{ __('Vérifier les droits') }}">
   @include('tenant.portal._head', ['title' => __('Vérifier les droits d’un bénéficiaire')])
@@ -111,7 +111,7 @@
             <h2 class="font-semibold">{{ __('Identité du bénéficiaire') }}</h2>
             <dl class="mt-3 grid gap-3 sm:grid-cols-2">
               <div><dt class="text-ink/50">{{ __('Nom et prénom') }}</dt><dd class="font-semibold">{{ mb_strtoupper($person->last_name) }} {{ $person->first_name }}</dd></div>
-              <div><dt class="text-ink/50">{{ __('Qualité') }}</dt><dd>{{ $dep ? __('Ayant droit (') . ($rel[$dep->relationship] ?? $dep->relationship) . ') de ' . mb_strtoupper($m->last_name) . ' ' . $m->first_name : __('Adhérent principal') }}</dd></div>
+              <div><dt class="text-ink/50">{{ __('Qualité') }}</dt><dd>{{ $dep ? __('Ayant droit (:relation) de :name', ['relation' => $rel[$dep->relationship] ?? $dep->relationship, 'name' => mb_strtoupper($m->last_name) . ' ' . $m->first_name]) : __('Adhérent principal') }}</dd></div>
               <div><dt class="text-ink/50">{{ __('N° d’adhérent') }}</dt><dd class="font-mono">{{ $m->member_code }}</dd></div>
               <div><dt class="text-ink/50">{{ __('Date de naissance · sexe') }}</dt><dd>{{ $person->birth_date?->format('d/m/Y') }} · {{ $person->sex === 'F' ? __('Féminin') : __('Masculin') }}</dd></div>
               <div><dt class="text-ink/50">{{ __('Statut') }}</dt><dd>{{ $dep ? ($dep->status === 'active' ? __('Ayant droit actif') : __('Ayant droit retiré')) : ($memberStatus[$m->status->value ?? ''] ?? '—') }}</dd></div>
@@ -234,7 +234,7 @@
             <ul class="mt-2 divide-y divide-ink/5">
               @forelse ($result['history'] as $h)
                 <li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ $h->care_date?->format('d/m/Y') }} · {{ $h->actType?->label }}</span>
-                  <span class="text-xs">{{ __(['captured' => 'En attente', 'controlled' => 'En contrôle', 'validated' => 'Validée', 'rejected' => 'Rejetée'][$h->status] ?? $h->status) }} · {{ $fmt($h->total_minor) }} ({{ __('mutuelle :amount', ['amount' => $fmt($h->mutual_part_minor)]) }})</span></li>
+                  <span class="text-xs">{{ ['captured' => __('En attente'), 'controlled' => __('En contrôle'), 'validated' => __('Validée'), 'rejected' => __('Rejetée')][$h->status] ?? $h->status }} · {{ $fmt($h->total_minor) }} ({{ __('mutuelle :amount', ['amount' => $fmt($h->mutual_part_minor)]) }})</span></li>
               @empty
                 <li class="py-2 text-ink/50">{{ __('Aucune prise en charge de votre établissement sur 12 mois.') }}</li>
               @endforelse

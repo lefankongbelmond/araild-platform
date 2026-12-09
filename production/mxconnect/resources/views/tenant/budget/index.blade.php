@@ -18,7 +18,7 @@
           @foreach (collect(range(now()->year + 1, now()->year - 4))->merge($years)->unique()->sortDesc() as $y)<option value="{{ $y }}" @selected($year == $y)>{{ $y }}</option>@endforeach
         </select>
       </form>
-      @if ($budget)<span @class(['inline-flex h-10 items-center rounded-xl px-3 text-sm font-bold', 'bg-leaf-50 text-leaf-700 ring-1 ring-leaf-100' => $locked, 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' => ! $locked])>{{ $locked ? 'Adopté le ' . $budget->adopted_on?->format('d/m/Y') : __('Brouillon') }}</span>@endif
+      @if ($budget)<span @class(['inline-flex h-10 items-center rounded-xl px-3 text-sm font-bold', 'bg-leaf-50 text-leaf-700 ring-1 ring-leaf-100' => $locked, 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' => ! $locked])>{{ $locked ? __('Adopté le :date', ['date' => $budget->adopted_on?->format('d/m/Y')]) : __('Brouillon') }}</span>@endif
     </x-slot:actions>
   </x-tenant.hero>
 

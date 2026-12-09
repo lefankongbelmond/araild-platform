@@ -220,7 +220,7 @@ class ContributionController extends Controller
         $m = fn (int $minor) => number_format($minor / (10 ** $c->minor_unit), $c->minor_unit, ',', '');
         $out = fopen('php://temp', 'w+');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Code adhérent', 'Nom', 'Prénom', 'Téléphone', 'Période', 'Échéance', 'Montant dû', 'Déjà payé', 'Reste à payer', 'Devise', 'État'], ';');
+        fputcsv($out, [__('Code adhérent'), __('Nom'), __('Prénom'), __('Téléphone'), __('Période'), __('Échéance'), __('Montant dû'), __('Déjà payé'), __('Reste à payer'), __('Devise'), __('État')], ';');
         $this->query($request, $status)->with('subscription.member')->withSum('payments', 'amount_minor')->orderBy('due_date')
             ->chunk(500, function ($rows) use ($out, $m, $c) {
                 foreach ($rows as $s) {

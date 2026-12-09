@@ -114,7 +114,7 @@
         </div>
         <button class="mx-btn mx-btn--primary" data-publish><x-mx.icon name="send" :size="16"/> {{ __('Publier') }}</button>
       </div>
-      <p class="mx-composer__help"><x-mx.icon name="shield" :size="14"/> <span>Ne publiez pas d'informations médicales personnelles (les vôtres ou celles d'autrui). Tapez @ pour mentionner un membre ou une page. <span class="mx-draftnote" data-draftnote hidden>{{ __('Brouillon enregistré sur cet appareil.') }}</span></span></p>
+      <p class="mx-composer__help"><x-mx.icon name="shield" :size="14"/> <span>{{ __('Ne publiez pas d’informations médicales personnelles (les vôtres ou celles d’autrui). Tapez @ pour mentionner un membre ou une page.') }} <span class="mx-draftnote" data-draftnote hidden>{{ __('Brouillon enregistré sur cet appareil.') }}</span></span></p>
     </div>
   </form>
 </section>

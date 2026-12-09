@@ -2,7 +2,7 @@
   $viewer = auth('member')->user();
   $followUrl = route('social.follow', $mutual->slug);
   $place = collect([$mutual->city, $mutual->region, $mutual->country?->name])->filter()->implode(', ');
-  $catLabel = \App\Models\Social\MutualProfile::CATEGORIES[$profile->category ?? 'mutuelle'] ?? 'Mutuelle de santé';
+  $catLabel = __(\App\Models\Social\MutualProfile::CATEGORIES[$profile->category ?? 'mutuelle'] ?? 'Mutuelle de santé');
   $isPage = $isPage ?? false; $isOwner = $isOwner ?? false;
 @endphp
 <x-layouts.social :title="$mutual->name" active="organisations">

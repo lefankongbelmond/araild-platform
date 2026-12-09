@@ -176,25 +176,25 @@ class InvoiceRegisterController extends Controller
         $out = fopen('php://temp', 'w+');
         fwrite($out, "\xEF\xBB\xBF");   // BOM : accents corrects dans Excel
         if ($byLines) {
-            fputcsv($out, ['Facture', 'Prestataire', 'Réf. prestataire', 'Reçue le', 'État de la facture', 'Prestation n°', 'Date des soins', 'Code adhérent',
-                'Montant', 'Devise', 'État de la ligne', 'Motif', 'Payée le', 'Réf. du paiement'], ';');
+            fputcsv($out, [__('Facture'), __('Prestataire'), __('Réf. prestataire'), __('Reçue le'), __('État de la facture'), __('Prestation n°'), __('Date des soins'), __('Code adhérent'),
+                __('Montant'), __('Devise'), __('État de la ligne'), __('Motif'), __('Payée le'), __('Réf. du paiement')], ';');
             $lines = ProviderInvoiceLine::with('prestation.careClaim.member')->whereIn('provider_invoice_id', $rows->pluck('id'))->orderBy('provider_invoice_id')->orderBy('id')->get()->groupBy('provider_invoice_id');
             foreach ($rows as $i) {
                 foreach ($lines[$i->id] ?? [] as $l) {
                     fputcsv($out, [$i->label(), $names[$i->provider_id] ?? '#' . $i->provider_id, $i->provider_reference, $i->created_at?->format('d/m/Y'),
-                        ProviderInvoice::STATUSES[$i->status] ?? $i->status, $l->prestation_id, $l->care_date?->format('d/m/Y'), $l->prestation?->careClaim?->member?->member_code,
-                        $amount($l->amount_minor), $cur->code, ProviderInvoiceLine::STATUSES[$l->status] ?? $l->status, $l->decision_note, $i->paid_on?->format('d/m/Y'), $i->payment_reference], ';');
+                        __(ProviderInvoice::STATUSES[$i->status] ?? $i->status), $l->prestation_id, $l->care_date?->format('d/m/Y'), $l->prestation?->careClaim?->member?->member_code,
+                        $amount($l->amount_minor), $cur->code, __(ProviderInvoiceLine::STATUSES[$l->status] ?? $l->status), $l->decision_note, $i->paid_on?->format('d/m/Y'), $i->payment_reference], ';');
                 }
             }
         } else {
-            fputcsv($out, ['N°', 'Référence', 'Date', 'Prestataire', 'Réf. prestataire', 'Adhérent', 'Code adhérent', 'Montant demandé', 'Montant validé', 'Devise', 'État',
-                'Décision le', 'Motif', 'Payée le', 'Mode', 'Réf. du paiement'], ';');
+            fputcsv($out, [__('N°'), __('Référence'), __('Date'), __('Prestataire'), __('Réf. prestataire'), __('Adhérent'), __('Code adhérent'), __('Montant demandé'), __('Montant validé'), __('Devise'), __('État'),
+                __('Décision le'), __('Motif'), __('Payée le'), __('Mode'), __('Réf. du paiement')], ';');
             foreach ($rows as $i) {
                 fputcsv($out, [$i->id, $i->reference, $i->created_at?->format('d/m/Y'), $names[$i->provider_id] ?? '#' . $i->provider_id, $i->provider_reference,
                     trim(($i->careClaim?->member?->last_name ?? '') . ' ' . ($i->careClaim?->member?->first_name ?? '')), $i->careClaim?->member?->member_code,
                     $amount($i->billed_minor ?? $i->amount_minor), $amount($i->status === 'captured' ? null : $i->amount_minor), $cur->code,
-                    ProviderInvoice::STATUSES[$i->status] ?? $i->status, $i->decided_at?->format('d/m/Y'), $i->decision_note, $i->paid_on?->format('d/m/Y'),
-                    ProviderBillingService::MODES[$i->payment_mode ?? ''] ?? '', $i->payment_reference], ';');
+                    __(ProviderInvoice::STATUSES[$i->status] ?? $i->status), $i->decided_at?->format('d/m/Y'), $i->decision_note, $i->paid_on?->format('d/m/Y'),
+                    __(ProviderBillingService::MODES[$i->payment_mode ?? ''] ?? ''), $i->payment_reference], ';');
             }
         }
         rewind($out);

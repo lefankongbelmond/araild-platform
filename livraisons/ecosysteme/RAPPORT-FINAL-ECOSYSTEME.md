@@ -208,7 +208,7 @@ Un passage en tables préfixées a échoué une fois, sur une donnée de test : 
 - **Jamais vérifié en réel**, car les services sont injoignables depuis l'environnement de développement : CamPay, la réception des notifications push par Google/Apple/Mozilla, les connecteurs Claude et ChatGPT. Les trois sont vérifiés par de vrais appels HTTP sur la copie locale et par des implémentations de référence. Ils sont à essayer après installation.
 - **Application Android 0.2.0-beta** : compilée en CI, avec contrôle lint, mais jamais installée sur un téléphone.
 - **Pas d'authentification unique (SSO)** entre les espaces. « Mes espaces » relie les comptes sans les fusionner (décision n° 4).
-- **En-têtes des fichiers exportés** (CSV et Excel des cotisations, du registre des factures, des factures du portail prestataire, des rapports d'activité, du pilotage et des états comptables) : encore en français dans toutes les langues. Les écrans eux-mêmes sont traduits.
+- **Fichiers exportés** : en-têtes et valeurs traduits depuis la VERSION 2027.01.13 (cotisations, factures, portail prestataire, rapports, pilotage, états comptables). L'export pour l'envoi de SMS garde volontairement des noms de colonnes techniques.
 - **Textes enregistrés** (libellés d'écritures comptables, notes d'historique, descriptions d'incidents) : en français, par principe ; ils ne sont pas retraduits à l'affichage.
 - **Alertes par e-mail à l'adresse de la mutuelle** (nouvelle demande d'adhésion en ligne, nouvelle demande « Je m'engage » ou « Soutenir ») et erreurs techniques de création d'une mutuelle : en français.
 - **Volumes au-delà de la mesure** : non mesurés. Voir l'hébergement réel au § 4.3.

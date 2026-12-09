@@ -20,8 +20,8 @@
           @php $rp = $r->provider; @endphp
           <article class="rounded-lg border border-ink/10 bg-white p-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
-              <div><b>{{ $rp?->name ?? 'Établissement n° ' . $r->care_provider_id }}</b>
-                <div class="text-xs text-ink/55">{{ __($T[$rp?->type] ?? '') }}@if($rp?->locality) · {{ $rp->locality }}@endif @if($rp?->approval_number) · Agrément {{ $rp->approval_number }}@endif @if($rp?->phone) · {{ $rp->phone }}@endif @if($rp?->email) · {{ $rp->email }}@endif</div>
+              <div><b>{{ $rp?->name ?? __('Établissement n° :id', ['id' => $r->care_provider_id]) }}</b>
+                <div class="text-xs text-ink/55">{{ __($T[$rp?->type] ?? '') }}@if($rp?->locality) · {{ $rp->locality }}@endif @if($rp?->approval_number) · {{ __('Agrément :number', ['number' => $rp->approval_number]) }}@endif @if($rp?->phone) · {{ $rp->phone }}@endif @if($rp?->email) · {{ $rp->email }}@endif</div>
                 @if ($rp?->isPending())<div class="mt-1 text-xs text-amber-700">{{ __('Établissement inscrit en ligne, pas encore reconnu par une mutuelle.') }}</div>@endif
               </div>
               <span class="text-xs text-ink/50">{{ __('Reçue le :date', ['date' => $r->created_at?->format('d/m/Y')]) }}</span>

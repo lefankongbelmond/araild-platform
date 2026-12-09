@@ -2,7 +2,7 @@
   $viewer = auth('member')->user();
   $O = \App\Models\Social\Opportunity::class;
   $open = $o->isOpen();
-  $applyLabel = $o->isJob() ? 'Postuler' : 'Manifester mon intérêt';
+  $applyLabel = $o->isJob() ? __('Postuler') : __('Manifester mon intérêt');
 @endphp
 <x-layouts.social :title="$o->title" active="opportunites">
   <x-slot:head>

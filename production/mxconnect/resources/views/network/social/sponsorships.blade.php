@@ -23,7 +23,7 @@
           <span>{{ __('Référence de paiement :') }} <b>{{ $s->payment_reference ?: __('non indiquée') }}</b>@if (str_starts_with((string) $s->payment_reference, 'CamPay '))<span class="ml-2 rounded-full bg-leaf-50 px-2 py-0.5 text-xs text-leaf-700">{{ __('Paiement confirmé par CamPay') }}</span>@if (in_array($s->status, ['rejected', 'cancelled'], true))<span class="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{{ __('Payée puis refusée : remboursement à organiser') }}</span>@endif @endif</span>
           <span>{{ __('Résultats : :views affichages · :clicks clics · :spent consommés', ['views' => number_format($s->impressions, 0, ',', ' '), 'clicks' => number_format($s->clicks, 0, ',', ' '), 'spent' => $s->money($s->spentMinor())]) }}</span>
         </div>
-        <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ \Illuminate\Support\Str::limit($s->post?->body ?: '(publication sans texte)', 400) }}</blockquote>
+        <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ \Illuminate\Support\Str::limit($s->post?->body ?: __('(publication sans texte)'), 400) }}</blockquote>
         <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <a href="{{ $central }}/publications/{{ $s->post_id }}" target="_blank" rel="noopener" class="text-pine hover:underline">{{ __('Voir la publication ↗') }}</a>
           @foreach (['activer' => ['pending_payment', 'rejected'], 'pause' => ['active'], 'reprendre' => ['paused'], 'refuser' => ['pending_payment', 'active', 'paused']] as $act => $from)

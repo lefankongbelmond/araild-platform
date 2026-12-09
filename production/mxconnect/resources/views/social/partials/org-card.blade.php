@@ -1,7 +1,7 @@
 {{-- Carte d'organisation (design Lot 2). $m = Mutual avec profile (et country). --}}
 @php
   $pf = $m->profile;
-  $cat = \App\Models\Social\MutualProfile::CATEGORIES[$pf?->category ?? 'mutuelle'] ?? 'Mutuelle de santé';
+  $cat = __(\App\Models\Social\MutualProfile::CATEGORIES[$pf?->category ?? 'mutuelle'] ?? 'Mutuelle de santé');
   $place = collect([$m->city, $m->region])->filter()->implode(', ');
 @endphp
 <a class="mx-card mx-ocard" href="{{ route('social.mutual', $m->slug) }}">

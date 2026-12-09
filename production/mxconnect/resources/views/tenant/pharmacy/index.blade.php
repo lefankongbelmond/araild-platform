@@ -29,7 +29,7 @@
         </div>
         <ul class="mt-2 space-y-1 text-xs text-ink/70">
           @foreach ($d->lines as $l)
-            <li class="flex flex-wrap justify-between gap-2"><span>{{ $l->medicine?->label }} — {{ __(':done / :count prescrit(s)', ['done' => $l->quantity_dispensed, 'count' => $l->quantity_prescribed]) }}@if (! $l->eligible) · <b class="text-clay">{{ __(\App\Models\Tenant\DispensationLine::REASONS[$l->reason] ?? 'non pris en charge') }}</b>@endif @if ($l->above_reference) · <b class="text-amber-700">{{ __('au-dessus du prix de référence') }}</b>@endif</span><span class="tabular-nums">{{ $currency->format($l->amount_minor) }}</span></li>
+            <li class="flex flex-wrap justify-between gap-2"><span>{{ $l->medicine?->label }} — {{ __(':done / :count prescrit(s)', ['done' => $l->quantity_dispensed, 'count' => $l->quantity_prescribed]) }}@if (! $l->eligible) · <b class="text-clay">{{ isset(\App\Models\Tenant\DispensationLine::REASONS[$l->reason]) ? __(\App\Models\Tenant\DispensationLine::REASONS[$l->reason]) : __('non pris en charge') }}</b>@endif @if ($l->above_reference) · <b class="text-amber-700">{{ __('au-dessus du prix de référence') }}</b>@endif</span><span class="tabular-nums">{{ $currency->format($l->amount_minor) }}</span></li>
           @endforeach
         </ul>
       </article>

@@ -11,7 +11,7 @@
     <form method="POST" action="{{ route('pharmacy.policy.update') }}" class="self-start space-y-3 rounded-lg border border-ink/10 bg-white p-5">@csrf
       <h2 class="font-semibold">{{ __('Réglages') }}</h2>
       @foreach (\App\Models\Tenant\MutualSetting::KEYS as $k => [$label, $type])
-        <label class="block text-sm font-medium">{{ $label }}<input name="{{ $k }}" inputmode="numeric" value="{{ old($k, $settings[$k]) }}" class="{{ $f }}" placeholder="{{ __('Vide = non appliqué') }}"></label>
+        <label class="block text-sm font-medium">{{ __($label) }}<input name="{{ $k }}" inputmode="numeric" value="{{ old($k, $settings[$k]) }}" class="{{ $f }}" placeholder="{{ __('Vide = non appliqué') }}"></label>
       @endforeach
       <p class="text-xs text-ink/50">{{ __('Les plafonds de pharmacie (par an, par ordonnance) se fixent dans chaque formule : Catalogue des formules → Plafonds (« par acte » = par ordonnance délivrée).') }}</p>
       <button class="rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{{ __('Enregistrer') }}</button>
@@ -29,7 +29,7 @@
                 <td class="py-2 pr-3">{{ $m->label }}<div class="text-xs text-ink/45">{{ $m->categoryLabel() }}@if ($m->presentation) · {{ $m->presentation }}@endif</div></td>
                 <td class="py-2 pr-2"><input type="checkbox" name="m[{{ $m->id }}][eligible]" value="1" @checked($m->eligible) aria-label="Liste positive : {{ $m->label }}"></td>
                 <td class="py-2 pr-2"><input type="checkbox" name="m[{{ $m->id }}][excluded]" value="1" @checked($m->excluded) aria-label="Exclu : {{ $m->label }}"></td>
-                <td class="py-2 pr-2"><input type="checkbox" name="m[{{ $m->id }}][generic]" value="1" @checked($m->generic) aria-label="Générique : {{ $m->label }}"></td>
+                <td class="py-2 pr-2"><input type="checkbox" name="m[{{ $m->id }}][generic]" value="1" @checked($m->generic) aria-label="{{ __('Générique : :label', ['label' => $m->label]) }}"></td>
                 <td class="py-2"><input name="m[{{ $m->id }}][max_quantity]" inputmode="numeric" value="{{ $m->max_quantity }}" class="w-20 rounded-md border-ink/20 px-2 py-1 text-sm" aria-label="Quantité maximale : {{ $m->label }}"></td>
               </tr>
             @empty

@@ -29,7 +29,7 @@
         <textarea class="mx-textarea" id="d-note" name="note" maxlength="2000" placeholder="{{ __('Ex. : merci, nous vous appelons cette semaine pour un entretien.') }}">{{ old('note') }}</textarea></div>
       <div class="mx-row mx-row--wrap">
         @foreach ($transitions as $t)
-          <button class="mx-btn {{ $t === 'accepted' ? 'mx-btn--primary' : ($t === 'rejected' ? 'mx-btn--ghost' : 'mx-btn--soft') }}" name="status" value="{{ $t }}">{{ ['in_review' => 'Marquer « en cours d’étude »', 'accepted' => 'Accepter', 'rejected' => 'Ne pas retenir', 'closed' => 'Clôturer'][$t] }}</button>
+          <button class="mx-btn {{ $t === 'accepted' ? 'mx-btn--primary' : ($t === 'rejected' ? 'mx-btn--ghost' : 'mx-btn--soft') }}" name="status" value="{{ $t }}">{{ ['in_review' => __('Marquer « en cours d’étude »'), 'accepted' => __('Accepter'), 'rejected' => __('Ne pas retenir'), 'closed' => __('Clôturer')][$t] }}</button>
         @endforeach
       </div>
       <p class="mx-xs mx-muted">{{ __('Le demandeur est notifié de chaque réponse. Accepter ne déclenche aucun paiement ni engagement automatique : la suite se convient directement avec lui.') }}</p>

@@ -15,6 +15,7 @@ class TranslatableLabels
         [\App\Support\JsTranslations::class, 'SOCIAL'],   // textes du JavaScript du réseau (M2b)
         [\App\Services\Social\EditorialService::class, 'CALENDAR_STATUSES'],   // calendrier éditorial (N6)
         [\App\Services\Tenant\SignalBoardService::class, 'STATUSES'], [\App\Models\Tenant\Alert::class, 'DECISIONS'],   // tableau des signaux (2027.01.11)
+        [\App\Http\Controllers\Tenant\AccountingStatementController::class, 'SHEET_GROUPS'],   // rubriques du bilan (écran et export)
         [\App\Http\Controllers\Tenant\BillingController::class, 'RIGHTS'], [\App\Http\Controllers\Tenant\BillingController::class, 'INVOICE_STATUSES'],   // Facturation (retests phase 7)
         // Back-office des mutuelles (M3a, 2026-11-30)
         [\App\Support\TenantNav::class, 'ROLE_LABELS'], [\App\Support\TenantNav::class, 'ROLE_DESCRIPTIONS'],
@@ -136,6 +137,14 @@ class TranslatableLabels
                 $out[] = $title;
                 $out[] = $desc;
             }
+        }
+        // Réglages de la politique pharmaceutique [libellé, type] : seul le libellé est un texte.
+        foreach (\App\Models\Tenant\MutualSetting::KEYS as [$label]) {
+            $out[] = $label;
+        }
+        // Intitulés des états comptables [route, libellé] : seul le libellé est un texte.
+        foreach (\App\Http\Controllers\Tenant\AccountingStatementController::STATEMENTS as [, $label]) {
+            $out[] = $label;
         }
         // Listes à deux colonnes [libellé, teinte] : seul le libellé est un texte.
         foreach ([\App\Support\RightsStatus::LABELS, \App\Models\Tenant\Medicine::CATEGORIES] as $list) {

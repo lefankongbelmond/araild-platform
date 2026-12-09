@@ -4,7 +4,7 @@
   $title = match ($kind) {
       'engagement'  => __('Je m’engage'),
       'support'     => __('Soutenir ou devenir partenaire'),
-      default       => $opportunity->isJob() ? 'Postuler' : 'Manifester mon intérêt',
+      default       => $opportunity->isJob() ? __('Postuler') : __('Manifester mon intérêt'),
   };
   $subject = $opportunity?->title ?? $project?->title;
   $back = $opportunity ? route('social.opportunity', $opportunity) : ($project ? route('social.project', $project) : route('social.mutual', $page->slug));

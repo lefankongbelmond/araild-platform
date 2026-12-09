@@ -31,25 +31,25 @@ class ReportController extends Controller
         $r = $d['report']; $c = $d['currency'];
         $m = fn (int $minor) => number_format($minor / (10 ** $c->minor_unit), $c->minor_unit, ',', '');
         $rows = [
-            ['Rapport d’activité', tenant('name')], ['Période', $r['from']->format('d/m/Y') . ' au ' . $r['to']->format('d/m/Y')], ['Devise', $c->code], [],
-            ['Adhérents actifs', $r['members']['active']], ['Nouveaux adhérents', $r['members']['new']], ['Personnes à charge actives', $r['members']['dependents']],
-            ['Adhérents suspendus', $r['members']['suspended']], ['Souscriptions validées', $r['subscriptions']['validated']], ['Souscriptions en attente', $r['subscriptions']['pending']], [],
-            ['Cotisations appelées', $m($r['contributions']['called'])], ['dont encaissées', $m($r['contributions']['collected_on_called'])],
-            ['Taux de recouvrement (%)', $r['contributions']['rate'] ?? '—'], ['Encaissements de la période', $m($r['contributions']['collected'])],
-            ['Arriérés (échéances en retard)', $m($r['contributions']['overdue'])], ['Droits d’adhésion encaissés', $m($r['contributions']['fees'] ?? 0)], [],
-            ['Prestations validées', $r['prestations']['validated']], ['Montant total des soins', $m($r['prestations']['total'])],
-            ['Part de la mutuelle', $m($r['prestations']['mutual'])], ['Part des adhérents', $m($r['prestations']['beneficiary'])],
-            ['Prestations en attente', $r['prestations']['pending']], ['Prestations rejetées', $r['prestations']['rejected']],
-            ['Ratio prestations / cotisations encaissées (%)', $r['prestations']['claims_ratio'] ?? '—'], [],
-            ['Factures prestataires payées', $m($r['invoices']['paid'])], ['Factures prestataires à payer', $m($r['invoices']['payable'])],
-            ['Trésorerie : entrées', $m($r['treasury']['in'])], ['Trésorerie : sorties', $m($r['treasury']['out'])], [],
-            ['Par prestataire', 'Prestations', 'Part mutuelle'],
+            [__('Rapport d’activité'), tenant('name')], [__('Période'), __(':from au :to', ['from' => $r['from']->format('d/m/Y'), 'to' => $r['to']->format('d/m/Y')])], [__('Devise'), $c->code], [],
+            [__('Adhérents actifs'), $r['members']['active']], [__('Nouveaux adhérents'), $r['members']['new']], [__('Personnes à charge actives'), $r['members']['dependents']],
+            [__('Adhérents suspendus'), $r['members']['suspended']], [__('Souscriptions validées'), $r['subscriptions']['validated']], [__('Souscriptions en attente'), $r['subscriptions']['pending']], [],
+            [__('Cotisations appelées'), $m($r['contributions']['called'])], [__('dont encaissées'), $m($r['contributions']['collected_on_called'])],
+            [__('Taux de recouvrement (%)'), $r['contributions']['rate'] ?? '—'], [__('Encaissements de la période'), $m($r['contributions']['collected'])],
+            [__('Arriérés (échéances en retard)'), $m($r['contributions']['overdue'])], [__('Droits d’adhésion encaissés'), $m($r['contributions']['fees'] ?? 0)], [],
+            [__('Prestations validées'), $r['prestations']['validated']], [__('Montant total des soins'), $m($r['prestations']['total'])],
+            [__('Part de la mutuelle'), $m($r['prestations']['mutual'])], [__('Part des adhérents'), $m($r['prestations']['beneficiary'])],
+            [__('Prestations en attente'), $r['prestations']['pending']], [__('Prestations rejetées'), $r['prestations']['rejected']],
+            [__('Ratio prestations / cotisations encaissées (%)'), $r['prestations']['claims_ratio'] ?? '—'], [],
+            [__('Factures prestataires payées'), $m($r['invoices']['paid'])], [__('Factures prestataires à payer'), $m($r['invoices']['payable'])],
+            [__('Trésorerie : entrées'), $m($r['treasury']['in'])], [__('Trésorerie : sorties'), $m($r['treasury']['out'])], [],
+            [__('Par prestataire'), __('Prestations'), __('Part mutuelle')],
         ];
         foreach ($r['by_provider'] as $p) { $rows[] = [$p['label'], $p['count'], $m($p['mutual'])]; }
-        $rows[] = []; $rows[] = ['Mois', 'Nouveaux adhérents', 'Cotisations encaissées', 'Prestations validées', 'Part mutuelle', 'Entrées de trésorerie', 'Sorties de trésorerie'];
+        $rows[] = []; $rows[] = [__('Mois'), __('Nouveaux adhérents'), __('Cotisations encaissées'), __('Prestations validées'), __('Part mutuelle'), __('Entrées de trésorerie'), __('Sorties de trésorerie')];
         foreach ($r['monthly'] as $mo) { $rows[] = [$mo['label'], $mo['new'], $m($mo['collected']), $mo['prestations'], $m($mo['mutual']), $m($mo['in']), $m($mo['out'])]; }
         if ($d['health']) {
-            $rows[] = []; $rows[] = ['Par acte', 'Prestations', 'Part mutuelle'];
+            $rows[] = []; $rows[] = [__('Par acte'), __('Prestations'), __('Part mutuelle')];
             foreach ($r['by_act'] as $a) { $rows[] = [$a['label'], $a['count'], $m($a['mutual'])]; }
         }
         $out = fopen('php://temp', 'w+');

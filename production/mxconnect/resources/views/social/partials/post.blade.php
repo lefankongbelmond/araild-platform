@@ -155,7 +155,7 @@
   @if ($video)
     <div @class(['mx-video', 'mx-video--reel' => $post->isReel() || ($video->height && $video->width && $video->height > $video->width)])>
       <video src="{{ $video->url() }}" @if($video->posterUrl()) poster="{{ $video->posterUrl() }}" @endif controls playsinline muted preload="metadata" data-autoplay
-             @if($video->width) width="{{ $video->width }}" height="{{ $video->height }}" @endif aria-label="Vidéo publiée par {{ $post->authorName() }}"></video>
+             @if($video->width) width="{{ $video->width }}" height="{{ $video->height }}" @endif aria-label="{{ __('Vidéo publiée par :name', ['name' => $post->authorName()]) }}"></video>
       @if ($post->isReel())<a class="mx-video__open" href="{{ route('social.reels', ['r' => $post->id]) }}"><x-mx.icon name="play" :size="14"/> {{ __('Ouvrir dans Réels') }}</a>@endif
     </div>
   @elseif ($post->media->isNotEmpty())
@@ -218,7 +218,7 @@
   @endif
 
   <div class="mx-post__stats">
-    <span data-react-count>{{ $post->reactions_count ? $post->reactions_count . ' réaction' . ($post->reactions_count > 1 ? 's' : '') : '' }}</span>
+    <span data-react-count>{{ $post->reactions_count ? trans_choice(':count réaction|:count réactions', $post->reactions_count, ['count' => $post->reactions_count]) : '' }}</span>
     <span><a class="mx-muted" href="{{ route('social.post', $post) }}#commentaires" data-comment-count>{{ trans_choice(':count commentaire|:count commentaires', $post->comments_count, ['count' => $post->comments_count]) }}</a> · {{ trans_choice(':count partage|:count partages', $post->shares_count, ['count' => $post->shares_count]) }}</span>
   </div>
   <div class="mx-post__actions">

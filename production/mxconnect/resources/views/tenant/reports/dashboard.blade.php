@@ -60,7 +60,7 @@
       <h2 class="font-semibold">{{ __('Évolution mois par mois') }}</h2>
       <p class="mt-1 text-xs text-ink/55">{{ __('Cotisations encaissées et part de la mutuelle dans les soins validés (filtres appliqués). Survolez un mois pour ses montants.') }}</p>
       <x-tenant.month-chart class="mt-3" :months="$r['monthly']" :currency="$c"
-        :series="['collected' => ['Cotisations encaissées', '#0A5FB5'], 'mutual' => ['Part de la mutuelle (soins)', '#D97706']]" />
+        :series="['collected' => [__('Cotisations encaissées'), '#0A5FB5'], 'mutual' => [__('Part de la mutuelle (soins)'), '#D97706']]" />
     </section>
     <section class="rounded-lg border border-ink/10 bg-white p-5 text-sm">
       <h2 class="font-semibold">{{ __('Traitement des prestations') }}</h2>

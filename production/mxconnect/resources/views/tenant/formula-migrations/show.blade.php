@@ -8,7 +8,7 @@
   @endphp
   <x-tenant.hero icon="users" kicker="{{ __('Changements de formule') }}" tone="brand">
     <x-slot:title>{{ $m->reference }} : {{ $m->source?->name }} → {{ $m->target?->name }}</x-slot:title>
-    <x-slot:subtitle>Date d’effet {{ $m->effective_date->format('d/m/Y') }} · {{ $m->keep_seniority ? __('ancienneté conservée (pas de nouvelle carence)') : __('nouvelle carence à partir de la date d’effet') }} · état : {{ __($S[$m->status] ?? $m->status) }}</x-slot:subtitle>
+    <x-slot:subtitle>{{ __('Date d’effet :date', ['date' => $m->effective_date->format('d/m/Y')]) }} · {{ $m->keep_seniority ? __('ancienneté conservée (pas de nouvelle carence)') : __('nouvelle carence à partir de la date d’effet') }} · {{ __('état : :status', ['status' => __($S[$m->status] ?? $m->status)]) }}</x-slot:subtitle>
   </x-tenant.hero>
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay">{{ $errors->first() }}</div>@endif
 
@@ -16,7 +16,7 @@
     <section class="min-w-0 space-y-3 rounded-lg border border-ink/10 bg-white p-5 lg:col-span-2">
       <h2 class="font-semibold text-navy">{{ __('Motif') }}</h2>
       <p class="text-sm">{{ $m->note }}</p>
-      <p class="text-xs text-ink/55">Demandé par {{ $people[$m->requested_by] ?? '#' . $m->requested_by }} le {{ $m->created_at->format('d/m/Y à H:i') }}@if ($m->decided_by) · décidé par {{ $people[$m->decided_by] ?? '#' . $m->decided_by }} le {{ $m->decided_at?->format('d/m/Y à H:i') }}@endif @if ($m->applied_at) · appliqué le {{ $m->applied_at->format('d/m/Y à H:i') }}@endif</p>
+      <p class="text-xs text-ink/55">{{ __('Demandé par :name le :date', ['name' => $people[$m->requested_by] ?? '#' . $m->requested_by, 'date' => $m->created_at->format('d/m/Y H:i')]) }}@if ($m->decided_by) · {{ __('décidé par :name le :date', ['name' => $people[$m->decided_by] ?? '#' . $m->decided_by, 'date' => $m->decided_at?->format('d/m/Y H:i')]) }}@endif @if ($m->applied_at) · {{ __('appliqué le :date', ['date' => $m->applied_at->format('d/m/Y H:i')]) }}@endif</p>
       @if ($m->decision_note)<p class="text-sm"><b>{{ __('Décision :') }}</b> {{ $m->decision_note }}</p>@endif
 
       @php $rows = $m->status === 'applied' ? ($m->result['migrated'] ?? []) : ($preview['eligible'] ?? []); $skipped = $m->status === 'applied' ? ($m->result['skipped'] ?? []) : ($preview['skipped'] ?? []); @endphp
@@ -50,7 +50,7 @@
           @if ((int) $m->requested_by !== (int) $me)
             <form method="POST" action="{{ route('formula-migrations.approve', $m) }}" class="space-y-3 rounded-lg border border-ink/10 bg-white p-5">@csrf
               <h2 class="font-semibold">{{ __('Valider') }}</h2>
-              <p class="text-xs text-ink/55">{{ $due ? __('La date d’effet est atteinte : le changement sera appliqué tout de suite.') : 'Le changement sera appliqué le ' . $m->effective_date->format('d/m/Y') . ' (tâche de nuit).' }}</p>
+              <p class="text-xs text-ink/55">{{ $due ? __('La date d’effet est atteinte : le changement sera appliqué tout de suite.') : __('Le changement sera appliqué le :date (tâche de nuit).', ['date' => $m->effective_date->format('d/m/Y')]) }}</p>
               <label class="block text-sm font-medium">{{ __('Commentaire') }}<input name="note" maxlength="500" class="{{ $f }}"></label>
               <button class="w-full rounded-md bg-pine px-4 py-2 text-sm font-semibold text-white">{{ __('Valider le changement') }}</button>
             </form>

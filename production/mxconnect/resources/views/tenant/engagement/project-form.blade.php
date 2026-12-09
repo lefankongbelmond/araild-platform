@@ -67,7 +67,7 @@
         <form method="POST" action="{{ route('engagement.indicators.update', [$project->id, $i->id]) }}" class="grid gap-2 border-t border-ink/10 pt-3 sm:grid-cols-2">@csrf
           @include('tenant.engagement._indicator-fields', ['i' => $i])
           <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
-            <span class="rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ $i->isVerified() ? 'Vérifié le ' . $i->verified_at->format('d/m/Y') : __('Déclaré') }}</span>
+            <span class="rounded-full bg-mist px-2 py-0.5 text-xs text-pine">{{ $i->isVerified() ? __('Vérifié le :date', ['date' => $i->verified_at->format('d/m/Y')]) : __('Déclaré') }}</span>
             <button class="text-pine hover:underline">{{ __('Enregistrer') }}</button>
             <button form="del-ind-{{ $i->id }}" class="text-clay hover:underline">{{ __('Supprimer') }}</button>
           </div>

@@ -8,12 +8,12 @@
       ['megaphone', $stats['posts'], __('Publications partagées')],
   ], fn ($s) => $s[1] > 0);
   $modules = [
-      ['user', 'g', __('Gestion des adhérents'), 'Inscription, profils, dépendants et historique'],
-      ['chart', 'b', __('Cotisations & paiements'), 'Suivi, relances et reçus en temps réel'],
-      ['heart-pulse', 'g', __('Prestations de santé'), 'Demandes, plafonds et prise en charge'],
+      ['user', 'g', __('Gestion des adhérents'), __('Inscription, profils, dépendants et historique')],
+      ['chart', 'b', __('Cotisations & paiements'), __('Suivi, relances et reçus en temps réel')],
+      ['heart-pulse', 'g', __('Prestations de santé'), __('Demandes, plafonds et prise en charge')],
       ['activity', 'b', __('Analyses & rapports'), __('Tableaux de bord, solvabilité et indicateurs clés')],
       ['megaphone', 'g', __('Communication'), __('Réseau social, annonces et messagerie intégrée')],
-      ['shield', 'b', __('Sécurité avancée'), 'Rôles, double authentification et journal d’audit'],
+      ['shield', 'b', __('Sécurité avancée'), __('Rôles, double authentification et journal d’audit')],
   ];
 @endphp
 <!DOCTYPE html>

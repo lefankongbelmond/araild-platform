@@ -21,11 +21,11 @@
 
   <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
     @if ($kind === 'garanties')
-      <b>{{ __('Valeurs à valider par votre assemblée générale.') }}</b> Les taux (70 à 80 % de prise en charge, ticket modérateur de 20 à 30 %) et les stages d’attente sont des valeurs usuelles, modifiables ci-dessous. La cotisation est propre à chaque mutuelle : elle doit être saisie, en {{ $currency->name }} ({{ $currency->code }}). Les plafonds se définissent ensuite dans chaque garantie.
+      <b>{{ __('Valeurs à valider par votre assemblée générale.') }}</b> {{ __('Les taux (70 à 80 % de prise en charge, ticket modérateur de 20 à 30 %) et les stages d’attente sont des valeurs usuelles, modifiables ci-dessous. La cotisation est propre à chaque mutuelle : elle doit être saisie, en :currency (:code). Les plafonds se définissent ensuite dans chaque garantie.', ['currency' => $currency->name, 'code' => $currency->code]) }}
     @elseif ($kind === 'medicaments')
-      <b>{{ __('Aucun prix n’est importé.') }}</b> Les prix varient selon le pays et le fournisseur : chaque médicament importé est marqué « prix à renseigner » dans le catalogue.
+      <b>{{ __('Aucun prix n’est importé.') }}</b> {{ __('Les prix varient selon le pays et le fournisseur : chaque médicament importé est marqué « prix à renseigner » dans le catalogue.') }}
     @else
-      <b>{{ __('Aucun tarif n’est importé.') }}</b> Les tarifs dépendent des conventions signées avec les formations sanitaires : vous pouvez les saisir ensuite dans le catalogue des actes.
+      <b>{{ __('Aucun tarif n’est importé.') }}</b> {{ __('Les tarifs dépendent des conventions signées avec les formations sanitaires : vous pouvez les saisir ensuite dans le catalogue des actes.') }}
     @endif
   </div>
 

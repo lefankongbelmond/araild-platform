@@ -30,14 +30,14 @@
               <span class="rounded-full px-2 py-0.5 text-xs {{ $tone[$x->status] ?? '' }}">{{ __(\App\Models\Tenant\CoverageException::STATUSES[$x->status] ?? $x->status) }}</span>
               <div class="text-xs text-ink/60">{{ $x->member ? mb_strtoupper($x->member->last_name) . ' ' . $x->member->first_name . ' (' . $x->member->member_code . ')' : '—' }}@if ($x->dependent) · ayant droit : {{ $x->dependent->first_name }}@endif
                 · {{ $x->actType?->label ?? $x->category?->label ?? __('toutes les prestations') }}
-                @if ($x->amount_minor) · {{ $currency->format($x->amount_minor) }} (utilisé {{ $currency->format($x->used_minor) }})@endif
-                · du {{ $x->valid_from?->format('d/m/Y') }}{{ $x->valid_to ? ' au ' . $x->valid_to->format('d/m/Y') : '' }}</div>
+                @if ($x->amount_minor) · {{ $currency->format($x->amount_minor) }} ({{ __('utilisé :amount', ['amount' => $currency->format($x->used_minor)]) }})@endif
+                · {{ $x->valid_to ? __('du :from au :to', ['from' => $x->valid_from?->format('d/m/Y'), 'to' => $x->valid_to->format('d/m/Y')]) : __('à partir du :from', ['from' => $x->valid_from?->format('d/m/Y')]) }}</div>
             </div>
             <span class="text-xs text-ink/45">{{ __('n° :id', ['id' => $x->id]) }}</span>
           </div>
           <p class="mt-2"><span class="text-ink/50">{{ __('Motif :') }}</span> {{ $x->reason }}</p>
           <p class="mt-1 whitespace-pre-line text-ink/70"><span class="text-ink/50">{{ __('Justification :') }}</span> {{ $x->justification }}</p>
-          <p class="mt-1 text-xs text-ink/50">Demandée par {{ $users[$x->requested_by] ?? '?' }} le {{ $x->created_at?->format('d/m/Y') }}@if ($x->decided_by) · décidée par {{ $users[$x->decided_by] ?? '?' }} le {{ $x->decided_at?->format('d/m/Y') }}@endif</p>
+          <p class="mt-1 text-xs text-ink/50">{{ __('Demandée par :name le :date', ['name' => $users[$x->requested_by] ?? '?', 'date' => $x->created_at?->format('d/m/Y')]) }}@if ($x->decided_by) · {{ __('décidée par :name le :date', ['name' => $users[$x->decided_by] ?? '?', 'date' => $x->decided_at?->format('d/m/Y')]) }}@endif</p>
           @if ($x->decision_note)<p class="mt-1 whitespace-pre-line text-xs text-ink/60">{{ $x->decision_note }}</p>@endif
           @if ($canDecide && $x->status === 'requested')
             <div class="mt-3 grid gap-2 sm:grid-cols-2">

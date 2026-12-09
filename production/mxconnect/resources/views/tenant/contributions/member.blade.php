@@ -22,7 +22,7 @@
   <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
     <x-tenant.kpi label="{{ __('Appelé à ce jour') }}" :value="$c->format($summary['due_to_date'])" icon="file" tone="brand" hint="{{ __('échéances déjà arrivées') }}" />
     <x-tenant.kpi label="{{ __('Total encaissé') }}" :value="$c->format($summary['paid'])" icon="coins" tone="leaf" hint="{{ __('tous encaissements') }}" />
-    <x-tenant.kpi label="{{ __('En retard') }}" :value="$c->format($summary['arrears'])" icon="alert" tone="amber" :hint="$summary['arrears'] ? 'droits suspendus jusqu’au paiement' : 'à jour'" />
+    <x-tenant.kpi label="{{ __('En retard') }}" :value="$c->format($summary['arrears'])" icon="alert" tone="amber" :hint="$summary['arrears'] ? __('droits suspendus jusqu’au paiement') : __('à jour')" />
     <x-tenant.kpi label="{{ __('À venir') }}" :value="$c->format($summary['upcoming'])" icon="history" tone="violet" hint="{{ __('échéances futures') }}" />
   </div>
 

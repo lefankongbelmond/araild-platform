@@ -167,3 +167,40 @@ it('n’écrit en dur aucun message affiché dans les contrôleurs et les servic
     }
     expect($found)->toBe([]);
 });
+
+it('n’affiche dans les vues aucun texte français écrit en dur dans {{ … }}', function () {
+    // Une chaîne française dans un écho Blade doit passer par __() (ou trans_choice).
+    // Exception voulue : le libellé STOCKÉ proposé à la clôture (écriture comptable).
+    $allowed = ['Affectation du résultat ', ' (décision de l’AG)'];
+    $lit = '/\'((?:[^\'\\\\]|\\\\.)*)\'/';
+    $frWord = '/[éèàêùçôîû’]|\b(le|la|les|des|du|de|une|un|et|ou|par|pour|au|aux|en|sur|dans|avec|sans|aucun|aucune|jours?|mois|montant|total|adhérents?)\b/iu';
+    $found = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $f) {
+        if (! str_ends_with($f->getFilename(), '.blade.php') || $f->getFilename() === 'install.blade.php') {
+            continue;
+        }
+        $src = file_get_contents($f->getPathname());
+        preg_match_all('/\{\{(?!--)(.*?)\}\}|\{!!(.*?)!!\}/s', $src, $segs, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        foreach ($segs as $seg) {
+            [$code, $at] = ($seg[2][1] ?? -1) >= 0 ? $seg[2] : $seg[1];
+            preg_match_all($lit, $code, $ls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($ls as $l) {
+                [$s, $pos] = $l[1];
+                if (in_array($s, $allowed, true) || ! preg_match('/[a-zéèàêùçôîû]{2,}/iu', $s) || ! preg_match($frWord, $s)
+                    || preg_match('/^[\w.\-\/:{}%]+$/u', $s)
+                    || preg_match('/(class|style)=|<[a-z\/]|https?:|\bd\/m\/Y|^[a-z_]+\.[a-z_.]+$/', $s)) {
+                    continue;
+                }
+                $pre = substr($code, 0, $pos - 1);
+                if (preg_match('/(__|trans_choice|trans|@lang|Msg::of)\(\s*$/', $pre)
+                    || preg_match('/[\w\]\)]\[\s*$/', $pre)
+                    || preg_match('/\b(route|old|config|request|asset|url|session|is|routeIs|hasRole|hasAnyRole|can|format|translatedFormat|has|get)\(\s*$/', $pre)) {
+                    continue;
+                }
+                $found[] = str_replace(resource_path('views') . '/', '', $f->getPathname()) . ':'
+                    . (substr_count(substr($src, 0, $at + $pos), "\n") + 1) . ' ' . mb_substr($s, 0, 60);
+            }
+        }
+    }
+    expect($found)->toBe([]);
+});

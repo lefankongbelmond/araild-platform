@@ -20,7 +20,7 @@
             <td class="px-4 py-3 font-mono">{{ $m->reference }}</td>
             <td class="px-4 py-3">{{ $m->source?->name }} → <b>{{ $m->target?->name }}</b></td>
             <td class="px-4 py-3">{{ $m->effective_date->format('d/m/Y') }}</td>
-            <td class="px-4 py-3 tabular-nums">@if ($m->status === 'applied'){{ count($m->result['migrated'] ?? []) }} changé(s) · {{ count($m->result['skipped'] ?? []) }} écarté(s)@else{{ count($m->member_ids ?? []) }} choisi(s)@endif</td>
+            <td class="px-4 py-3 tabular-nums">@if ($m->status === 'applied'){{ __(':count changé(s)', ['count' => count($m->result['migrated'] ?? [])]) }} · {{ __(':count écarté(s)', ['count' => count($m->result['skipped'] ?? [])]) }}@else{{ __(':count choisi(s)', ['count' => count($m->member_ids ?? [])]) }}@endif</td>
             <td class="px-4 py-3 text-xs"><b class="{{ in_array($m->status, ['approved', 'applied'], true) ? 'text-pine' : (in_array($m->status, ['rejected', 'cancelled'], true) ? 'text-clay' : 'text-ink/70') }}">{{ __($S[$m->status] ?? $m->status) }}</b></td>
             <td class="px-4 py-3 text-right"><a href="{{ route('formula-migrations.show', $m) }}" class="font-semibold text-pine hover:underline">{{ __('Ouvrir') }}</a></td>
           </tr>

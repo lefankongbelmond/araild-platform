@@ -11,7 +11,7 @@
     <x-slot:title>{{ $g->name }}</x-slot:title>
     <x-slot:subtitle>
       {{ __(\App\Support\CatalogLabels::STATUSES[$g->catalog_status ?? 'active'] ?? $g->catalog_status) }}
-      · version en cours V{{ $v->version_no }} depuis le {{ $v->valid_from?->format('d/m/Y') }}@if ($v->locked) (déjà utilisée : toute modification ouvre une nouvelle version)@endif
+      · {{ __('version en cours V:no depuis le :date', ['no' => $v->version_no, 'date' => $v->valid_from?->format('d/m/Y')]) }}@if ($v->locked) {{ __('(déjà utilisée : toute modification ouvre une nouvelle version)') }}@endif
       · cotisation {{ $currency->format($v->base_contribution_minor) }} / {{ \App\Support\CatalogLabels::periodicity($v) }}
     </x-slot:subtitle>
     <x-slot:actions>
@@ -45,7 +45,7 @@
                     <td class="py-2 pr-3"><b>{{ $r->label }}</b><div class="text-xs text-ink/50">{{ $r->category?->label ?? __('Toutes les prestations') }}</div>@unless ($r->active)<span class="text-xs text-clay">{{ __('inactive') }}</span>@endunless</td>
                     <td class="py-2 pr-3">{{ $bc[$r->beneficiary_category] ?? $r->beneficiary_category }}</td>
                     <td class="py-2 pr-3"><b>{{ $pct($r->coverage_rate) }}</b>@if ($r->copay_rate !== null)<div class="text-xs text-ink/50">{{ __('TM :copay_rate', ['copay_rate' => $pct($r->copay_rate)]) }}</div>@endif</td>
-                    <td class="py-2 pr-3 text-xs text-ink/60">{{ $r->emergency_exempt ? __('Urgence sans carence') : __('Carence même en urgence') }}@if ($r->accident_waiting_days !== null) · accident : {{ $r->accident_waiting_days }} j @endif @if ($r->tariff_cap) · tarif conventionnel @endif @if ($r->requires_authorization) · <b class="text-amber-700">{{ __('accord préalable') }}</b> ({{ $r->authorization_review === 'medical' ? __('médical') : __('administratif') }}@if ($r->authorization_above_minor !== null), au-delà de {{ $currency->format($r->authorization_above_minor) }}@endif) @endif</td>
+                    <td class="py-2 pr-3 text-xs text-ink/60">{{ $r->emergency_exempt ? __('Urgence sans carence') : __('Carence même en urgence') }}@if ($r->accident_waiting_days !== null) · {{ __('accident : :days j', ['days' => $r->accident_waiting_days]) }} @endif @if ($r->tariff_cap) · {{ __('tarif conventionnel') }} @endif @if ($r->requires_authorization) · <b class="text-amber-700">{{ __('accord préalable') }}</b> ({{ $r->authorization_review === 'medical' ? __('médical') : __('administratif') }}@if ($r->authorization_above_minor !== null), {{ __('au-delà de :amount', ['amount' => $currency->format($r->authorization_above_minor)]) }}@endif) @endif</td>
                     <td class="py-2 text-right">
                       @if ($canEdit)
                         <details class="text-left"><summary class="cursor-pointer text-xs font-semibold text-pine">{{ __('Modifier') }}</summary>
@@ -91,9 +91,9 @@
               <li class="flex flex-wrap items-start justify-between gap-2 py-2">
                 <div class="min-w-0"><b>{{ $l->label ?: __('Plafond') }}</b>@unless ($l->active) <span class="text-xs text-clay">{{ __('inactif') }}</span>@endunless
                   <div class="text-xs text-ink/60">
-                    @if ($l->amount_minor !== null){{ $currency->format($l->amount_minor) }}@endif @if ($l->amount_minor !== null && $l->max_count) et @endif @if ($l->max_count){{ $l->max_count }} acte(s)@endif
+                    @if ($l->amount_minor !== null){{ $currency->format($l->amount_minor) }}@endif @if ($l->amount_minor !== null && $l->max_count) {{ __('et') }} @endif @if ($l->max_count){{ __(':count acte(s)', ['count' => $l->max_count]) }}@endif
                     {{ __(\App\Models\Tenant\CoverageLimit::SCOPES[$l->scope] ?? $l->scope) }}, {{ __(\App\Models\Tenant\CoverageLimit::HOLDERS[$l->holder] ?? $l->holder) }}
-                    · {{ $l->rule_keys ? (count($l->rule_keys) > 1 ? 'partagé : ' : '') . collect($l->rule_keys)->map(fn ($k) => $ruleNames[$k] ?? '?')->implode(', ') : __('toutes les garanties') }}
+                    · {{ $l->rule_keys ? (count($l->rule_keys) > 1 ? __('partagé :') . ' ' : '') . collect($l->rule_keys)->map(fn ($k) => $ruleNames[$k] ?? '?')->implode(', ') : __('toutes les garanties') }}
                   </div>
                 </div>
                 @if ($canEdit)
@@ -201,7 +201,7 @@
               <div class="flex justify-between gap-2"><dt>{{ __('Non couvert (hors tarif, au-delà du plafond, refus)') }}</dt><dd class="tabular-nums">{{ $currency->format($sim['non_covered']) }}</dd></div>
               <div class="flex justify-between gap-2"><dt>{{ __('À payer par le patient') }}</dt><dd class="font-semibold tabular-nums">{{ $currency->format($sim['patient']) }}</dd></div>
               @foreach ($sim['limits'] as $lv)
-                <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $lv['label'] }} ({{ $lv['scope'] }})</dt><dd class="tabular-nums">@if ($lv['remaining_before'] !== null){{ $currency->format($lv['remaining_before']) }} → {{ $currency->format($lv['remaining_after']) }}@endif @if ($lv['remaining_count'] !== null) · {{ $lv['remaining_count'] }} acte(s) restant(s)@endif</dd></div>
+                <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $lv['label'] }} ({{ $lv['scope'] }})</dt><dd class="tabular-nums">@if ($lv['remaining_before'] !== null){{ $currency->format($lv['remaining_before']) }} → {{ $currency->format($lv['remaining_after']) }}@endif @if ($lv['remaining_count'] !== null) · {{ __(':count acte(s) restant(s)', ['count' => $lv['remaining_count']]) }}@endif</dd></div>
               @endforeach
             </dl>
           </div>
@@ -262,7 +262,7 @@
         <h2 class="font-semibold">{{ __('Versions') }}</h2>
         <ul class="mt-2 space-y-2.5 text-sm">
           @foreach ($versions as $ver)
-            <li><b>{{ __('V:version_no', ['version_no' => $ver->version_no]) }}</b> <span class="text-xs text-ink/55">{{ $ver->valid_from?->format('d/m/Y') }} → {{ $ver->valid_to?->format('d/m/Y') ?? '…' }} · {{ $ver->rules_count }} garantie(s)@if ($ver->locked) · utilisée @endif</span>
+            <li><b>{{ __('V:version_no', ['version_no' => $ver->version_no]) }}</b> <span class="text-xs text-ink/55">{{ $ver->valid_from?->format('d/m/Y') }} → {{ $ver->valid_to?->format('d/m/Y') ?? '…' }} · {{ __(':count garantie(s)', ['count' => $ver->rules_count]) }}@if ($ver->locked) · {{ __('utilisée') }} @endif</span>
               @if ($ver->change_note)<div class="text-xs text-ink/60">{{ $ver->change_note }}</div>@endif</li>
           @endforeach
         </ul>

@@ -33,10 +33,10 @@
   @if ($tab === 'a-propos')
     <section class="mx-card mx-card__pad mx-stack">
       <h2 class="mx-card__title">{{ __('À propos') }}</h2>
-      <p>{!! nl2br(e($group->description ?: 'Pas encore de description.')) !!}</p>
+      <p>{!! nl2br(e($group->description ?: __('Pas encore de description.'))) !!}</p>
       @if ($group->topic && isset(\App\Models\Social\Post::ACTIVITY_CATEGORIES[$group->topic]))<p class="mx-small">{{ __('Thème : :name', ['name' => __(\App\Models\Social\Post::ACTIVITY_CATEGORIES[$group->topic])]) }}</p>@endif
       <h3 style="font-size:15px">{{ __('Règles du groupe') }}</h3>
-      <p class="mx-small">{!! nl2br(e($group->rules ?: 'Respect, bienveillance, aucune information médicale personnelle, pas de publicité.')) !!}</p>
+      <p class="mx-small">{!! nl2br(e($group->rules ?: __('Respect, bienveillance, aucune information médicale personnelle, pas de publicité.'))) !!}</p>
       <p class="mx-xs mx-muted">{{ __('Ce groupe est modéré par :name. Utilisez « Signaler » sur un contenu problématique.', ['name' => $group->mutual->name]) }}</p>
     </section>
   @elseif ($tab === 'membres')

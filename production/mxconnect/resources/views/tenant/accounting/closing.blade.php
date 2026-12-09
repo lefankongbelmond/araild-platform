@@ -46,7 +46,7 @@
           @if (count($fy->history ?? []) > 1)
             <ul class="mt-3 space-y-1 text-xs text-ink/55">
               @foreach ($fy->history as $h)
-                <li>{{ \Illuminate\Support\Carbon::parse($h['at'])->format('d/m/Y H:i') }} — {{ __($h['action'] === 'close' ? 'clôture par :name' : 'réouverture par :name', ['name' => $users[$h['by']] ?? '—']) }}@if (! empty($h['note'])) : {{ $h['note'] }}@endif</li>
+                <li>{{ \Illuminate\Support\Carbon::parse($h['at'])->format('d/m/Y H:i') }} — {{ $h['action'] === 'close' ? __('clôture par :name', ['name' => $users[$h['by']] ?? '—']) : __('réouverture par :name', ['name' => $users[$h['by']] ?? '—']) }}@if (! empty($h['note'])) : {{ $h['note'] }}@endif</li>
               @endforeach
             </ul>
           @endif

@@ -18,7 +18,7 @@
           <div><dt class="text-ink/50">{{ __('mxconnect.subscription.effective_date') }}</dt><dd>{{ $s->effective_date?->format('d/m/Y') }}</dd></div>
           <div><dt class="text-ink/50">{{ __('mxconnect.subscription.observation_end') }}</dt><dd>{{ $s->observation_ends_on?->format('d/m/Y') }}</dd></div>
           @if ($s->ends_on)<div><dt class="text-ink/50">{{ __('Fin (changement de formule)') }}</dt><dd>{{ __(':date : les soins antérieurs restent couverts par cette souscription', ['date' => $s->ends_on->format('d/m/Y')]) }}</dd></div>@endif
-          @if ($s->migrated_from_id)<div><dt class="text-ink/50">{{ __('Remplace') }}</dt><dd><a href="{{ route('subscriptions.show', $s->migrated_from_id) }}" class="text-pine underline">{{ __('la souscription n° :migrated_from_id', ['migrated_from_id' => $s->migrated_from_id]) }}</a>{{ $s->waiting_from ? ' · ancienneté conservée depuis le ' . $s->waiting_from->format('d/m/Y') : '' }}</dd></div>@endif
+          @if ($s->migrated_from_id)<div><dt class="text-ink/50">{{ __('Remplace') }}</dt><dd><a href="{{ route('subscriptions.show', $s->migrated_from_id) }}" class="text-pine underline">{{ __('la souscription n° :migrated_from_id', ['migrated_from_id' => $s->migrated_from_id]) }}</a>{{ $s->waiting_from ? ' · ' . __('ancienneté conservée depuis le :date', ['date' => $s->waiting_from->format('d/m/Y')]) : '' }}</dd></div>@endif
           <div><dt class="text-ink/50">{{ __('mxconnect.subscription.beneficiaries') }}</dt><dd>{{ $s->member->beneficiaryCount() }}</dd></div>
         </dl>
       </div>

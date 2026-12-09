@@ -70,51 +70,51 @@ class AccountingStatementController extends Controller
         $p = $this->period($request);
         $c = $this->currency();
         $m = fn (int $minor) => number_format($minor / (10 ** $c->minor_unit), $c->minor_unit, ',', '');
-        $rows = [[self::STATEMENTS[$etat][1], tenant('name')],
-            [$etat === 'sheet' ? 'Au' : 'Période', $etat === 'sheet' ? $p['to']->format('d/m/Y') : $p['from']->format('d/m/Y') . ' au ' . $p['to']->format('d/m/Y')],
-            ['Devise', $c->code], []];
+        $rows = [[__(self::STATEMENTS[$etat][1]), tenant('name')],
+            [$etat === 'sheet' ? __('Au') : __('Période'), $etat === 'sheet' ? $p['to']->format('d/m/Y') : __(':from au :to', ['from' => $p['from']->format('d/m/Y'), 'to' => $p['to']->format('d/m/Y')])],
+            [__('Devise'), $c->code], []];
 
         if ($etat === 'balance') {
             $b = $this->statements->balance($p['from'], $p['to']);
-            $rows[] = ['Compte', 'Intitulé', 'Ouverture débit', 'Ouverture crédit', 'Mouvements débit', 'Mouvements crédit', 'Solde débiteur', 'Solde créditeur'];
-            foreach ([...$b['rows'], ['number' => 'TOTAL', 'label' => ''] + $b['totals']] as $r) {
+            $rows[] = [__('Compte'), __('Intitulé'), __('Ouverture débit'), __('Ouverture crédit'), __('Mouvements débit'), __('Mouvements crédit'), __('Solde débiteur'), __('Solde créditeur')];
+            foreach ([...$b['rows'], ['number' => __('TOTAL'), 'label' => ''] + $b['totals']] as $r) {
                 $rows[] = [$r['number'], $r['label'], $m($r['open_d']), $m($r['open_c']), $m($r['mov_d']), $m($r['mov_c']), $m($r['close_d']), $m($r['close_c'])];
             }
         } elseif ($etat === 'ledger') {
             $accounts = $request->get('compte') === 'tous' || ! $request->filled('compte')
                 ? $this->statements->accountsWithEntries()
                 : array_filter([Account::where('number', (string) $request->get('compte'))->first()]);
-            $rows[] = ['Compte', 'Date', 'Pièce', 'Libellé', 'Contrepartie', 'Débit', 'Crédit', 'Solde'];
+            $rows[] = [__('Compte'), __('Date'), __('Pièce'), __('Libellé'), __('Contrepartie'), __('Débit'), __('Crédit'), __('Solde')];
             foreach ($accounts as $a) {
                 $l = $this->statements->ledger($a, $p['from'], $p['to']);
-                $rows[] = [$a->number . ' ' . $a->label, '', '', 'Solde d’ouverture', '', '', '', $m($l['opening'])];
+                $rows[] = [$a->number . ' ' . $a->label, '', '', __('Solde d’ouverture'), '', '', '', $m($l['opening'])];
                 foreach ($l['rows'] as $r) {
                     $rows[] = [$a->number, $r['date']?->format('d/m/Y'), $r['piece'], $r['label'], $r['contra'], $m($r['debit']), $m($r['credit']), $m($r['balance'])];
                 }
-                $rows[] = [$a->number, '', '', 'Total et solde de clôture', '', $m($l['debit']), $m($l['credit']), $m($l['closing'])];
+                $rows[] = [$a->number, '', '', __('Total et solde de clôture'), '', $m($l['debit']), $m($l['credit']), $m($l['closing'])];
             }
         } elseif ($etat === 'income') {
             $i = $this->statements->income($p['from'], $p['to']);
-            $rows[] = ['Compte', 'Intitulé', 'Montant'];
-            $rows[] = ['', 'CHARGES (classe 6)', ''];
+            $rows[] = [__('Compte'), __('Intitulé'), __('Montant')];
+            $rows[] = ['', __('CHARGES (classe 6)'), ''];
             foreach ($i['charges'] as $r) { $rows[] = [$r['number'], $r['label'], $m($r['amount'])]; }
-            $rows[] = ['', 'Total des charges', $m($i['total_charges'])];
-            $rows[] = ['', 'PRODUITS (classe 7)', ''];
+            $rows[] = ['', __('Total des charges'), $m($i['total_charges'])];
+            $rows[] = ['', __('PRODUITS (classe 7)'), ''];
             foreach ($i['produits'] as $r) { $rows[] = [$r['number'], $r['label'], $m($r['amount'])]; }
-            $rows[] = ['', 'Total des produits', $m($i['total_produits'])];
-            $rows[] = ['', 'Résultat des activités ordinaires', $m($i['resultat_ordinaire'])];
+            $rows[] = ['', __('Total des produits'), $m($i['total_produits'])];
+            $rows[] = ['', __('Résultat des activités ordinaires'), $m($i['resultat_ordinaire'])];
             foreach ([...$i['hao_produits'], ...array_map(fn ($r) => ['amount' => -$r['amount']] + $r, $i['hao_charges'])] as $r) { $rows[] = [$r['number'], $r['label'] . ' (HAO)', $m($r['amount'])]; }
-            $rows[] = ['', 'Résultat hors activités ordinaires', $m($i['resultat_hao'])];
-            $rows[] = ['', $i['resultat'] >= 0 ? 'RÉSULTAT NET (excédent)' : 'RÉSULTAT NET (déficit)', $m($i['resultat'])];
+            $rows[] = ['', __('Résultat hors activités ordinaires'), $m($i['resultat_hao'])];
+            $rows[] = ['', $i['resultat'] >= 0 ? __('RÉSULTAT NET (excédent)') : __('RÉSULTAT NET (déficit)'), $m($i['resultat'])];
         } else {
             $s = $this->statements->balanceSheet($p['to']);
-            $rows[] = ['Rubrique', 'Compte', 'Intitulé', 'Montant'];
+            $rows[] = [__('Rubrique'), __('Compte'), __('Intitulé'), __('Montant')];
             foreach (['actif' => self::SHEET_GROUPS['actif'], 'passif' => self::SHEET_GROUPS['passif']] as $side => $groups) {
-                $rows[] = [strtoupper($side), '', '', ''];
+                $rows[] = [$side === 'actif' ? __('ACTIF') : __('PASSIF'), '', '', ''];
                 foreach ($groups as $k => $label) {
-                    foreach ($s[$side][$k] as $r) { $rows[] = [$label, $r['number'], $r['label'], $m($r['amount'])]; }
+                    foreach ($s[$side][$k] as $r) { $rows[] = [__($label), $r['number'], $r['label'], $m($r['amount'])]; }
                 }
-                $rows[] = ['Total ' . $side, '', '', $m($s['total_' . $side])];
+                $rows[] = [$side === 'actif' ? __('Total actif') : __('Total passif'), '', '', $m($s['total_' . $side])];
             }
         }
 

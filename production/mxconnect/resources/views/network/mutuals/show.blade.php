@@ -104,7 +104,7 @@
           <h2 class="text-lg font-bold text-navy">{{ __('Mutuelle de test') }}</h2>
           <p class="mt-1 text-sm text-ink/60">@if ($isTest)<b>{{ __('Cette mutuelle est la MUTUELLE TEST.') }}</b> {{ __('Ses données servent aux essais (formules d’exemple autorisées).') }}@else {{ __('Une mutuelle de test sert aux essais : formules d’exemple autorisées, données signalées « test ». Ne marquez jamais une mutuelle qui a de vrais adhérents.') }}@endif</p>
           <input type="hidden" name="is_test" value="{{ $isTest ? 0 : 1 }}">
-          <label class="mt-3 block text-sm font-medium">{{ __('Motif *') }}<input name="note" required minlength="5" maxlength="300" class="{{ $f }}" placeholder="{{ $isTest ? 'Ex. fin des essais' : 'Ex. mutuelle d’essai de la plateforme' }}"></label>
+          <label class="mt-3 block text-sm font-medium">{{ __('Motif *') }}<input name="note" required minlength="5" maxlength="300" class="{{ $f }}" placeholder="{{ $isTest ? __('Ex. fin des essais') : __('Ex. mutuelle d’essai de la plateforme') }}"></label>
           <button class="mt-3 h-11 w-full rounded-xl {{ $isTest ? 'bg-clay' : 'bg-navy' }} px-4 text-sm font-bold text-white" onclick="return window.confirm({{ \Illuminate\Support\Js::from($isTest ? __('Retirer le marquage « test » ?') : __('Marquer cette mutuelle comme MUTUELLE TEST ?')) }})">{{ $isTest ? __('Retirer le marquage « test »') : __('Marquer comme mutuelle de test') }}</button>
         </form>
 

@@ -90,7 +90,7 @@
 
     <aside class="space-y-4">
       <section class="rounded-lg border border-ink/10 bg-white p-5 text-sm">
-        <div class="text-xs font-semibold uppercase tracking-wide text-ink/50">{{ match (true) { $inv->status === 'paid' => 'Montant payé', $inv->status === 'rejected' => 'Montant', $inv->status === 'captured' && $lines->isNotEmpty() => 'Montant demandé', default => 'Montant à payer' } }}</div>
+        <div class="text-xs font-semibold uppercase tracking-wide text-ink/50">{{ match (true) { $inv->status === 'paid' => __('Montant payé'), $inv->status === 'rejected' => __('Montant'), $inv->status === 'captured' && $lines->isNotEmpty() => __('Montant demandé'), default => __('Montant à payer') } }}</div>
         <div class="mt-1 text-2xl font-semibold tabular-nums">{{ $currency->format($inv->amount_minor) }}</div>
         <div class="mt-1 text-xs text-ink/55">{{ $S[$inv->status] ?? $inv->status }}</div>
         @if ($inv->checked_at)<div class="mt-2 text-xs text-ink/55">{{ __('Contrôlée le :date', ['date' => $inv->checked_at->format('d/m/Y')]) }}@if ($inv->checked_by) {{ __('par :name', ['name' => $staff[$inv->checked_by] ?? '']) }}@endif</div>@endif

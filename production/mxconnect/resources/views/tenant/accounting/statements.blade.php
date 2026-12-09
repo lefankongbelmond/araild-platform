@@ -3,7 +3,7 @@
   $money = fn ($m) => $c->format((int) $m);
   $f = 'rounded-md border border-ink/15 bg-white px-3 py-2 text-sm';
   $tabs = \App\Http\Controllers\Tenant\AccountingStatementController::STATEMENTS;
-  $title = $tabs[$etat][1];
+  $title = __($tabs[$etat][1]);
   $periodQuery = array_filter(['exercice' => $year, 'du' => request('du'), 'au' => request('au')]);
   $th = 'px-3 py-2 font-medium';
   $td = 'px-3 py-2';
@@ -23,7 +23,7 @@
   <nav class="print:hidden mt-5 flex flex-wrap gap-2" aria-label="{{ __('États comptables') }}">
     @foreach ($tabs as $k => [$route, $label])
       <a href="{{ route($route, $periodQuery) }}" @if ($k === $etat) aria-current="page" @endif
-         class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $k === $etat ? 'border-pine bg-pine text-white' : 'border-ink/15 bg-white text-ink/70 hover:bg-mist' }}">{{ $label }}</a>
+         class="rounded-full border px-4 py-1.5 text-sm font-medium {{ $k === $etat ? 'border-pine bg-pine text-white' : 'border-ink/15 bg-white text-ink/70 hover:bg-mist' }}">{{ __($label) }}</a>
     @endforeach
   </nav>
 
@@ -138,13 +138,13 @@
       $res = $income['resultat'];
     @endphp
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
-      {!! $block('Charges (classe 6)', $income['charges'], 'Total des charges', $income['total_charges']) !!}
-      {!! $block('Produits (classe 7)', $income['produits'], 'Total des produits', $income['total_produits']) !!}
+      {!! $block(__('Charges (classe 6)'), $income['charges'], __('Total des charges'), $income['total_charges']) !!}
+      {!! $block(__('Produits (classe 7)'), $income['produits'], __('Total des produits'), $income['total_produits']) !!}
     </div>
     @if (count($income['hao_charges']) || count($income['hao_produits']))
       <div class="mt-6 grid gap-6 lg:grid-cols-2">
-        {!! $block('Charges hors activités ordinaires (classe 8)', $income['hao_charges'], 'Total', array_sum(array_column($income['hao_charges'], 'amount'))) !!}
-        {!! $block('Produits hors activités ordinaires (classe 8)', $income['hao_produits'], 'Total', array_sum(array_column($income['hao_produits'], 'amount'))) !!}
+        {!! $block(__('Charges hors activités ordinaires (classe 8)'), $income['hao_charges'], __('Total'), array_sum(array_column($income['hao_charges'], 'amount'))) !!}
+        {!! $block(__('Produits hors activités ordinaires (classe 8)'), $income['hao_produits'], __('Total'), array_sum(array_column($income['hao_produits'], 'amount'))) !!}
       </div>
     @endif
     <section class="mt-6 rounded-lg border border-ink/10 bg-white p-5">
@@ -163,7 +163,7 @@
           foreach ($groups[$key] as $g => $label) {
               $rows = $sheet[$key][$g];
               if (! count($rows)) { continue; }
-              $h .= '<tr><td colspan="3" class="pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-ink/50">' . e($label) . '</td></tr>';
+              $h .= '<tr><td colspan="3" class="pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-ink/50">' . e(__($label)) . '</td></tr>';
               foreach ($rows as $r) {
                   $h .= '<tr class="border-t border-ink/5"><td class="py-2 pr-3 font-mono">' . e($r['number']) . '</td><td class="py-2' . (! empty($r['computed']) ? ' text-ink/60" style="font-style:italic' : '') . '">' . e($r['label']) . '</td><td class="py-2 text-right tabular-nums whitespace-nowrap">' . e($money($r['amount'])) . '</td></tr>';
               }
@@ -177,8 +177,8 @@
       };
     @endphp
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
-      {!! $side('actif', 'Actif') !!}
-      {!! $side('passif', 'Passif') !!}
+      {!! $side('actif', __('Actif')) !!}
+      {!! $side('passif', __('Passif')) !!}
     </div>
     <p class="mt-3 text-sm {{ $sheet['balanced'] ? 'text-pine' : 'text-clay' }}">{{ $sheet['balanced'] ? __('✓ Bilan équilibré : total de l’actif = total du passif.') : __('⚠ Bilan déséquilibré : signalez-le à l’administrateur de la plateforme.') }}</p>
     <p class="mt-1 text-xs text-ink/50">{{ __('Bilan simplifié. Le résultat de l’exercice et le report à nouveau sont calculés depuis les comptes de gestion (aucune écriture de clôture n’est passée par MX-CONNECT). Un compte de tiers ou de trésorerie figure à l’actif ou au passif selon le sens de son solde.') }}</p>

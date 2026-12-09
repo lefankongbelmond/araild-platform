@@ -35,7 +35,7 @@
         @elseif ($pg)
           <p class="mt-3 text-ink/80">{{ __('Page :') }} <a class="text-pine hover:underline" href="{{ $central }}/mutuelles/{{ $pg->slug }}" target="_blank" rel="noopener">{{ $pg->name }} ↗</a> {{ $pg->profile?->owner_account_id ? __('(créée par un membre)') : __('(organisation du réseau)') }} @if($pg->status === 'suspended')<b class="text-clay">{{ __('(suspendue)') }}</b>@endif</p>
         @else
-        <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ $target ? \Illuminate\Support\Str::limit($target->body, 600) : '(contenu supprimé)' }}</blockquote>
+        <blockquote class="mt-3 border-l-4 border-ink/10 pl-3 whitespace-pre-line text-ink/80">{{ $target ? \Illuminate\Support\Str::limit($target->body, 600) : __('(contenu supprimé)') }}</blockquote>
         @endif
         @if ($r->details)<p class="mt-2 text-xs text-ink/60">{{ __('Précisions : :details', ['details' => $r->details]) }}</p>@endif
         <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">

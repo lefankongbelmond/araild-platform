@@ -739,15 +739,15 @@ class ProviderPortalController extends Controller
 
         $out = fopen('php://temp', 'w+');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Facture', 'Votre réf.', 'Envoyée le', 'État de la facture', 'Prestation n°', 'Date des soins', 'Bénéficiaire', 'Code adhérent',
-            'Montant', 'Devise', 'État de la ligne', 'Motif', 'Payée le', 'Réf. du paiement'], ';');
+        fputcsv($out, [__('Facture'), __('Votre réf.'), __('Envoyée le'), __('État de la facture'), __('Prestation n°'), __('Date des soins'), __('Bénéficiaire'), __('Code adhérent'),
+            __('Montant'), __('Devise'), __('État de la ligne'), __('Motif'), __('Payée le'), __('Réf. du paiement')], ';');
         foreach ($lines as $l) {
             $i = $l->invoice;
             $claim = $l->prestation?->careClaim;
             $who = $claim?->dependent ? trim($claim->dependent->last_name . ' ' . $claim->dependent->first_name) : trim(($claim?->member?->last_name ?? '') . ' ' . ($claim?->member?->first_name ?? ''));
-            fputcsv($out, [$i?->label(), $i?->provider_reference, $i?->created_at?->format('d/m/Y'), ProviderInvoice::STATUSES[$i?->status] ?? $i?->status,
+            fputcsv($out, [$i?->label(), $i?->provider_reference, $i?->created_at?->format('d/m/Y'), __(ProviderInvoice::STATUSES[$i?->status] ?? $i?->status),
                 $l->prestation_id, $l->care_date?->format('d/m/Y'), $who, $claim?->member?->member_code, $amount($l->amount_minor), $cur->code,
-                \App\Models\Tenant\ProviderInvoiceLine::STATUSES[$l->status] ?? $l->status, $l->decision_note, $i?->paid_on?->format('d/m/Y'), $i?->payment_reference], ';');
+                __(\App\Models\Tenant\ProviderInvoiceLine::STATUSES[$l->status] ?? $l->status), $l->decision_note, $i?->paid_on?->format('d/m/Y'), $i?->payment_reference], ';');
         }
         rewind($out);
 
