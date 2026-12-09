@@ -178,7 +178,7 @@
               <div class="mt-4 rounded-md bg-mist p-4" id="estimation">
                 <p class="text-xs font-semibold uppercase tracking-wide text-ink/55">{{ __('Estimation — :label', ['label' => $estimate['act']?->label]) }}</p>
                 @if (! empty($estimate['engine']))
-                  <p class="mt-2 font-bold {{ $estimate['ok'] ? 'text-pine' : 'text-clay' }}">{{ $estimate['label'] }}</p>
+                  <p class="mt-2 font-bold {{ $estimate['ok'] ? 'text-pine' : 'text-clay' }}">{{ __($estimate['label']) }}</p>
                   @if ($estimate['guarantee_label'])<p class="text-xs text-ink/60">{{ __('Garantie appliquée : :guarantee_label', ['guarantee_label' => $estimate['guarantee_label']]) }}</p>@endif
                   @if (! $estimate['ok'])
                     <ul class="mt-1 list-disc pl-5 text-xs text-ink/70">@foreach ($estimate['reasons'] as $r)<li>{{ __('mxconnect.rights.'.$r) }}</li>@endforeach</ul>
@@ -198,7 +198,7 @@
                   <div class="flex justify-between gap-2 text-xs {{ $estimate['non_covered'] > 0 ? 'text-clay' : 'text-ink/60' }}"><dt>{{ $estimate['excluded'] ? __('dont non couvert (acte exclu)') : __('dont non couvert (au-delà du plafond)') }}</dt><dd class="tabular-nums">{{ $fmt($estimate['non_covered']) }}</dd></div>
                   @if (! empty($estimate['engine']) && $estimate['limits'])
                     @foreach ($estimate['limits'] as $l)
-                      <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $l['label'] }} ({{ $l['scope'] }}, {{ $l['holder'] }})</dt><dd class="tabular-nums">@if ($l['remaining_before'] !== null){{ $fmt($l['remaining_before']) }} → {{ $fmt($l['remaining_after']) }}@endif @if ($l['remaining_count'] !== null) · {{ __(':count acte(s) restant(s)', ['count' => $l['remaining_count']]) }}@endif</dd></div>
+                      <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $l['label'] }} ({{ __($l['scope']) }}, {{ __($l['holder']) }})</dt><dd class="tabular-nums">@if ($l['remaining_before'] !== null){{ $fmt($l['remaining_before']) }} → {{ $fmt($l['remaining_after']) }}@endif @if ($l['remaining_count'] !== null) · {{ __(':count acte(s) restant(s)', ['count' => $l['remaining_count']]) }}@endif</dd></div>
                     @endforeach
                   @elseif ($estimate['remaining_before'] !== null)
                     <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ __('Plafond restant avant ces soins') }} @if($estimate['remaining_after'] !== null) → {{ __('après') }} @endif</dt><dd class="tabular-nums">{{ $fmt($estimate['remaining_before']) }}@if($estimate['remaining_after'] !== null) → {{ $fmt($estimate['remaining_after']) }}@endif</dd></div>

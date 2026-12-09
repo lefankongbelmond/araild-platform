@@ -27,7 +27,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="font-semibold">{{ __('Lignes de la facture') }}</h2>
           @if ($decide && $pending->count() > 1)
-            <form method="POST" action="{{ route('invoices.lines.decide', $inv->id) }}" onsubmit="return window.confirm('Accepter les {{ $pending->count() }} lignes en attente ?')">@csrf
+            <form method="POST" action="{{ route('invoices.lines.decide', $inv->id) }}" onsubmit="return window.confirm({{ Js::from(__('Accepter les :count lignes en attente ?', ['count' => $pending->count()])) }})">@csrf
               <input type="hidden" name="decision" value="accept_all"><button class="rounded-md border border-pine px-3 py-1.5 text-sm font-medium text-pine">{{ __('Accepter les :count lignes en attente', ['count' => $pending->count()]) }}</button></form>
           @endif
         </div>

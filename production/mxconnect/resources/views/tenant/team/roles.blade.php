@@ -1,6 +1,8 @@
 @php
   $L = \App\Support\TenantNav::ROLE_LABELS; $D = \App\Support\TenantNav::ROLE_DESCRIPTIONS;
-  $short = ['mutual_admin' => 'Admin', 'enrollment_agent' => 'Agent', 'controller_validator' => 'Contrôleur', 'benefits_manager' => 'Prestations', 'treasurer_accountant' => 'Trésorier', 'community_manager' => 'Com.', 'auditor' => 'Auditeur', 'provider' => 'Prestataire'];
+  // Abréviations des colonnes : un rôle déclaré dans TenantNav::ROLE_LABELS sans abréviation garde son nom complet.
+  $short = ['mutual_admin' => __('Admin'), 'enrollment_agent' => __('Agent'), 'contribution_manager' => __('Cotisations'), 'controller_validator' => __('Contrôleur'), 'benefits_manager' => __('Prestations'), 'medical_advisor' => __('Méd.-conseil'), 'treasurer_accountant' => __('Trésorier'), 'community_manager' => __('Com.'), 'auditor' => __('Auditeur'), 'provider' => __('Prestataire')];
+  foreach (array_keys($L) as $r) { $short[$r] ??= __($L[$r]); }
   $order = array_keys($short);
   $pairs = collect(config('mxconnect.incompatible_role_pairs', []))->map(fn ($p) => ($L[$p[0]] ?? $p[0]) . ' ≠ ' . ($L[$p[1]] ?? $p[1]))->implode(' ; ');
 @endphp
@@ -10,7 +12,7 @@
   <p class="mt-1 max-w-3xl text-sm text-ink/60">{{ __('Ce tableau est lu directement dans la matrice des droits appliquée par le logiciel à') }} <b>{{ __('chaque adresse') }}</b> {{ __('de l’espace de gestion : une rubrique fermée à un rôle est refusée même si l’on tape son adresse.') }}</p>
 
   <div class="mt-6 overflow-x-auto rounded-lg border border-ink/10 bg-white">
-    <table class="w-full text-sm" style="min-width:760px">
+    <table class="w-full text-sm" style="min-width:920px">
       <thead class="bg-mist text-left text-ink/60"><tr>
         <th class="px-4 py-2 font-medium">{{ __('Rubrique et action') }}</th>
         @foreach ($order as $r)<th class="px-2 py-2 text-center font-medium" title="{{ __($L[$r] ?? $r) }}">{{ $short[$r] }}</th>@endforeach
@@ -35,11 +37,11 @@
     @foreach ($order as $code)
       <section class="rounded-lg border border-ink/10 bg-white p-5 text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-semibold">{{ __($L[$code] ?? $code) }}</h2><span class="text-xs text-ink/50">{{ __(':count personne(s) active(s)', ['count' => $counts[$code] ?? 0]) }}</span></div>
-        <p class="mt-1 text-xs text-ink/55">{{ __($D[$code] ?? '') }}@if (in_array($code, config('mxconnect.mfa_required_roles', []), true)) · double authentification obligatoire @endif</p>
+        <p class="mt-1 text-xs text-ink/55">{{ __($D[$code] ?? '') }}@if (in_array($code, config('mxconnect.mfa_required_roles', []), true)) · {{ __('double authentification obligatoire') }} @endif</p>
         <ul class="mt-3 space-y-1">
           @foreach ($groups as $g => $items)
             @php $ok = collect($items)->filter(fn ($v, $r) => \App\Support\TenantNav::allows($r, $code) && Route::has($r)); @endphp
-            @if ($ok->isNotEmpty())<li><span class="text-ink/50">{{ $g }} :</span> {{ $ok->map(fn ($v) => __($v[0]))->implode(', ') }}</li>@endif
+            @if ($ok->isNotEmpty())<li><span class="text-ink/50">{{ __($g) }} :</span> {{ $ok->map(fn ($v) => __($v[0]))->implode(', ') }}</li>@endif
           @endforeach
         </ul>
       </section>

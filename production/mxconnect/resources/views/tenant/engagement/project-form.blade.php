@@ -72,7 +72,7 @@
             <button form="del-ind-{{ $i->id }}" class="text-clay hover:underline">{{ __('Supprimer') }}</button>
           </div>
         </form>
-        <form id="del-ind-{{ $i->id }}" method="POST" action="{{ route('engagement.indicators.destroy', [$project->id, $i->id]) }}" onsubmit="return confirm('Supprimer ce résultat ?')">@csrf</form>
+        <form id="del-ind-{{ $i->id }}" method="POST" action="{{ route('engagement.indicators.destroy', [$project->id, $i->id]) }}" onsubmit="return window.confirm({{ Js::from(__('Supprimer ce résultat ?')) }})">@csrf</form>
       @endforeach
       <form method="POST" action="{{ route('engagement.indicators.store', $project->id) }}" class="grid gap-2 border-t border-ink/10 pt-3 sm:grid-cols-2">@csrf
         <div class="font-medium sm:col-span-2">{{ __('Ajouter un résultat') }}</div>
@@ -88,7 +88,7 @@
       <ul class="divide-y divide-ink/5">
         @foreach ($project->documents as $d)
           <li class="flex flex-wrap items-center justify-between gap-3 py-2"><span>{{ $d->title }} <span class="text-xs text-ink/45">{{ __('(:sizelabel · :count téléchargement(s))', ['sizelabel' => $d->sizeLabel(), 'count' => $d->downloads_count]) }}</span></span>
-            <form method="POST" action="{{ route('engagement.documents.destroy', [$project->id, $d->id]) }}" onsubmit="return confirm('Supprimer ce document ?')">@csrf<button class="text-clay hover:underline">{{ __('Supprimer') }}</button></form></li>
+            <form method="POST" action="{{ route('engagement.documents.destroy', [$project->id, $d->id]) }}" onsubmit="return window.confirm({{ Js::from(__('Supprimer ce document ?')) }})">@csrf<button class="text-clay hover:underline">{{ __('Supprimer') }}</button></form></li>
         @endforeach
       </ul>
       <form method="POST" action="{{ route('engagement.documents.store', $project->id) }}" enctype="multipart/form-data" class="space-y-3">@csrf
@@ -113,7 +113,7 @@
       </ul>
     </section>
 
-    <form method="POST" action="{{ route('engagement.projects.destroy', $project->id) }}" class="mt-6" onsubmit="return confirm('Supprimer ce projet, ses résultats et ses actualités ?')">@csrf
+    <form method="POST" action="{{ route('engagement.projects.destroy', $project->id) }}" class="mt-6" onsubmit="return window.confirm({{ Js::from(__('Supprimer ce projet, ses résultats et ses actualités ?')) }})">@csrf
       <button class="text-sm text-clay hover:underline">{{ __('Supprimer le projet') }}</button></form>
   @endif
 </x-layouts.tenant>

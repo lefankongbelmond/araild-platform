@@ -13,9 +13,9 @@ final class CatalogLabels
     public static function periodicity(GuaranteeVersion $v): string
     {
         if ($v->periodicity === 'custom') {
-            return $v->period_months ? "tous les {$v->period_months} mois" : 'personnalisée (mois non définis)';
+            return $v->period_months ? __('tous les :n mois', ['n' => $v->period_months]) : __('personnalisée (mois non définis)');
         }
 
-        return mb_strtolower(self::PERIODICITIES[$v->periodicity] ?? $v->periodicity);
+        return isset(self::PERIODICITIES[$v->periodicity]) ? mb_strtolower(__(self::PERIODICITIES[$v->periodicity])) : (string) $v->periodicity;
     }
 }

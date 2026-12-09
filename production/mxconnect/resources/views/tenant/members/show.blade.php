@@ -72,7 +72,7 @@
       <h2 class="font-medium">{{ __('Portail adhérent') }}</h2>
       @if ($portalLink)
         <p class="text-sm">{{ __('Relié au compte MX-CONNECT de') }} <b>{{ $portalLink->account?->first_name }} {{ $portalLink->account?->last_name }}</b>{{ __('. L’adhérent consulte ses garanties, prestations et cotisations dans son compte.') }}</p>
-        <form method="POST" action="{{ route('members.portal.revoke', $member) }}" onsubmit="return confirm('Retirer l’accès au portail pour ce compte ?')">@csrf
+        <form method="POST" action="{{ route('members.portal.revoke', $member) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer l’accès au portail pour ce compte ?')) }})">@csrf
           <button class="rounded-md border border-clay/40 px-3 py-1.5 text-xs font-semibold text-clay hover:bg-mist">{{ __('Retirer l’accès') }}</button></form>
       @else
         <p class="text-sm text-ink/70">{{ __('Pas encore relié. Remettez un code d’activation à l’adhérent : il le saisit dans son compte MX-CONNECT (Mon adhésion) avec sa date de naissance. Valable 30 jours, une seule fois.') }}</p>

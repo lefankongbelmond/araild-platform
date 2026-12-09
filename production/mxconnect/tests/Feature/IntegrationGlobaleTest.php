@@ -168,6 +168,23 @@ it('n’écrit en dur aucun message affiché dans les contrôleurs et les servic
     expect($found)->toBe([]);
 });
 
+it('passe toutes les confirmations JavaScript des vues par Js::from(__(…))', function () {
+    // confirm('texte') ou confirm('{{ __(…) }}') : non traduit, ou cassé par une traduction contenant une apostrophe.
+    $found = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $f) {
+        if (! str_ends_with($f->getFilename(), '.blade.php')) {
+            continue;
+        }
+        $src = file_get_contents($f->getPathname());
+        if (preg_match_all('/\bconfirm\(\s*[\'"]/', $src, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as [, $at]) {
+                $found[] = str_replace(resource_path('views') . '/', '', $f->getPathname()) . ':' . (substr_count(substr($src, 0, $at), "\n") + 1);
+            }
+        }
+    }
+    expect($found)->toBe([]);
+});
+
 it('n’affiche dans les vues aucun texte français écrit en dur dans {{ … }}', function () {
     // Une chaîne française dans un écho Blade doit passer par __() (ou trans_choice).
     // Exception voulue : le libellé STOCKÉ proposé à la clôture (écriture comptable).

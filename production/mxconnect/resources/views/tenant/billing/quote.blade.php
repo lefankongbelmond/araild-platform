@@ -12,17 +12,17 @@
   </x-tenant.hero>
 
   <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-    <form method="POST" action="{{ route('billing.quote.compute') }}" class="h-max space-y-5 print:hidden" id="qp-form">
+    <form method="POST" action="{{ route('billing.quote.compute') }}" class="h-max min-w-0 space-y-5 print:hidden" id="qp-form">
       @csrf
       <x-tenant.panel title="{{ __('Adhérent et garantie') }}" icon="users">
         <div class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
-          <label class="block"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Code adhérent') }}</span>
+          <label class="block min-w-0"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Code adhérent') }}</span>
             <input name="member_code" value="{{ old('member_code', request('member_code')) }}" placeholder="{{ __('Ex. MUT-000123') }}" class="{{ $f }} font-mono" autocomplete="off"></label>
-          <label class="block"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('ou garantie (simulation sans adhérent)') }}</span>
+          <label class="block min-w-0"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('ou garantie (simulation sans adhérent)') }}</span>
             <select name="guarantee_id" class="{{ $f }}"><option value="">—</option>@foreach ($guarantees as $g)<option value="{{ $g->id }}" @selected((string) old('guarantee_id', request('guarantee_id')) === (string) $g->id)>{{ $g->name }}</option>@endforeach</select></label>
-          <label class="block"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Date des soins') }} <span class="text-clay">*</span></span>
+          <label class="block min-w-0"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Date des soins') }} <span class="text-clay">*</span></span>
             <input type="date" name="care_date" value="{{ old('care_date', request('care_date', now()->toDateString())) }}" required class="{{ $f }}"></label>
-          <label class="block"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Formation sanitaire') }}</span>
+          <label class="block min-w-0"><span class="mb-1.5 block text-[13px] font-semibold text-[#0B1F3A]">{{ __('Formation sanitaire') }}</span>
             <input name="facility" value="{{ old('facility', request('facility')) }}" placeholder="{{ __('Ex. CSI de Mvog-Ada') }}" class="{{ $f }}"></label>
         </div>
       </x-tenant.panel>
@@ -64,7 +64,7 @@
     </form>
 
     {{-- Résultat --}}
-    <div class="h-max xl:sticky xl:top-24">
+    <div class="h-max min-w-0 xl:sticky xl:top-24">
       @if (! $r)
         <x-tenant.panel class="print:hidden">
           <div class="px-6 py-16 text-center">
@@ -88,7 +88,7 @@
 
           <dl class="grid grid-cols-2 gap-3 px-6 pt-5 text-sm">
             <div><dt class="text-xs text-ink/50">{{ __('Adhérent') }}</dt><dd class="font-semibold text-[#0B1F3A]">{{ $r['member'] ? $r['member']->last_name . ' ' . $r['member']->first_name . ' · ' . $r['member']->member_code : __('Simulation sans adhérent') }}</dd></div>
-            <div><dt class="text-xs text-ink/50">{{ __('Garantie') }}</dt><dd class="font-semibold text-[#0B1F3A]">{{ $r['version']?->guarantee?->name ?? '—' }}@if($r['version']) <span class="font-normal text-ink/50">· {{ __(':rate % pris en charge', ['rate' => rtrim(rtrim(number_format((float) $r['version']->coverage_rate, 2, ',', ' '), '0'), ',')]) }}</span>@endif</dd></div>
+            <div><dt class="text-xs text-ink/50">{{ __('Garantie') }}</dt><dd class="font-semibold text-[#0B1F3A]">{{ $r['version']?->guarantee?->name ?? '—' }}@if($r['version'] && ! empty($r['engine'])) <span class="font-normal text-ink/50">· {{ __('taux selon la garantie de chaque soin') }}</span>@elseif($r['version']) <span class="font-normal text-ink/50">· {{ __(':rate % pris en charge', ['rate' => rtrim(rtrim(number_format((float) $r['version']->coverage_rate, 2, ',', ' '), '0'), ',')]) }}</span>@endif</dd></div>
           </dl>
 
           @if ($r['verdict'])
@@ -104,7 +104,7 @@
                 <thead><tr class="bg-[#EEF4FC] text-left text-[12px] font-semibold text-[#0B1F3A]/80"><th class="py-2.5 pl-6 pr-2">{{ __('Prestation') }}</th><th class="px-2 py-2.5 text-right">{{ __('Montant') }}</th><th class="px-2 py-2.5 text-right">{{ __('Mutuelle') }}</th><th class="py-2.5 pl-2 pr-6 text-right">{{ __('Adhérent') }}</th></tr></thead>
                 <tbody class="divide-y divide-ink/[.06]">
                   @foreach ($r['lines'] as $l)
-                    <tr><td class="py-2.5 pl-6 pr-2"><div class="font-medium text-[#0B1F3A]">{{ $l['label'] }}</div><div class="text-xs text-ink/50">{{ $l['type'] }} · {{ $l['qty'] }} × {{ $fmt($l['unit']) }}@if($l['capped']) · <span class="font-semibold text-amber-700">{{ (['annual' => __('plafond annuel atteint'), 'per_act' => __('plafond par acte atteint'), 'per_stay' => __('plafond par séjour atteint')][$l['reason']] ?? 'plafond atteint') }}</span>@endif</div></td>
+                    <tr><td class="py-2.5 pl-6 pr-2"><div class="font-medium text-[#0B1F3A]">{{ $l['label'] }}</div><div class="text-xs text-ink/50">{{ $l['type'] }} · {{ $l['qty'] }} × {{ $fmt($l['unit']) }}@if(isset($l['rate']) && $l['rate'] !== null) · {{ __(':rate % pris en charge', ['rate' => rtrim(rtrim(number_format((float) $l['rate'], 2, ',', ' '), '0'), ',')]) }}@endif@if($l['capped']) · <span class="font-semibold text-amber-700">{{ (['annual' => __('plafond annuel atteint'), 'per_act' => __('plafond par acte atteint'), 'per_stay' => __('plafond par séjour atteint')][$l['reason']] ?? __('plafond atteint')) }}</span>@endif @if(! empty($l['note'])) · <span class="font-semibold text-clay">{{ __($l['note']) }}</span>@endif</div></td>
                       <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">{{ $fmt($l['total']) }}</td>
                       <td class="whitespace-nowrap px-2 py-2.5 text-right font-semibold tabular-nums text-leaf-700">{{ $fmt($l['mutual_minor']) }}</td>
                       <td class="whitespace-nowrap py-2.5 pl-2 pr-6 text-right font-semibold tabular-nums text-amber-700">{{ $fmt($l['beneficiary_minor']) }}</td></tr>

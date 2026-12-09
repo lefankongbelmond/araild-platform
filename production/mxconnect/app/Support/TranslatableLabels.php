@@ -19,7 +19,7 @@ class TranslatableLabels
         [\App\Http\Controllers\Tenant\BillingController::class, 'RIGHTS'], [\App\Http\Controllers\Tenant\BillingController::class, 'INVOICE_STATUSES'],   // Facturation (retests phase 7)
         // Back-office des mutuelles (M3a, 2026-11-30)
         [\App\Support\TenantNav::class, 'ROLE_LABELS'], [\App\Support\TenantNav::class, 'ROLE_DESCRIPTIONS'],
-        [\App\Support\CatalogLabels::class, 'STATUSES'], [\App\Models\Tenant\ProviderConvention::class, 'TYPES'],
+        [\App\Support\CatalogLabels::class, 'STATUSES'], [\App\Support\CatalogLabels::class, 'PERIODICITIES'], [\App\Services\Tenant\CoverageEngine::class, 'STATUSES'], [\App\Models\Tenant\ProviderConvention::class, 'TYPES'],
         [\App\Models\Tenant\CoverageRule::class, 'BENEFICIARY_CATEGORIES'], [\App\Models\Tenant\Preauthorization::class, 'REVIEWS'],
         [\App\Models\Tenant\CoverageLimit::class, 'SCOPES'], [\App\Models\Tenant\CoverageLimit::class, 'HOLDERS'],
         [\App\Models\Tenant\ServiceCategory::class, 'FAMILIES'], [\App\Models\Tenant\Ceiling::class, 'PERIODS'],
@@ -54,7 +54,7 @@ class TranslatableLabels
         [\App\Models\Tenant\InvoiceEvent::class, 'LABELS'], [\App\Models\Tenant\Preauthorization::class, 'STATUSES'],
         [\App\Support\RightsStatus::class, 'HINTS'],
         [\App\Services\Tenant\PilotageService::class, 'STATUSES'], [\App\Services\TestDataResetService::class, 'LABELS'],
-        [\App\Support\HealthAccessLog::class, 'LABELS'], [\App\Models\Tenant\DispensationLine::class, 'REASONS'],
+        [\App\Support\HealthAccessLog::class, 'LABELS'], [\App\Http\Controllers\Tenant\AuditController::class, 'EVENTS'], [\App\Http\Controllers\Tenant\AuditController::class, 'OBJECTS'], [\App\Models\Tenant\DispensationLine::class, 'REASONS'],
         [\App\Services\Tenant\ProviderBillingService::class, 'MODES'],
         // Espace prestataire central (M4)
         [\App\Support\ProviderAccess::class, 'ROLES'], [\App\Support\ProviderAccess::class, 'PERMISSIONS'],

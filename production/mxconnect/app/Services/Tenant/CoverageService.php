@@ -46,8 +46,8 @@ class CoverageService
             foreach (Ceiling::with('actType')->where('guarantee_version_id', $version->id)->orderByRaw('act_type_id is not null')->get() as $c) {
                 $actId = $c->act_type_id ?? 0;
                 $ceilings[] = [
-                    'label' => $c->actType?->label ?? 'Tous actes',
-                    'period' => Ceiling::PERIODS[$c->period] ?? $c->period,
+                    'label' => $c->actType?->label ?? __('Tous actes'),
+                    'period' => __(Ceiling::PERIODS[$c->period] ?? $c->period),
                     'amount' => (int) $c->ceiling_minor,
                     // Reste : seulement pour un plafond annuel (les autres se renouvellent à chaque acte / séjour).
                     'remaining' => $c->period === 'annual' ? $this->assessment->remaining($c, $version->id, (int) $actId, $member->id, $today) : null,
@@ -178,7 +178,7 @@ class CoverageService
             $days = $this->engine->waitingDays($version, $r, $cats);
             $until = $start && $days > 0 ? $start->copy()->addDays($days) : null;
             $rules[] = [
-                'label' => $r->label, 'category' => $r->category?->label ?? 'Toutes prestations',
+                'label' => $r->label, 'category' => $r->category?->label ?? __('Toutes prestations'),
                 'rate' => (float) $r->coverage_rate, 'copay_rate' => $r->copay_rate,
                 'waiting_until' => $until && $until->toDateString() > $today ? $until->toDateString() : null,
                 'emergency_exempt' => $r->emergency_exempt, 'tariff_cap' => $r->tariff_cap,
@@ -188,8 +188,8 @@ class CoverageService
         foreach ($version->limits()->where('active', true)->orderBy('id')->get() as $l) {
             $used = $l->scope === 'act' ? [0, 0] : $this->engine->consumed($l, $member, $dependent, $today, $version);
             $limits[] = [
-                'label' => $l->label ?: 'Plafond',
-                'period' => (\App\Models\Tenant\CoverageLimit::SCOPES[$l->scope] ?? $l->scope) . ' · ' . (\App\Models\Tenant\CoverageLimit::HOLDERS[$l->holder] ?? $l->holder),
+                'label' => $l->label ?: __('Plafond'),
+                'period' => __(\App\Models\Tenant\CoverageLimit::SCOPES[$l->scope] ?? $l->scope) . ' · ' . __(\App\Models\Tenant\CoverageLimit::HOLDERS[$l->holder] ?? $l->holder),
                 'amount' => $l->amount_minor, 'max_count' => $l->max_count,
                 'remaining' => $l->scope === 'act' || $l->amount_minor === null ? null : max(0, $l->amount_minor - $used[0]),
                 'remaining_count' => $l->scope === 'act' || $l->max_count === null ? null : max(0, $l->max_count - $used[1]),

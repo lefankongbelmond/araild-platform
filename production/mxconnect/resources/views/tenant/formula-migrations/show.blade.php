@@ -75,7 +75,7 @@
       @endif
       @if (in_array($m->status, ['requested', 'approved'], true))
         @acces('formula-migrations.cancel')
-          <form method="POST" action="{{ route('formula-migrations.cancel', $m) }}" onsubmit="return window.confirm('Retirer cette demande ?')" class="rounded-lg border border-ink/10 bg-white p-5">@csrf
+          <form method="POST" action="{{ route('formula-migrations.cancel', $m) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer cette demande ?')) }})" class="rounded-lg border border-ink/10 bg-white p-5">@csrf
             <button class="w-full rounded-md border border-ink/15 px-4 py-2 text-sm font-medium text-ink/70">{{ __('Retirer la demande') }}</button>
           </form>
         @endacces

@@ -125,7 +125,7 @@
                 <p class="print:hidden mt-3 text-xs text-ink/55">{{ __('Vous avez demandé cette annulation : une autre personne doit décider.') }}</p>
               @else
                 <div class="print:hidden mt-3 flex flex-wrap items-start gap-2">
-                  <form method="POST" action="{{ route('contributions.cancel.approve', $pending) }}" onsubmit="return confirm('Annuler l’encaissement {{ $first->collection_ref }} ?')">@csrf<button class="rounded-md border border-clay/30 bg-white px-4 py-2 text-sm font-medium text-clay">{{ __('Valider l’annulation') }}</button></form>
+                  <form method="POST" action="{{ route('contributions.cancel.approve', $pending) }}" onsubmit="return window.confirm({{ Js::from(__('Annuler l’encaissement :ref ?', ['ref' => $first->collection_ref])) }})">@csrf<button class="rounded-md border border-clay/30 bg-white px-4 py-2 text-sm font-medium text-clay">{{ __('Valider l’annulation') }}</button></form>
                   <details class="min-w-0">
                     <summary class="cursor-pointer rounded-md border border-ink/15 px-4 py-2 text-sm">{{ __('Refuser') }}</summary>
                     <form method="POST" action="{{ route('contributions.cancel.reject', $pending) }}" class="mt-2 flex flex-wrap items-end gap-2">@csrf

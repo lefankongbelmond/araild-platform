@@ -447,7 +447,7 @@ class CoverageEngine
     private function limitView(array $limits, int $mutual): array
     {
         return array_map(fn ($r) => [
-            'label' => $r['limit']->label ?: 'Plafond',
+            'label' => $r['limit']->label ?: __('Plafond'),
             'scope' => CoverageLimit::SCOPES[$r['limit']->scope] ?? $r['limit']->scope,
             'holder' => CoverageLimit::HOLDERS[$r['limit']->holder] ?? $r['limit']->holder,
             'amount' => $r['limit']->amount_minor, 'max_count' => $r['limit']->max_count,

@@ -4,7 +4,7 @@
     <section>
       <p class="text-[11.5px] font-semibold uppercase tracking-[.14em] text-brand-600">{{ __('Espace organisation') }}</p>
       <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-[#0B1F3A]">{{ __('Fédérations et entreprises partenaires') }}</h1>
-      <p class="mt-3 text-[15px] text-ink/60">{{ __('Un espace sécurisé pour les fédérations de mutuelles et les employeurs : votre équipe, vos mutuelles affiliées, puis les tableaux de bord et le suivi des contrats collectifs au fil des prochaines versions.') }}</p>
+      <p class="mt-3 text-[15px] text-ink/60">{{ __('Un espace sécurisé pour les fédérations de mutuelles, les employeurs et les partenaires : votre équipe, les mutuelles affiliées et leurs indicateurs, les contrats collectifs de vos salariés, le programme partenaire.') }}</p>
       <ul class="mt-5 space-y-2.5 text-sm text-ink/70">
         <li class="flex items-start gap-2"><span class="text-leaf-600"><x-tenant.icon name="check" :size="18"/></span> {{ __('Accès ouvert par l’équipe MX-CONNECT, puis équipe gérée par votre administrateur') }}</li>
         <li class="flex items-start gap-2"><span class="text-leaf-600"><x-tenant.icon name="check" :size="18"/></span> {{ __('Rôles adaptés à votre organisation') }}</li>

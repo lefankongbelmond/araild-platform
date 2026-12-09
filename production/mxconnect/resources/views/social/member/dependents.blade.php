@@ -21,7 +21,7 @@
       @if ($active)
         <p class="mx-small">{{ __('Pris en charge cette année :') }} <b>{{ $fmt(($x['consumed'])($dep)) }}</b></p>
         @foreach (($x['limits'])($dep) as $l)
-          @if ($l['amount'] !== null && str_contains($l['period'], 'bénéficiaire'))<p class="mx-xs mx-muted">{{ __(':label : reste :amount sur :amount2', ['label' => $l['label'], 'amount' => $fmt($l['remaining']), 'amount2' => $fmt($l['amount'])]) }}</p>@endif
+          @if ($l['amount'] !== null && ! empty($l['per_beneficiary']))<p class="mx-xs mx-muted">{{ __(':label : reste :amount sur :amount2', ['label' => $l['label'], 'amount' => $fmt($l['remaining']), 'amount2' => $fmt($l['amount'])]) }}</p>@endif
         @endforeach
         <details style="margin-top:6px"><summary class="mx-small" style="cursor:pointer">{{ __('Demander une modification ou un retrait') }}</summary>
           <form method="POST" action="{{ route('social.member.dependents.request', $mutual->slug) }}" class="mx-grid-2" style="margin-top:8px">@csrf

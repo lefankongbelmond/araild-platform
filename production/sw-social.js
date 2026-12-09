@@ -3,7 +3,7 @@
    et une page hors ligne. Aucune page personnelle, aucune réponse d'API n'est stockée.
    Lot N1 (2027.01.03) : reçoit les notifications « push » (message chiffré de bout en bout par le
    serveur), les affiche, ouvre la bonne page au clic et met à jour la pastille de l'icône. */
-const VERSION = 'mx-social-2027.01.13';   // à changer à chaque livraison : purge les anciens caches
+const VERSION = 'mx-social-2027.01.14';   // à changer à chaque livraison : purge les anciens caches
 const STATIC = ['/hors-ligne.html', '/css/mx-social.css', '/js/mx-social.js', '/js/mx-social-plus.js', '/brand/mx-logo-full.webp', '/brand/mx-mark-128.webp',
                 '/brand/favicon.png', '/brand/icon-192.png', '/fonts/inter-latin.woff2'];
 

@@ -94,10 +94,6 @@
           </select>
           <input name="care_date" type="date" required class="rounded-md border-ink/20 px-3 py-2 text-sm">
           <input name="total" type="number" step="any" min="0" placeholder="{{ __('mxconnect.prestation.total') }} ({{ $currency->symbol }})" required class="rounded-md border-ink/20 px-3 py-2 text-sm">
-          <select name="channel" required class="col-span-2 rounded-md border-ink/20 px-3 py-2 text-sm">
-            <option value="reimbursement">{{ __('mxconnect.prestation.reimbursement') }}</option>
-            <option value="tiers_payant">{{ __('mxconnect.prestation.tiers_payant') }}</option>
-          </select>
           <label class="col-span-2 flex items-start gap-2 text-sm"><input type="checkbox" name="emergency" value="1" class="mt-1"> {{ __('Urgence (stabilisation du patient) : la carence ne s’applique pas aux garanties qui l’exemptent') }}</label>
           <label class="col-span-2 flex items-start gap-2 text-sm"><input type="checkbox" name="accident" value="1" class="mt-1"> {{ __('Accident : délai de carence « accident » de la garantie, s’il est défini') }}</label>
         </div>
@@ -124,8 +120,18 @@
           @else
             <div class="mt-3 rounded-md bg-mist px-3 py-2 text-sm">
               {{ __('mxconnect.settlement.reimbursement') }}: <b>{{ __('mxconnect.settlement.status_'.$claim->reimbursement->status) }}</b>
-              @if ($claim->reimbursement->status !== 'paid' && \App\Support\TenantAccess::can('claims.reimbursement.pay'))
-                <form method="POST" action="{{ route('claims.reimbursement.pay', [$claim, $claim->reimbursement]) }}" class="mt-2">@csrf
+              @php $rb = $claim->reimbursement; $rbAttrs = $rb->getAttributes(); @endphp
+              @if ($rb->status === 'paid' && ! empty($rbAttrs['payment_reference']))
+                <div class="mt-1 text-xs text-ink/60">{{ __(':mode · réf. :reference · le :date', ['mode' => __(\App\Services\Tenant\ProviderBillingService::MODES[$rbAttrs['payment_mode']] ?? (string) $rbAttrs['payment_mode']), 'reference' => $rbAttrs['payment_reference'], 'date' => \Illuminate\Support\Carbon::parse($rbAttrs['paid_on'])->format('d/m/Y')]) }}</div>
+              @endif
+              @if ($rb->status !== 'paid' && \App\Support\TenantAccess::can('claims.reimbursement.pay'))
+                <form method="POST" action="{{ route('claims.reimbursement.pay', [$claim, $rb]) }}" class="mt-2 grid gap-2"
+                      onsubmit="return window.confirm({{ Js::from(__('Enregistrer le paiement de :amount ? Seulement si le paiement a été effectué.', ['amount' => $currency->format((int) ($rb->granted_minor ?? $rb->requested_minor))])) }})">@csrf
+                  <p class="text-xs text-ink/55">{{ __('À enregistrer une fois le paiement effectué (hors de la plateforme).') }}</p>
+                  <label class="text-xs text-ink/60">{{ __('Mode') }}<select name="mode" class="mt-1 block w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-sm">
+                    @foreach (\App\Services\Tenant\ProviderBillingService::MODES as $k => $label)<option value="{{ $k }}">{{ __($label) }}</option>@endforeach</select></label>
+                  <label class="text-xs text-ink/60">{{ __('Référence du paiement') }}<input name="payment_reference" required minlength="3" maxlength="60" placeholder="{{ __('N° de virement, de transaction ou de reçu') }}" class="mt-1 block w-full rounded-md border border-ink/15 px-3 py-2 text-sm"></label>
+                  <label class="text-xs text-ink/60">{{ __('Date du paiement') }}<input type="date" name="paid_on" required value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" class="mt-1 block w-full rounded-md border border-ink/15 px-3 py-2 text-sm"></label>
                   <button class="w-full rounded-md bg-pine px-3 py-1.5 text-xs font-medium text-white">{{ __('mxconnect.settlement.pay') }}</button>
                 </form>
               @endif

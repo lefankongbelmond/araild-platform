@@ -52,7 +52,7 @@
     <ul class="mt-3 divide-y divide-ink/5">
       @forelse ($managers as $mg)
         <li class="flex items-center justify-between gap-3 py-2"><span><b>{{ $mg->account?->name }}</b> <span class="text-ink/50">· {{ __(\App\Models\Social\PageAdmin::ROLES[$mg->role] ?? $mg->role) }}</span></span>
-          <form method="POST" action="{{ route('social-presence.managers.remove', $mg->id) }}" onsubmit="return confirm('Retirer ce gestionnaire ?')">@csrf @method('DELETE')<button class="rounded border border-ink/15 px-3 py-1 text-xs hover:border-clay hover:text-clay">{{ __('Retirer') }}</button></form></li>
+          <form method="POST" action="{{ route('social-presence.managers.remove', $mg->id) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer ce gestionnaire ?')) }})">@csrf @method('DELETE')<button class="rounded border border-ink/15 px-3 py-1 text-xs hover:border-clay hover:text-clay">{{ __('Retirer') }}</button></form></li>
       @empty
         <li class="py-2 text-ink/50">{{ __('Aucun compte pour l’instant : les publications se font uniquement depuis ce back-office.') }}</li>
       @endforelse

@@ -57,7 +57,7 @@
     </div>
   </form>
   @if ($editing)
-    <form method="POST" action="{{ route('engagement.opportunities.destroy', $o->id) }}" class="mt-6" onsubmit="return confirm('Supprimer cette offre ?')">@csrf
+    <form method="POST" action="{{ route('engagement.opportunities.destroy', $o->id) }}" class="mt-6" onsubmit="return window.confirm({{ Js::from(__('Supprimer cette offre ?')) }})">@csrf
       <button class="text-sm text-clay hover:underline">{{ __('Supprimer l’offre') }}</button></form>
   @endif
 </x-layouts.tenant>

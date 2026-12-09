@@ -37,7 +37,13 @@
       <ul class="space-y-2.5 p-5 text-sm sm:px-6">
         @forelse ($data['guarantees'] as $g)
           <li class="rounded-xl bg-paper px-3 py-2"><b>{{ $g['name'] }}</b>
-            <span class="block text-xs text-ink/55">{{ __('Taux de couverture :') }} {{ $g['rate'] !== null ? rtrim(rtrim(number_format((float) $g['rate'], 2, ',', ''), '0'), ',') . ' %' : __('non défini — à confirmer par la mutuelle') }}@if($g['open']) · {{ __('réseau ouvert à tous les établissements') }} @endif</span></li>
+            @php $pct = fn ($r) => rtrim(rtrim(\App\Support\Locales::number((float) $r, 2), '0'), \App\Support\Locales::separators()[0]) . ' %'; @endphp
+            <span class="block text-xs text-ink/55">{{ __('Taux de couverture :') }}
+              @if (! empty($g['catalog']))
+                {{ $g['rate_min'] === null ? __('non défini — à confirmer par la mutuelle') : ($g['rate_min'] == $g['rate_max'] ? $pct($g['rate_min']) : __('de :min à :max selon les soins', ['min' => $pct($g['rate_min']), 'max' => $pct($g['rate_max'])])) }}
+              @else
+                {{ $g['rate'] !== null ? $pct($g['rate']) : __('non défini — à confirmer par la mutuelle') }}
+              @endif@if($g['open']) · {{ __('réseau ouvert à tous les établissements') }} @endif</span></li>
         @empty
           <li class="text-ink/55">{{ __('Aucune garantie en cours n’inclut votre établissement dans son réseau de soins : les droits seront refusés « hors réseau ». Contactez la mutuelle.') }}</li>
         @endforelse
@@ -63,7 +69,7 @@
         </tbody>
       </table>
     </div>
-    <p class="px-5 pb-5 text-xs text-ink/50 sm:px-6">{{ __('« Non défini » : la mutuelle n’a pas fixé de tarif pour cet acte. Aucun tarif n’est appliqué par défaut. Les tarifs propres à votre établissement (avec historique) arrivent avec la phase 4.') }}</p>
+    <p class="px-5 pb-5 text-xs text-ink/50 sm:px-6">{{ __('« Non défini » : la mutuelle n’a pas fixé de tarif pour cet acte. Aucun tarif n’est appliqué par défaut.') }}</p>
   </x-tenant.panel>
 
   @if ($docs->isNotEmpty())

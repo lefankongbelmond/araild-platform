@@ -51,11 +51,11 @@
               <div class="flex flex-wrap items-center gap-3 text-xs">
                 <a class="text-pine hover:underline" href="{{ route('team.edit', $u->id) }}">{{ __('Modifier') }}</a>
                 @unless ($u->is($me))
-                  <form method="POST" action="{{ route('team.toggle', $u->id) }}" onsubmit="return confirm('{{ $u->active ? __('Désactiver ce compte ? La personne sera déconnectée.') : __('Réactiver ce compte ?') }}')">@csrf<button class="{{ $u->active ? 'text-clay' : 'text-pine' }} hover:underline">{{ $u->active ? __('Désactiver') : __('Réactiver') }}</button></form>
-                  <form method="POST" action="{{ route('team.password', $u->id) }}" onsubmit="return confirm('Générer un nouveau mot de passe provisoire pour {{ $u->name }} ?')">@csrf<button class="text-ink/70 hover:underline">{{ __('Nouveau mot de passe') }}</button></form>
+                  <form method="POST" action="{{ route('team.toggle', $u->id) }}" onsubmit="return window.confirm({{ Js::from($u->active ? __('Désactiver ce compte ? La personne sera déconnectée.') : __('Réactiver ce compte ?')) }})">@csrf<button class="{{ $u->active ? 'text-clay' : 'text-pine' }} hover:underline">{{ $u->active ? __('Désactiver') : __('Réactiver') }}</button></form>
+                  <form method="POST" action="{{ route('team.password', $u->id) }}" onsubmit="return window.confirm({{ Js::from(__('Générer un nouveau mot de passe provisoire pour :name ?', ['name' => $u->name])) }})">@csrf<button class="text-ink/70 hover:underline">{{ __('Nouveau mot de passe') }}</button></form>
                 @endunless
                 @if ($u->two_factor_confirmed_at)
-                  <form method="POST" action="{{ route('team.mfa', $u->id) }}" onsubmit="return confirm('Réinitialiser la double authentification de {{ $u->name }} (téléphone perdu ou changé) ?')">@csrf<button class="text-ink/70 hover:underline">{{ __('Réinitialiser la double authentification') }}</button></form>
+                  <form method="POST" action="{{ route('team.mfa', $u->id) }}" onsubmit="return window.confirm({{ Js::from(__('Réinitialiser la double authentification de :name (téléphone perdu ou changé) ?', ['name' => $u->name])) }})">@csrf<button class="text-ink/70 hover:underline">{{ __('Réinitialiser la double authentification') }}</button></form>
                 @endif
               </div>
             </td>

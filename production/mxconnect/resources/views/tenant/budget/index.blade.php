@@ -107,7 +107,7 @@
     @unless ($locked)
       @if ($edit)
       @foreach ($rows as $list) @foreach ($list as $row)
-        <form id="del-{{ $row['line']->id }}" method="POST" action="{{ route('budget.lines.destroy', [$budget, $row['line']]) }}" onsubmit="return confirm('Supprimer cette ligne du budget ?')">@csrf @method('DELETE')</form>
+        <form id="del-{{ $row['line']->id }}" method="POST" action="{{ route('budget.lines.destroy', [$budget, $row['line']]) }}" onsubmit="return window.confirm({{ Js::from(__('Supprimer cette ligne du budget ?')) }})">@csrf @method('DELETE')</form>
       @endforeach @endforeach
       @endif
 
@@ -132,7 +132,7 @@
         @endif
         @if (\App\Support\TenantAccess::can('budget.adopt'))
           <x-tenant.panel title="{{ __('Adopter le budget') }}" icon="check">
-            <form method="POST" action="{{ route('budget.adopt', $budget) }}" class="space-y-3 p-5 sm:p-6" onsubmit="return confirm('Adopter le budget ? Il ne sera plus modifiable.')">
+            <form method="POST" action="{{ route('budget.adopt', $budget) }}" class="space-y-3 p-5 sm:p-6" onsubmit="return window.confirm({{ Js::from(__('Adopter le budget ? Il ne sera plus modifiable.')) }})">
               @csrf
               <p class="text-sm text-ink/60">{{ __('Après le vote de l’assemblée générale (ou du conseil), adoptez le budget : il est verrouillé et son exécution reste suivie automatiquement.') }}</p>
               <label class="block"><span class="mb-1.5 block text-[13px] font-semibold">{{ __('Date d’adoption') }}</span><input type="date" name="adopted_on" value="{{ now()->toDateString() }}" required class="{{ $f }} h-11"></label>

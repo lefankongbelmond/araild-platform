@@ -58,7 +58,21 @@ Outils : pandoc, LibreOffice (soffice + module Python uno), Node + Playwright. M
 | Guide de formation des administrateurs (10 modules sur 5 jours en groupes de trois, modules complémentaires établissement/organisation/communication, questionnaire et grille) | 1.0, à relire (38 p.) : `formation/fr/MX-CONNECT-Formation-administrateurs-FR` |
 | Versions anglaises | après validation des versions françaises |
 
-## Constat à corriger dans l'application (relevé pendant la rédaction, non modifié)
+## Constats relevés pendant la rédaction — corrigés dans l'application (VERSION 2027.01.14)
+
+Tous les constats ci-dessous sont corrigés dans la VERSION 2027.01.14 (voir `livraisons/LISEZMOI-20270114.md`), sauf le format du champ date, qui suit la langue du navigateur et non l'application.
+
+**Passages des guides à mettre à jour** à la prochaine édition (textes et, quand l'écran a changé, captures), avec la version de couverture :
+- Livret 1, § 3.5 (« Bon à savoir » sur les colonnes manquantes de Rôles et droits) et guide de formation (même remarque) : à retirer ; capture de Rôles et droits à refaire.
+- Livret 2, FAQ 17 (« monthly ») : à retirer.
+- Livret 3, fiche D2 (« Attention » sur le calcul de quote-part et les formules du catalogue) : le calcul applique désormais le moteur (code adhérent exigé pour une formule du catalogue) ; capture de la quote-part à refaire.
+- Livret 3, fiche D3 étape 3 (choix « Remboursement » ou « Tiers payant ») : le champ est retiré du formulaire.
+- Livret 3, fiche D6 (« Attention » : Payer ne demande ni mode ni référence) : le paiement demande désormais le mode, la référence et la date, avec les mêmes contrôles que les factures ; capture à refaire.
+- Livret 4, journal d'audit (« Bon à savoir » sur les noms techniques) et journal comptable (libellés « Encaissement · Cotisation », « Décaissement · Remboursement ») : à mettre à jour ; captures à refaire.
+- Guide PROVIDER : capture « Convention et tarifs » à refaire (elle montre encore « 0 % », la date décalée et la phrase « phase 4 », corrigés).
+- Guide ENTREPRISE, fiche d'un contrat : « Salariés couverts » compte désormais les seuls salariés couverts, « sur N rattachés ».
+
+### Liste d'origine
 
 - La page **Équipe et rôles → Rôles et droits** n'affiche pas les colonnes « Médecin-conseil » et « Gestionnaire des cotisations » (les droits sont pourtant appliqués). Le guide donne le tableau complet (section 3.5).
 - Le libellé de la matrice des droits dit encore « Alertes anti-fraude » alors que le menu s'appelle « Signaux anti-fraude ».

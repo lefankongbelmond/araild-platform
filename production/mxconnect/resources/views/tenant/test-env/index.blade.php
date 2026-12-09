@@ -32,7 +32,7 @@
     </section>
 
     <form method="POST" action="{{ route('test-env.reset') }}" class="rounded-lg border border-clay/30 bg-white p-5"
-          onsubmit="return window.confirm('Effacer définitivement les données d’essai ? Une sauvegarde est faite avant.')">@csrf
+          onsubmit="return window.confirm({{ Js::from(__('Effacer définitivement les données d’essai ? Une sauvegarde est faite avant.')) }})">@csrf
       <h2 class="font-semibold text-clay">{{ __('Réinitialiser') }}</h2>
       <p class="mt-1 text-sm text-ink/60">{{ __('Une sauvegarde complète de la mutuelle est faite juste avant ; si elle échoue, rien n’est effacé. Aucune autre mutuelle n’est touchée. L’opération est inscrite dans le journal d’audit et dans l’historique de la mutuelle.') }}</p>
       <label class="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" name="formulas" value="1" class="mt-1" @checked(old('formulas'))> <span>{{ __('Effacer aussi les formules et garanties (:value ligne(s))', ['value' => $n($formulas)]) }}</span></label>

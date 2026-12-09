@@ -46,5 +46,5 @@ it('trace l’ouverture d’un recours par une personne habilitée, une fois par
 
     // Le journal d'audit le montre (administrateur, auditeur) sans donnée médicale.
     as_('audit@equipe.test')->get($this->host . '/audit')->assertOk()
-        ->assertSee('Accès aux données de santé')->assertSee('Recours #' . $this->claimId)->assertSee('Admin Test');
+        ->assertSee('Accès aux données de santé')->assertSee('Recours n° ' . $this->claimId)->assertSee('Admin Test');
 });

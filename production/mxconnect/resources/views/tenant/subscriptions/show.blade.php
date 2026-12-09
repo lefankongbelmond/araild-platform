@@ -14,7 +14,7 @@
     <div class="lg:col-span-2 space-y-6">
       <div class="rounded-lg border border-ink/10 bg-white p-4">
         <dl class="grid grid-cols-2 gap-3 text-sm">
-          <div><dt class="text-ink/50">{{ __('mxconnect.subscription.contribution') }}</dt><dd class="font-medium">{{ $currency->format($s->contribution_minor) }} / {{ $s->guaranteeVersion->periodicity }}</dd></div>
+          <div><dt class="text-ink/50">{{ __('mxconnect.subscription.contribution') }}</dt><dd class="font-medium">{{ $currency->format($s->contribution_minor) }} / {{ \App\Support\CatalogLabels::periodicity($s->guaranteeVersion) }}</dd></div>
           <div><dt class="text-ink/50">{{ __('mxconnect.subscription.effective_date') }}</dt><dd>{{ $s->effective_date?->format('d/m/Y') }}</dd></div>
           <div><dt class="text-ink/50">{{ __('mxconnect.subscription.observation_end') }}</dt><dd>{{ $s->observation_ends_on?->format('d/m/Y') }}</dd></div>
           @if ($s->ends_on)<div><dt class="text-ink/50">{{ __('Fin (changement de formule)') }}</dt><dd>{{ __(':date : les soins antérieurs restent couverts par cette souscription', ['date' => $s->ends_on->format('d/m/Y')]) }}</dd></div>@endif

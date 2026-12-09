@@ -56,7 +56,7 @@
             @foreach ($r['blockers'] as $b)<li>{{ $b }}</li>@endforeach
           </ul>
         @elseif ($canClose)
-          <form method="POST" action="{{ route('accounting.closing.close', $y) }}" class="mt-3" onsubmit="return confirm('Clôturer l’exercice {{ $y }} ? Plus aucune écriture ne pourra y être datée.')">@csrf
+          <form method="POST" action="{{ route('accounting.closing.close', $y) }}" class="mt-3" onsubmit="return window.confirm({{ Js::from(__('Clôturer l’exercice :year ? Plus aucune écriture ne pourra y être datée.', ['year' => $y])) }})">@csrf
             <p class="text-sm text-ink/60">{{ __('Tout est prêt : écritures validées, trésorerie comptabilisée.') }}</p>
             <button class="mt-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">{{ __('Clôturer l’exercice :y', ['y' => $y]) }}</button>
           </form>

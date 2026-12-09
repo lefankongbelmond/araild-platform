@@ -30,7 +30,7 @@
       @if ($canEdit)
         <div class="mt-4 flex flex-wrap gap-3">
           <a href="{{ route('providers.edit', $c->id) }}" class="rounded-md border border-ink/15 px-4 py-2 text-sm font-medium hover:bg-mist">{{ __('Modifier') }}</a>
-          <form method="POST" action="{{ route('providers.toggle', $c->id) }}" onsubmit="return confirm('{{ $c->active ? __('Suspendre la convention ? Les comptes du prestataire ne pourront plus vérifier de droits ni déclarer de soins.') : __('Réactiver la convention ?') }}')">@csrf
+          <form method="POST" action="{{ route('providers.toggle', $c->id) }}" onsubmit="return window.confirm({{ Js::from($c->active ? __('Suspendre la convention ? Les comptes du prestataire ne pourront plus vérifier de droits ni déclarer de soins.') : __('Réactiver la convention ?')) }})">@csrf
             <button class="rounded-md px-4 py-2 text-sm font-medium {{ $c->active ? 'text-clay hover:bg-clay/10' : 'text-pine hover:bg-mist' }}">{{ $c->active ? __('Suspendre la convention') : __('Réactiver la convention') }}</button></form>
         </div>
       @endif

@@ -25,7 +25,7 @@
               @if ($p->decision_note)<div class="mt-1 {{ $p->status === 'rejected' ? 'text-clay' : 'text-ink/60' }}">{{ $p->status === 'rejected' ? 'Motif : ' : '' }}{{ $p->decision_note }}</div>@endif
             </td>
             <td class="px-4 py-3 text-right">@if ($p->status === 'requested' && ! $p->emergency)
-              <form method="POST" action="{{ route('portal.preauth.cancel', $p->id) }}" onsubmit="return confirm('Retirer cette demande ?')">@csrf<button class="text-xs font-semibold text-clay hover:underline">{{ __('Retirer') }}</button></form>@endif</td>
+              <form method="POST" action="{{ route('portal.preauth.cancel', $p->id) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer cette demande ?')) }})">@csrf<button class="text-xs font-semibold text-clay hover:underline">{{ __('Retirer') }}</button></form>@endif</td>
           </tr>
         @empty
           <tr><td colspan="6" class="px-4 py-10 text-center text-ink/45">{{ __('Aucune demande d’accord préalable.') }}</td></tr>

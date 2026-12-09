@@ -181,7 +181,7 @@
       {!! $side('passif', __('Passif')) !!}
     </div>
     <p class="mt-3 text-sm {{ $sheet['balanced'] ? 'text-pine' : 'text-clay' }}">{{ $sheet['balanced'] ? __('✓ Bilan équilibré : total de l’actif = total du passif.') : __('⚠ Bilan déséquilibré : signalez-le à l’administrateur de la plateforme.') }}</p>
-    <p class="mt-1 text-xs text-ink/50">{{ __('Bilan simplifié. Le résultat de l’exercice et le report à nouveau sont calculés depuis les comptes de gestion (aucune écriture de clôture n’est passée par MX-CONNECT). Un compte de tiers ou de trésorerie figure à l’actif ou au passif selon le sens de son solde.') }}</p>
+    <p class="mt-1 text-xs text-ink/50">{{ __('Bilan simplifié. Le résultat de l’exercice est calculé depuis les comptes de gestion (classes 6, 7 et 8). Le résultat d’un exercice clôturé figure dans les comptes 13 issus de sa clôture ; les résultats des exercices antérieurs non clôturés sont repris sur la ligne « Report à nouveau » calculée. Un compte de tiers ou de trésorerie figure à l’actif ou au passif selon le sens de son solde.') }}</p>
   @endif
 
   <p class="mt-4 text-xs text-ink/45">{{ __('Édité le :date par :name · MX-CONNECT · plan comptable SYSCOHADA de la mutuelle. Aucune conversion de devise.', ['date' => now()->format('d/m/Y à H:i'), 'name' => auth()->user()?->name]) }}</p>

@@ -121,7 +121,23 @@ class BillingController extends Controller
         }
 
         $lines = [];
-        if ($version) {
+        // Formule du catalogue (garanties par catégorie de soins) : la prise en charge dépend du bénéficiaire
+        // (âge, carences, plafonds consommés) → calcul par le moteur, comme à la saisie réelle des soins.
+        $engine = $version && $version->hasCatalog();
+        if ($engine && ! $member) {
+            $errors[] = __('Cette formule calcule la prise en charge selon le bénéficiaire (âge, carences, plafonds) : saisissez le code d’un adhérent, ou utilisez le simulateur de la formule.');
+        }
+        $split = function (int $actId, int $total) use ($engine, $version, $member, $date, $assessment): array {
+            if (! $engine) {
+                return $assessment->assess($version, $actId, $total, $member?->id ?? 0, $date);
+            }
+            $e = app(\App\Services\Tenant\CoverageService::class)->estimate($version, $member, $actId, $total, $date);
+
+            return ['mutual_minor' => (int) $e['mutual'], 'beneficiary_minor' => (int) $e['patient'],
+                'capped' => ($e['over_ceiling'] ?? 0) > 0, 'reason' => 'limit',
+                'rate' => $e['rate'] ?? null, 'note' => ($e['ok'] ?? true) ? null : ($e['label'] ?? null)];
+        };
+        if ($version && ! ($engine && ! $member)) {
             $pharmacyAct = ActType::where('code', 'PHA-MED')->value('id');
             foreach ((array) ($data['acts'] ?? []) as $row) {
                 if (empty($row['id'])) continue;
@@ -130,8 +146,7 @@ class BillingController extends Controller
                 $unit = $row['amount'] !== null && $row['amount'] !== '' ? $currency->toMinor($this->amount($row['amount'])) : (int) ($act?->tariff_minor ?? 0);
                 if (! $act || $unit <= 0) { $errors[] = __('Montant manquant pour l’acte « :label ».', ['label' => $act?->label ?? '?']); continue; }
                 $total = $unit * $qty;
-                $split = $assessment->assess($version, $act->id, $total, $member?->id ?? 0, $date);
-                $lines[] = ['type' => 'Acte', 'label' => $act->label, 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split;
+                $lines[] = ['type' => __('Acte'), 'label' => $act->label, 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split($act->id, $total);
             }
             foreach ((array) ($data['meds'] ?? []) as $row) {
                 if (empty($row['id'])) continue;
@@ -148,8 +163,7 @@ class BillingController extends Controller
                     continue;
                 }
                 $total = $unit * $qty;
-                $split = $assessment->assess($version, (int) ($pharmacyAct ?? 0), $total, $member?->id ?? 0, $date);
-                $lines[] = ['type' => 'Médicament', 'label' => $med->label . ($med->presentation ? ' — ' . $med->presentation : ''), 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split;
+                $lines[] = ['type' => __('Médicament'), 'label' => $med->label . ($med->presentation ? ' — ' . $med->presentation : ''), 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split((int) ($pharmacyAct ?? 0), $total);
             }
             if (! $lines && ! $errors) {
                 $errors[] = __('Ajoutez au moins un acte ou un médicament.');
@@ -159,7 +173,7 @@ class BillingController extends Controller
         $verdict = ($member && $version) ? $rights->verify($member, $version->guarantee_id, $date) : null;
         $result = [
             'member' => $member, 'version' => $version?->load('guarantee'), 'date' => $date, 'facility' => $data['facility'] ?? null,
-            'lines' => $lines, 'errors' => $errors, 'verdict' => $verdict,
+            'lines' => $lines, 'errors' => $errors, 'verdict' => $verdict, 'engine' => $engine,
             'total' => array_sum(array_column($lines, 'total')),
             'mutual' => array_sum(array_column($lines, 'mutual_minor')),
             'member_part' => array_sum(array_column($lines, 'beneficiary_minor')),

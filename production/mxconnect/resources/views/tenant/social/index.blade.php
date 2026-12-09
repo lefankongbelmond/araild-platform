@@ -68,7 +68,7 @@
                   @else<input type="hidden" name="status" value="published"><button class="text-pine hover:underline"> {{ __('· Publier') }}</button>@endif
                 </form>
               @endif
-              <form method="POST" action="{{ route('social-presence.destroy', $p->id) }}" class="inline" onsubmit="return confirm('Supprimer définitivement cette publication ?')">@csrf @method('DELETE')<button class="text-clay hover:underline"> {{ __('· Supprimer') }}</button></form>
+              <form method="POST" action="{{ route('social-presence.destroy', $p->id) }}" class="inline" onsubmit="return window.confirm({{ Js::from(__('Supprimer définitivement cette publication ?')) }})">@csrf @method('DELETE')<button class="text-clay hover:underline"> {{ __('· Supprimer') }}</button></form>
             </td>
           </tr>
         @empty

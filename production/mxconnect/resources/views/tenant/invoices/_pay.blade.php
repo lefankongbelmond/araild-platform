@@ -2,7 +2,7 @@
 <details class="w-full text-left" style="max-width:22rem">
   <summary class="cursor-pointer rounded-md bg-pine px-3 py-1.5 text-center text-sm font-medium text-white">{{ __('Enregistrer le paiement…') }}</summary>
   <form method="POST" action="{{ route('invoices.pay', $inv->id) }}" class="mt-2 grid gap-2 rounded-md border border-ink/10 bg-white p-3"
-        onsubmit="return window.confirm('Enregistrer le paiement de {{ $currency->format($inv->amount_minor) }} ? Seulement si le paiement a été effectué.')">@csrf
+        onsubmit="return window.confirm({{ Js::from(__('Enregistrer le paiement de :amount ? Seulement si le paiement a été effectué.', ['amount' => $currency->format($inv->amount_minor)])) }})">@csrf
     <p class="text-xs text-ink/55">{{ __('À enregistrer une fois le paiement effectué (hors de la plateforme).') }}</p>
     <label class="text-xs text-ink/60">{{ __('Mode') }}<select name="mode" class="mt-1 block w-full rounded-md border border-ink/15 bg-white px-3 py-2 text-sm">
       @foreach ($modes as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach</select></label>

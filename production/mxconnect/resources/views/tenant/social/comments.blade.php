@@ -6,7 +6,7 @@
     @forelse ($comments as $c)
       <div class="flex items-start justify-between gap-4 px-4 py-3 text-sm">
         <div><b>{{ $c->authorName() }}</b> <span class="text-xs text-ink/45">{{ $c->created_at->format('d/m/Y H:i') }}</span><p class="mt-1 whitespace-pre-line">{{ $c->body }}</p></div>
-        <form method="POST" action="{{ route('social-presence.comments.hide', $c->id) }}" onsubmit="return confirm('Masquer ce commentaire ?')">@csrf<button class="text-xs text-clay hover:underline">{{ __('Masquer') }}</button></form>
+        <form method="POST" action="{{ route('social-presence.comments.hide', $c->id) }}" onsubmit="return window.confirm({{ Js::from(__('Masquer ce commentaire ?')) }})">@csrf<button class="text-xs text-clay hover:underline">{{ __('Masquer') }}</button></form>
       </div>
     @empty
       <p class="px-4 py-10 text-center text-sm text-ink/45">{{ __('Aucun commentaire visible.') }}</p>

@@ -45,7 +45,7 @@
                           <button class="rounded-md border border-ink/15 bg-white px-3 py-2 text-xs font-medium">{{ __('Renommer') }}</button>
                         </form>
                         @unless (isset($used[$a->id]))
-                          <form method="POST" action="{{ route('accounting.accounts.destroy', $a) }}" onsubmit="return confirm('Supprimer le compte {{ $a->number }} ?')">@csrf @method('DELETE')
+                          <form method="POST" action="{{ route('accounting.accounts.destroy', $a) }}" onsubmit="return window.confirm({{ Js::from(__('Supprimer le compte :number ?', ['number' => $a->number])) }})">@csrf @method('DELETE')
                             <button class="rounded-md border border-clay/30 bg-white px-3 py-2 text-xs font-medium text-clay">{{ __('Supprimer') }}</button>
                           </form>
                         @endunless

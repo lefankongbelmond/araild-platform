@@ -47,7 +47,7 @@
         <article class="rounded-lg border border-amber-200 bg-white p-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 text-sm">
-              <div class="flex flex-wrap items-center gap-2"><b>{{ $e->label }}</b><span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">{{ __(':kind · à valider', ['kind' => $K[$e->kind] ?? $e->kind]) }}</span></div>
+              <div class="flex flex-wrap items-center gap-2"><b>{{ \App\Services\AccountingService::displayLabel($e->label) }}</b><span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">{{ __(':kind · à valider', ['kind' => $K[$e->kind] ?? $e->kind]) }}</span></div>
               <div class="mt-1 text-ink/60">{{ __(':date · pièce', ['date' => $e->accountingDay?->day?->format('d/m/Y')]) }} <span class="font-mono text-xs">{{ $e->piece }}</span> {{ __('· saisie par :name', ['name' => $e->capturedBy?->name ?? '—']) }}</div>
               <div class="mt-1">{{ __('Débit') }} <span class="font-mono">{{ $e->debitAccount?->number }}</span> {{ __(':label → Crédit', ['label' => $e->debitAccount?->label]) }} <span class="font-mono">{{ $e->creditAccount?->number }}</span> {{ $e->creditAccount?->label }}</div>
             </div>
@@ -90,7 +90,7 @@
             <tr>
               <td class="px-3 py-2 whitespace-nowrap">{{ $e->accountingDay?->day?->format('d/m/Y') }}</td>
               <td class="px-3 py-2 font-mono text-xs">{{ $e->piece }}</td>
-              <td class="px-3 py-2">{{ $e->label }}<div class="text-xs text-ink/50"><span class="font-mono">{{ $e->debitAccount?->number }}</span> → <span class="font-mono">{{ $e->creditAccount?->number }}</span> · {{ $K[$e->kind] ?? $e->kind }}</div></td>
+              <td class="px-3 py-2">{{ \App\Services\AccountingService::displayLabel($e->label) }}<div class="text-xs text-ink/50"><span class="font-mono">{{ $e->debitAccount?->number }}</span> → <span class="font-mono">{{ $e->creditAccount?->number }}</span> · {{ $K[$e->kind] ?? $e->kind }}</div></td>
               <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">{{ $currency->format($e->amount_minor) }}</td>
               <td class="px-3 py-2 text-xs">
                 <span class="rounded-full px-2 py-0.5 {{ $e->status === 'rejected' ? 'bg-clay/10 text-clay' : 'bg-mist text-pine' }}">{{ $S[$e->status] ?? $e->status }}</span>

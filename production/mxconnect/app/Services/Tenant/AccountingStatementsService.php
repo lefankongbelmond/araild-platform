@@ -101,7 +101,7 @@ class AccountingStatementsService
             $rows[] = $this->balanceRow($a->number, $a->label, $a->class, $od - $oc, $pd, $pc);
         }
         if ($ran !== 0) {
-            array_unshift($rows, $this->balanceRow(self::RAN_NUMBER, self::RAN_LABEL, 1, -$ran, 0, 0, true));
+            array_unshift($rows, $this->balanceRow(self::RAN_NUMBER, __('Report à nouveau — résultats des exercices antérieurs non affectés (calculé)'), 1, -$ran, 0, 0, true));
         }
 
         $totals = ['open_d' => 0, 'open_c' => 0, 'mov_d' => 0, 'mov_c' => 0, 'close_d' => 0, 'close_c' => 0];
@@ -142,7 +142,7 @@ class AccountingStatementsService
             $c = $isDebit ? 0 : $e->amount_minor;
             $running += $d - $c;
             $td += $d; $tc += $c;
-            $rows[] = ['date' => $e->accountingDay?->day, 'piece' => $e->piece, 'label' => $e->label,
+            $rows[] = ['date' => $e->accountingDay?->day, 'piece' => $e->piece, 'label' => \App\Services\AccountingService::displayLabel($e->label),
                 'contra' => $contra?->number, 'contra_label' => $contra?->label, 'debit' => $d, 'credit' => $c, 'balance' => $running];
         }
 
@@ -230,9 +230,9 @@ class AccountingStatementsService
             };
         }
         if ($ranPrior !== 0) {
-            $sections['passif']['capitaux'][] = ['number' => self::RAN_NUMBER, 'label' => self::RAN_LABEL, 'amount' => $ranPrior, 'computed' => true];
+            $sections['passif']['capitaux'][] = ['number' => self::RAN_NUMBER, 'label' => __('Report à nouveau — résultats des exercices antérieurs non affectés (calculé)'), 'amount' => $ranPrior, 'computed' => true];
         }
-        $sections['passif']['capitaux'][] = ['number' => '13', 'label' => 'Résultat de l’exercice ' . $at->year . ' au ' . $at->format('d/m/Y') . ' (calculé)', 'amount' => $resultYear, 'computed' => true];
+        $sections['passif']['capitaux'][] = ['number' => '13', 'label' => __('Résultat de l’exercice :year au :date (calculé)', ['year' => $at->year, 'date' => $at->format('d/m/Y')]), 'amount' => $resultYear, 'computed' => true];
 
         $total = fn (array $groups) => array_sum(array_map(fn ($rows) => array_sum(array_column($rows, 'amount')), $groups));
         $actif = $total($sections['actif']);

@@ -30,7 +30,7 @@
             <td class="px-4 py-2 font-mono text-xs">{{ $e->piece }}</td>
             <td class="px-4 py-2 font-mono" title="{{ $e->debitAccount?->label }}">{{ $e->debitAccount?->number }}</td>
             <td class="px-4 py-2 font-mono" title="{{ $e->creditAccount?->label }}">{{ $e->creditAccount?->number }}</td>
-            <td class="px-4 py-2 text-ink/60">{{ $e->label }}</td>
+            <td class="px-4 py-2 text-ink/60">{{ \App\Services\AccountingService::displayLabel($e->label) }}</td>
             <td class="px-4 py-2 text-right font-medium whitespace-nowrap">{{ $currency->format($e->amount_minor) }}</td>
             <td class="px-4 py-2 text-xs whitespace-nowrap">{{ $K[$kind] ?? $kind }}
               @if ($e->status !== 'validated' && $e->status !== 'posted')

@@ -18,7 +18,7 @@ final class HealthAccessLog
     public const ACTION = 'health_data_view';
 
     public const LABELS = [
-        'claim' => 'Recours', 'preauthorization' => 'Accord préalable', 'invoice_document' => 'Pièce d’un prestataire', 'pharmacy_registry' => 'Registre de la pharmacie', 'signal_board' => 'Tableau des signaux',
+        'claim' => 'Recours', 'preauthorization' => 'Accord préalable', 'invoice_document' => 'Pièce d’un prestataire', 'pharmacy_registry' => 'Registre de la pharmacie', 'signal_board' => 'Tableau des signaux', 'hospital_stay' => 'Hospitalisation (séjour)',
     ];
 
     public static function record(string $object, ?int $id = null): void

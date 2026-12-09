@@ -76,8 +76,9 @@ class MemberSelfService
             foreach (CoverageLimit::where('guarantee_version_id', $v->id)->where('active', true)->whereIn('scope', ['year', 'month'])->orderBy('id')->get() as $l) {
                 [$used, $count] = $this->engine->consumed($l, $m, $d, $today, $v);
                 $out[] = [
-                    'label' => $l->label ?: ($l->rule_keys ? collect($l->rule_keys)->map(fn ($k) => $names[$k] ?? '')->filter()->implode(', ') : 'Toutes les garanties'),
-                    'period' => CoverageLimit::SCOPES[$l->scope] . ', ' . CoverageLimit::HOLDERS[$l->holder],
+                    'label' => $l->label ?: ($l->rule_keys ? collect($l->rule_keys)->map(fn ($k) => $names[$k] ?? '')->filter()->implode(', ') : __('Toutes les garanties')),
+                    'period' => __(CoverageLimit::SCOPES[$l->scope] ?? $l->scope) . ', ' . __(CoverageLimit::HOLDERS[$l->holder] ?? $l->holder),
+                    'per_beneficiary' => $l->holder === 'beneficiary',
                     'amount' => $l->amount_minor, 'used' => $used, 'remaining' => $l->amount_minor !== null ? max(0, $l->amount_minor - $used) : null,
                     'max_count' => $l->max_count, 'used_count' => $count,
                 ];
@@ -85,7 +86,7 @@ class MemberSelfService
         } else {
             foreach (Ceiling::with('actType')->where('guarantee_version_id', $v->id)->where('period', 'annual')->get() as $c) {
                 $remaining = $this->assessment->remaining($c, $v->id, (int) ($c->act_type_id ?? 0), $m->id, $today);
-                $out[] = ['label' => $c->actType?->label ?? 'Tous les soins', 'period' => 'par année civile', 'amount' => (int) $c->ceiling_minor,
+                $out[] = ['label' => $c->actType?->label ?? __('Tous les soins'), 'period' => __('par année civile'), 'per_beneficiary' => false, 'amount' => (int) $c->ceiling_minor,
                     'used' => max(0, (int) $c->ceiling_minor - $remaining), 'remaining' => $remaining, 'max_count' => null, 'used_count' => null];
             }
         }
@@ -111,8 +112,8 @@ class MemberSelfService
                 $cats = [$r->beneficiary_category];
                 $days = $this->engine->waitingDays($v, $r, array_merge($cats, ['all']));
                 $rules[] = [
-                    'label' => $r->label, 'category' => $r->category?->label ?? 'Tous les soins',
-                    'who' => CoverageRule::BENEFICIARY_CATEGORIES[$r->beneficiary_category] ?? $r->beneficiary_category,
+                    'label' => $r->label, 'category' => $r->category?->label ?? __('Tous les soins'),
+                    'who' => __(CoverageRule::BENEFICIARY_CATEGORIES[$r->beneficiary_category] ?? $r->beneficiary_category),
                     'rate' => (float) $r->coverage_rate, 'copay' => $r->copay_rate !== null ? (float) $r->copay_rate : max(0, 100 - (float) $r->coverage_rate),
                     'waiting_days' => $days, 'waiting_until' => $days > 0 ? $start->copy()->addDays($days)->toDateString() : null,
                     'emergency_exempt' => $r->emergency_exempt, 'tariff_cap' => $r->tariff_cap,
@@ -126,14 +127,14 @@ class MemberSelfService
         if ($catalog) {
             $names = CoverageRule::where('guarantee_version_id', $v->id)->pluck('label', 'rule_key');
             foreach ($v->limits()->where('active', true)->orderBy('id')->get() as $l) {
-                $limitRows[] = ['label' => $l->label ?: 'Plafond', 'amount' => $l->amount_minor, 'max_count' => $l->max_count,
-                    'scope' => CoverageLimit::SCOPES[$l->scope] ?? $l->scope, 'holder' => CoverageLimit::HOLDERS[$l->holder] ?? $l->holder,
-                    'for' => $l->rule_keys ? collect($l->rule_keys)->map(fn ($k) => $names[$k] ?? '')->filter()->implode(', ') : 'toutes les garanties'];
+                $limitRows[] = ['label' => $l->label ?: __('Plafond'), 'amount' => $l->amount_minor, 'max_count' => $l->max_count,
+                    'scope' => __(CoverageLimit::SCOPES[$l->scope] ?? $l->scope), 'holder' => __(CoverageLimit::HOLDERS[$l->holder] ?? $l->holder),
+                    'for' => $l->rule_keys ? collect($l->rule_keys)->map(fn ($k) => $names[$k] ?? '')->filter()->implode(', ') : __('toutes les garanties')];
             }
         } else {
             foreach (Ceiling::with('actType')->where('guarantee_version_id', $v->id)->get() as $c) {
-                $limitRows[] = ['label' => $c->actType?->label ?? 'Tous les soins', 'amount' => (int) $c->ceiling_minor, 'max_count' => null,
-                    'scope' => Ceiling::PERIODS[$c->period] ?? $c->period, 'holder' => 'par adhérent', 'for' => $c->actType?->label ?? 'tous les soins'];
+                $limitRows[] = ['label' => $c->actType?->label ?? __('Tous les soins'), 'amount' => (int) $c->ceiling_minor, 'max_count' => null,
+                    'scope' => __(Ceiling::PERIODS[$c->period] ?? $c->period), 'holder' => __('par adhérent'), 'for' => $c->actType?->label ?? __('tous les soins')];
             }
         }
 

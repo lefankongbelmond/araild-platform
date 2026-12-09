@@ -209,6 +209,7 @@ Un passage en tables préfixées a échoué une fois, sur une donnée de test : 
 - **Application Android 0.2.0-beta** : compilée en CI, avec contrôle lint, mais jamais installée sur un téléphone.
 - **Pas d'authentification unique (SSO)** entre les espaces. « Mes espaces » relie les comptes sans les fusionner (décision n° 4).
 - **Fichiers exportés** : en-têtes et valeurs traduits depuis la VERSION 2027.01.13 (cotisations, factures, portail prestataire, rapports, pilotage, états comptables). L'export pour l'envoi de SMS garde volontairement des noms de colonnes techniques.
+- **Défauts relevés pendant la rédaction des guides officiels** : corrigés dans la VERSION 2027.01.14 (calcul de quote-part des formules du catalogue, paiement d'un remboursement, journaux comptable et d'audit, pagination traduite, rôles et droits, convention vue par l'établissement…). Le champ date suit toujours la langue du navigateur.
 - **Textes enregistrés** (libellés d'écritures comptables, notes d'historique, descriptions d'incidents) : en français, par principe ; ils ne sont pas retraduits à l'affichage.
 - **Alertes par e-mail à l'adresse de la mutuelle** (nouvelle demande d'adhésion en ligne, nouvelle demande « Je m'engage » ou « Soutenir ») et erreurs techniques de création d'une mutuelle : en français.
 - **Volumes au-delà de la mesure** : non mesurés. Voir l'hébergement réel au § 4.3.

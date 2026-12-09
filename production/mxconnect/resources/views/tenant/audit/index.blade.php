@@ -7,7 +7,7 @@
   <form method="GET" class="mt-4">
     <select name="type" onchange="this.form.submit()" class="rounded-md border-ink/20 bg-white px-3 py-2 text-sm">
       <option value="">{{ __('mxconnect.audit.all_types') }}</option>
-      @foreach ($types as $t)<option value="{{ $t }}" @selected($type===$t)>{{ $t }}</option>@endforeach
+      @foreach ($types as $t)<option value="{{ $t }}" @selected($type===$t)>{{ $objects[$t] ?? $t }}</option>@endforeach
     </select>
   </form>
 
@@ -24,10 +24,10 @@
           <tr>
             <td class="px-4 py-2 text-ink/60">{{ \Illuminate\Support\Carbon::parse($a->created_at)->format('d/m/Y H:i') }}</td>
             <td class="px-4 py-2">
-              <span class="rounded-full px-2 py-0.5 text-xs {{ ['created'=>'bg-sage/15 text-sage','updated'=>'bg-mist text-ink','deleted'=>'bg-clay/15 text-clay'][$a->event] ?? 'bg-mist' }}">{{ $a->event }}</span>
+              <span class="rounded-full px-2 py-0.5 text-xs {{ ['created'=>'bg-sage/15 text-sage','updated'=>'bg-mist text-ink','deleted'=>'bg-clay/15 text-clay'][$a->event] ?? 'bg-mist' }}">{{ $events[$a->event] ?? $a->event }}</span>
             </td>
-            <td class="px-4 py-2">{{ class_basename($a->auditable_type) }} #{{ $a->auditable_id }}</td>
-            <td class="px-4 py-2 text-ink/50">{{ $a->user_id ? '#'.$a->user_id : '—' }}</td>
+            <td class="px-4 py-2">{{ $objects[class_basename($a->auditable_type)] ?? class_basename($a->auditable_type) }} {{ __('n° :id', ['id' => $a->auditable_id]) }}</td>
+            <td class="px-4 py-2 text-ink/50">{{ $a->user_id ? ($people[$a->user_id] ?? __('Compte n° :id', ['id' => $a->user_id])) : '—' }}</td>
           </tr>
         @empty
           <tr><td colspan="4" class="px-4 py-10 text-center text-ink/40">{{ __('mxconnect.audit.empty') }}</td></tr>
@@ -50,8 +50,8 @@
             @forelse ($access as $a)
               <tr>
                 <td class="px-4 py-2 text-ink/60">{{ \Illuminate\Support\Carbon::parse($a->occurred_at)->format('d/m/Y H:i') }}</td>
-                <td class="px-4 py-2">{{ $a->who ?? ($a->user_id ? '#' . $a->user_id : __('Administration du réseau')) }}</td>
-                <td class="px-4 py-2">@if ($a->action === 'test_data_reset'){{ __('Réinitialisation de la MUTUELLE TEST') }} @elseif ($a->action === 'identity_updated'){{ __('Identité et langue de la mutuelle modifiées') }} @else{{ isset(\App\Support\HealthAccessLog::LABELS[$a->object_type]) ? __(\App\Support\HealthAccessLog::LABELS[$a->object_type]) : $a->object_type }}{{ $a->object_id ? ' #' . $a->object_id : '' }}@endif</td>
+                <td class="px-4 py-2">{{ $a->who ?? ($a->user_id ? __('Compte n° :id', ['id' => $a->user_id]) : __('Administration du réseau')) }}</td>
+                <td class="px-4 py-2">@if ($a->action === 'test_data_reset'){{ __('Réinitialisation de la MUTUELLE TEST') }} @elseif ($a->action === 'identity_updated'){{ __('Identité et langue de la mutuelle modifiées') }} @else{{ isset(\App\Support\HealthAccessLog::LABELS[$a->object_type]) ? __(\App\Support\HealthAccessLog::LABELS[$a->object_type]) : $a->object_type }}{{ $a->object_id ? ' ' . __('n° :id', ['id' => $a->object_id]) : '' }}@endif</td>
                 <td class="px-4 py-2 text-ink/50">{{ $a->ip ?? '—' }}</td>
               </tr>
             @empty

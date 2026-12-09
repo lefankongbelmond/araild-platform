@@ -7,12 +7,12 @@
     $sim = $simulation;
   @endphp
   <a href="{{ route('formulas.index') }}" class="text-sm text-ink/50 hover:underline">{{ __('&larr; Catalogue des formules') }}</a>
-  <x-tenant.hero icon="library" kicker="Formule · {{ $g->code }}" tone="brand" class="mt-2">
+  <x-tenant.hero icon="library" kicker="{{ __('Formule') }} · {{ $g->code }}" tone="brand" class="mt-2">
     <x-slot:title>{{ $g->name }}</x-slot:title>
     <x-slot:subtitle>
       {{ __(\App\Support\CatalogLabels::STATUSES[$g->catalog_status ?? 'active'] ?? $g->catalog_status) }}
       · {{ __('version en cours V:no depuis le :date', ['no' => $v->version_no, 'date' => $v->valid_from?->format('d/m/Y')]) }}@if ($v->locked) {{ __('(déjà utilisée : toute modification ouvre une nouvelle version)') }}@endif
-      · cotisation {{ $currency->format($v->base_contribution_minor) }} / {{ \App\Support\CatalogLabels::periodicity($v) }}
+      · {{ __('cotisation :amount / :periodicity', ['amount' => $currency->format($v->base_contribution_minor), 'periodicity' => \App\Support\CatalogLabels::periodicity($v)]) }}
     </x-slot:subtitle>
     <x-slot:actions>
       @if ($g->is_example)<span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{{ __('Exemple') }}</span>@endif
@@ -54,7 +54,7 @@
                             @include('tenant.formulas._effective')
                             <button class="rounded-md bg-pine px-3 py-2 text-xs font-semibold text-white hover:bg-navy">{{ __('Enregistrer') }}</button>
                           </form>
-                          <form method="POST" action="{{ route('formulas.rules.destroy', [$g, $r]) }}" class="mt-2 grid w-64 gap-2" onsubmit="return confirm('Retirer cette garantie ? Ses délais de carence sont retirés aussi.')">@csrf
+                          <form method="POST" action="{{ route('formulas.rules.destroy', [$g, $r]) }}" class="mt-2 grid w-64 gap-2" onsubmit="return window.confirm({{ Js::from(__('Retirer cette garantie ? Ses délais de carence sont retirés aussi.')) }})">@csrf
                             @include('tenant.formulas._effective')
                             <button class="rounded-md border border-clay/40 px-3 py-2 text-xs font-semibold text-clay hover:bg-mist">{{ __('Retirer la garantie') }}</button>
                           </form>
@@ -103,7 +103,7 @@
                       @include('tenant.formulas._effective')
                       <button class="rounded-md bg-pine px-3 py-2 text-xs font-semibold text-white hover:bg-navy">{{ __('Enregistrer') }}</button>
                     </form>
-                    <form method="POST" action="{{ route('formulas.limits.destroy', [$g, $l]) }}" class="mt-2 grid w-64 gap-2" onsubmit="return confirm('Retirer ce plafond ?')">@csrf
+                    <form method="POST" action="{{ route('formulas.limits.destroy', [$g, $l]) }}" class="mt-2 grid w-64 gap-2" onsubmit="return window.confirm({{ Js::from(__('Retirer ce plafond ?')) }})">@csrf
                       @include('tenant.formulas._effective')
                       <button class="rounded-md border border-clay/40 px-3 py-2 text-xs font-semibold text-clay hover:bg-mist">{{ __('Retirer le plafond') }}</button>
                     </form>
@@ -142,7 +142,7 @@
                     <td class="py-2 pr-3">{{ $bc[$w->beneficiary_category] ?? $w->beneficiary_category }}</td>
                     <td class="py-2 pr-3"><b>{{ __(':days j', ['days' => $w->days]) }}</b></td>
                     <td class="py-2 text-right">@if ($canEdit)
-                      <form method="POST" action="{{ route('formulas.waiting.destroy', [$g, $w]) }}" onsubmit="return confirm('Retirer ce délai ?')">@csrf
+                      <form method="POST" action="{{ route('formulas.waiting.destroy', [$g, $w]) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer ce délai ?')) }})">@csrf
                         @if ($v->locked)<input type="hidden" name="effective_from" value="{{ now()->addDay()->toDateString() }}">@endif
                         <button class="text-xs font-semibold text-clay hover:underline">{{ __('Retirer') }}</button></form>@endif</td>
                   </tr>
@@ -189,7 +189,7 @@
         </form>
         @if ($sim)
           <div class="mt-4 rounded-md bg-mist p-4 text-sm" role="status">
-            <p class="font-bold {{ $sim['ok'] ? 'text-pine' : 'text-clay' }}">{{ $sim['label'] }}</p>
+            <p class="font-bold {{ $sim['ok'] ? 'text-pine' : 'text-clay' }}">{{ __($sim['label']) }}</p>
             @if ($sim['rule'])<p class="text-xs text-ink/60">{{ __('Garantie appliquée : :rule (:rate)', ['rule' => $sim['rule'], 'rate' => $pct($sim['rate'])]) }}</p>@endif
             @if (! $sim['ok'])<ul class="mt-1 list-disc pl-5 text-xs text-ink/70">@foreach ($sim['reasons'] as $why)<li>{{ __('mxconnect.rights.' . $why) }}</li>@endforeach</ul>@endif
             @if ($sim['waiting_until'])<p class="text-xs text-ink/70">{{ __('Fin du délai de carence (:waiting_days j) : :date', ['waiting_days' => $sim['waiting_days'], 'date' => \Illuminate\Support\Carbon::parse($sim['waiting_until'])->format('d/m/Y')]) }}</p>@endif
@@ -201,7 +201,7 @@
               <div class="flex justify-between gap-2"><dt>{{ __('Non couvert (hors tarif, au-delà du plafond, refus)') }}</dt><dd class="tabular-nums">{{ $currency->format($sim['non_covered']) }}</dd></div>
               <div class="flex justify-between gap-2"><dt>{{ __('À payer par le patient') }}</dt><dd class="font-semibold tabular-nums">{{ $currency->format($sim['patient']) }}</dd></div>
               @foreach ($sim['limits'] as $lv)
-                <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $lv['label'] }} ({{ $lv['scope'] }})</dt><dd class="tabular-nums">@if ($lv['remaining_before'] !== null){{ $currency->format($lv['remaining_before']) }} → {{ $currency->format($lv['remaining_after']) }}@endif @if ($lv['remaining_count'] !== null) · {{ __(':count acte(s) restant(s)', ['count' => $lv['remaining_count']]) }}@endif</dd></div>
+                <div class="flex justify-between gap-2 text-xs text-ink/60"><dt>{{ $lv['label'] }} ({{ __($lv['scope']) }})</dt><dd class="tabular-nums">@if ($lv['remaining_before'] !== null){{ $currency->format($lv['remaining_before']) }} → {{ $currency->format($lv['remaining_after']) }}@endif @if ($lv['remaining_count'] !== null) · {{ __(':count acte(s) restant(s)', ['count' => $lv['remaining_count']]) }}@endif</dd></div>
               @endforeach
             </dl>
           </div>

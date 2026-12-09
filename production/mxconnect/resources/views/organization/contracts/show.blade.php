@@ -16,7 +16,7 @@
   @if ($errors->any())<div class="mt-4 rounded-md border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-clay"><ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
   <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <x-tenant.kpi label="{{ __('Salariés couverts') }}" :value="count($d['workers'])" icon="users" tone="brand"/>
+    <x-tenant.kpi label="{{ __('Salariés couverts') }}" :value="collect($d['workers'])->where('coverage', 'covered')->count()" icon="users" tone="brand" hint="{{ __('sur :n salarié(s) rattaché(s)', ['n' => count($d['workers'])]) }}"/>
     <x-tenant.kpi label="{{ __('Cotisations par échéance') }}" :value="$fmt($t['contribution'])" icon="coins" tone="teal"/>
     <x-tenant.kpi label="{{ __('Part patronale') }}" :value="$fmt($t['employer'])" icon="library" tone="leaf" hint="{{ __(':p % de chaque cotisation', ['p' => $c['pct']]) }}"/>
     <x-tenant.kpi label="{{ __('Part salariale') }}" :value="$fmt($t['worker'])" icon="user-plus" tone="violet"/>

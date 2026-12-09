@@ -28,7 +28,7 @@
               <td class="px-4 py-2">{{ __('mxconnect.quality.chk_'.$c['key']) }}</td>
               <td class="px-4 py-2 text-right text-ink/60">{{ $c['total'] > 0 ? $c['passed'].' / '.$c['total'] : '—' }}</td>
               <td class="px-4 py-2 text-right font-medium {{ $c['total']===0 ? 'text-ink/30' : ($c['rate'] >= 0.8 ? 'text-sage' : 'text-clay') }}">
-                {{ $c['total'] > 0 ? number_format($c['rate']*100,0).'%' : 'n/a' }}
+                {{ $c['total'] > 0 ? \App\Support\Locales::number($c['rate'] * 100) . ' %' : __('n/d') }}
               </td>
               <td class="px-4 py-2 text-right text-ink/40">{{ __('×:weight', ['weight' => $c['weight']]) }}</td>
             </tr>

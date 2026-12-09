@@ -90,7 +90,7 @@ class AccountingService
                 $movement->moved_on->toDateString(),
                 debitNumber: $treasury, creditNumber: $income,
                 amountMinor: $movement->amount_minor,
-                label: "Encaissement {$movement->source}",
+                label: self::movementLabel('inflow', (string) $movement->source),
                 piece: $movement->linked_reference,
             );
         } else {
@@ -101,7 +101,7 @@ class AccountingService
                 amountMinor: $movement->amount_minor,
                 label: in_array($movement->source, ['contribution', 'membership_fee'], true)
                     ? 'Annulation d’encaissement ' . preg_replace('/^ANN-/', '', (string) $movement->linked_reference)
-                    : "Décaissement {$movement->source}",
+                    : self::movementLabel('outflow', (string) $movement->source),
                 piece: $movement->linked_reference,
             );
         }
@@ -123,6 +123,37 @@ class AccountingService
         '131' => 'Résultat net : bénéfice',
         '139' => 'Résultat net : perte',
     ];
+
+    /** Libellé ENREGISTRÉ (en français, comme tous les textes stockés) d'une écriture de trésorerie. */
+    public static function movementLabel(string $direction, string $source): string
+    {
+        $name = trans('mxconnect.treasury.src_' . $source, [], 'fr');
+        $name = str_starts_with($name, 'mxconnect.') ? $source : $name;
+
+        return ($direction === 'inflow' ? 'Encaissement · ' : 'Décaissement · ') . $name;
+    }
+
+    /**
+     * Libellé AFFICHÉ d'une écriture : les libellés produits par le logiciel sont traduits dans la langue de
+     * la personne (y compris les anciens « Encaissement contribution »), un libellé saisi reste tel quel.
+     */
+    public static function displayLabel(?string $label): string
+    {
+        $label = (string) $label;
+        if (preg_match('/^(Encaissement|Décaissement)(?: ·)? ([a-z_]+|Cotisation|Droit d’adhésion|Facture prestataire|Remboursement|Autre)$/u', $label, $m)) {
+            $codes = ['Cotisation' => 'contribution', 'Droit d’adhésion' => 'membership_fee', 'Facture prestataire' => 'provider_invoice', 'Remboursement' => 'reimbursement', 'Autre' => 'other'];
+            $code = $codes[$m[2]] ?? $m[2];
+            $key = 'mxconnect.treasury.src_' . $code;
+            $name = trans()->has($key) ? __($key) : $code;
+
+            return $m[1] === 'Encaissement' ? __('Encaissement · :source', ['source' => $name]) : __('Décaissement · :source', ['source' => $name]);
+        }
+        if (preg_match('/^Annulation d’encaissement (\S+)$/u', $label, $m)) {
+            return __('Annulation d’encaissement :ref', ['ref' => $m[1]]);
+        }
+
+        return $label;
+    }
 
     public function isYearClosed(int $year): bool
     {

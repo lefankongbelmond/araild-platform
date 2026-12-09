@@ -49,18 +49,47 @@ class ClaimSettlementController extends Controller
             return back()->with('error', __('mxconnect.settlement.self_pay_blocked'));
         }
 
-        DB::transaction(function () use ($request, $reimbursement) {
-            $reimbursement->update(['status' => 'paid', 'validated_by' => $request->user()->id]);
+        // Paiement EFFECTUÉ hors plateforme : mode, référence et date, mêmes contrôles que pour une facture.
+        $detailed = \Illuminate\Support\Facades\Schema::hasColumn('reimbursements', 'payment_reference');
+        $modes = \App\Services\Tenant\ProviderBillingService::MODES;
+        $mode = (string) $request->input('mode', 'bank');
+        $reference = trim((string) $request->input('payment_reference', ''));
+        $day = \Illuminate\Support\Carbon::parse($request->input('paid_on') ?: now()->toDateString())->startOfDay();
+        $refusal = match (true) {
+            ! array_key_exists($mode, $modes) => __('Mode de paiement inconnu.'),
+            $detailed && mb_strlen($reference) < 3 => __('Indiquez la référence du paiement effectué (n° de virement, de transaction Mobile Money ou de reçu de caisse).'),
+            $day->gt(now()->startOfDay()) => __('La date du paiement ne peut pas être dans le futur : enregistrez le paiement une fois effectué.'),
+            app(\App\Services\AccountingService::class)->isYearClosed((int) $day->year) => __('L’exercice :year est clôturé : choisissez une date dans un exercice ouvert.', ['year' => $day->year]),
+            (bool) \App\Models\Tenant\AccountingDay::whereDate('day', $day->toDateString())->first()?->isClosed() => __('La journée du :date est arrêtée (arrêté de caisse) : choisissez une autre date.', ['date' => $day->format('d/m/Y')]),
+            default => null,
+        };
+        if ($refusal) {
+            return back()->with('error', $refusal);
+        }
+
+        $done = DB::transaction(function () use ($request, $reimbursement, $detailed, $mode, $reference, $day) {
+            $r = Reimbursement::whereKey($reimbursement->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($r->status, ['requested', 'processed', 'prepared'], true)) {
+                return false;   // déjà payé entre-temps : jamais deux sorties de trésorerie
+            }
+            $amount = (int) ($r->granted_minor ?? $r->requested_minor);
+            $r->update(['status' => 'paid', 'validated_by' => $request->user()->id, 'granted_minor' => $amount]
+                + ($detailed ? ['payment_mode' => $mode, 'payment_reference' => mb_substr($reference, 0, 60), 'paid_on' => $day->toDateString()] : []));
 
             TreasuryMovement::create([
                 'direction'        => 'outflow',
                 'source'           => 'reimbursement',
-                'amount_minor'     => $reimbursement->granted_minor,
-                'mode'             => $request->get('mode', 'bank'),
-                'linked_reference' => 'RMB-' . $reimbursement->id,
-                'moved_on'         => now()->toDateString(),
+                'amount_minor'     => $amount,
+                'mode'             => $mode,
+                'linked_reference' => 'RMB-' . $r->id,
+                'moved_on'         => $day->toDateString(),
             ]);
+
+            return true;
         });
+        if (! $done) {
+            return back()->with('error', __('Ce remboursement a déjà été payé.'));
+        }
 
         return back()->with('success', __('mxconnect.settlement.reimbursement_paid'));
     }

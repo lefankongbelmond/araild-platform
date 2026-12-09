@@ -20,7 +20,7 @@
   <div class="mt-6 grid gap-4 md:grid-cols-4">
     <div class="rounded-lg border border-ink/10 bg-white p-4">
       <div class="text-sm text-ink/50">{{ __('mxconnect.solvency.loss_ratio') }}</div>
-      <div class="mt-1 text-3xl font-semibold {{ $bandTone }}">{{ $lossRatio !== null ? number_format($lossRatio * 100, 1).'%' : '—' }}</div>
+      <div class="mt-1 text-3xl font-semibold {{ $bandTone }}">{{ $lossRatio !== null ? \App\Support\Locales::number($lossRatio * 100, 1) . ' %' : '—' }}</div>
       <div class="mt-1 text-xs {{ $bandTone }}">{{ __('mxconnect.solvency.band_'.$lossBand) }}</div>
     </div>
     <div class="rounded-lg border border-ink/10 bg-white p-4">

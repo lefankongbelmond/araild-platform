@@ -75,7 +75,7 @@
               @if ($status !== 'paid' && $paid > 0)<div class="text-xs text-ink/50">{{ __('acompte :amount', ['amount' => $c->format($paid)]) }}</div>@endif</td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
               @if ($sch->status !== 'paid' && $canCollect)
-                <form method="POST" action="{{ route('contributions.pay', $sch) }}" class="inline-flex items-center gap-2" onsubmit="return confirm('Encaisser {{ $c->format($rest) }} pour {{ $sch->label() }} ?')">@csrf
+                <form method="POST" action="{{ route('contributions.pay', $sch) }}" class="inline-flex items-center gap-2" onsubmit="return window.confirm({{ Js::from(__('Encaisser :amount pour :label ?', ['amount' => $c->format($rest), 'label' => $sch->label()])) }})">@csrf
                   <select name="mode" class="rounded-md border border-ink/15 px-2 py-1 text-xs" aria-label="{{ __('Mode') }}">
                     <option value="cash">{{ __('mxconnect.contribution.cash') }}</option>
                     <option value="group">{{ __('Versement groupé') }}</option>

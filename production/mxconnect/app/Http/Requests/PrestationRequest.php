@@ -20,7 +20,8 @@ class PrestationRequest extends FormRequest
             'provider_id' => ['required', 'integer'],           // central care_providers id
             'care_date'   => ['required', 'date'],
             'total'       => ['required', 'numeric', 'min:0'],  // major units, converted in controller
-            'channel'     => ['required', Rule::in(['reimbursement', 'tiers_payant'])],
+            // Le mode de règlement (remboursement ou tiers payant) ne se choisit pas ici : il se décide
+            // ensuite dans le cadre « Règlement » du recours (remboursement) ou par la facture de l'établissement.
         ];
     }
 }

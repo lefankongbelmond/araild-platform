@@ -139,15 +139,23 @@ class SpaceController extends Controller
 
             return [
                 // Les notes internes de la mutuelle et son historique ne sont jamais montrés à l'établissement.
-                'convention' => $c ? collect($c->toArray())->only(['reference', 'signed_on', 'starts_on', 'ends_on', 'active', 'contact_name',
-                    'contact_phone', 'transmission_days', 'payment_days', 'billing_terms'])->all() : null,
+                // Dates rendues en AAAA-MM-JJ : la sérialisation ISO (UTC) décalait l'affichage d'un jour.
+                'convention' => $c ? collect($c->toArray())->only(['reference', 'active', 'contact_name',
+                    'contact_phone', 'transmission_days', 'payment_days', 'billing_terms'])->all()
+                    + ['signed_on' => $c->signed_on?->toDateString(), 'starts_on' => $c->starts_on?->toDateString(), 'ends_on' => $c->ends_on?->toDateString()] : null,
                 'inForce' => (bool) $c?->inForce(),
                 'acts' => ActType::orderBy('category')->orderBy('label')->get(['code', 'label', 'category', ...($hasTariff ? ['tariff_minor'] : [])])->toArray(),
                 'hasTariff' => $hasTariff,
                 // Garanties dont la version en cours accepte cet établissement (réseau vide = ouvert à tous).
                 'guarantees' => GuaranteeVersion::with('guarantee')->whereNull('valid_to')->get()
                     ->filter(fn ($v) => $v->guarantee && (! is_array($v->provider_network) || in_array($pid, $v->provider_network, true)))
-                    ->map(fn ($v) => ['name' => $v->guarantee->name, 'rate' => $v->coverage_rate, 'copay' => $v->copay_rate, 'open' => ! is_array($v->provider_network)])
+                    ->map(function ($v) {
+                        // Formule du catalogue : un taux par garantie (catégorie de soins) → fourchette des taux en vigueur.
+                        $rates = $v->hasCatalog() ? $v->rules()->where('active', true)->pluck('coverage_rate')->map(fn ($r) => (float) $r) : null;
+
+                        return ['name' => $v->guarantee->name, 'rate' => $v->hasCatalog() ? null : $v->coverage_rate, 'copay' => $v->copay_rate,
+                            'catalog' => $v->hasCatalog(), 'rate_min' => $rates?->min(), 'rate_max' => $rates?->max(), 'open' => ! is_array($v->provider_network)];
+                    })
                     ->values()->all(),
             ];
         });

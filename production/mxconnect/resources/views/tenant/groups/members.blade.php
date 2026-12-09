@@ -20,7 +20,7 @@
     @forelse ($active as $m)
       <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
         <span><b>{{ $m->account?->name }}</b> <span class="text-xs text-ink/50">{{ __('· membre depuis le :date', ['date' => $m->updated_at->format('d/m/Y')]) }}</span></span>
-        <form method="POST" action="{{ route('social-groups.members.decide', [$group->id, $m->id]) }}" onsubmit="return confirm('Retirer ce membre du groupe ?')">@csrf<input type="hidden" name="action" value="remove"><button class="text-xs text-clay hover:underline">{{ __('Retirer') }}</button></form>
+        <form method="POST" action="{{ route('social-groups.members.decide', [$group->id, $m->id]) }}" onsubmit="return window.confirm({{ Js::from(__('Retirer ce membre du groupe ?')) }})">@csrf<input type="hidden" name="action" value="remove"><button class="text-xs text-clay hover:underline">{{ __('Retirer') }}</button></form>
       </div>
     @empty
       <p class="px-4 py-8 text-center text-sm text-ink/45">{{ __('Aucun membre.') }}</p>
