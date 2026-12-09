@@ -84,6 +84,10 @@ it('annule une partie d’un encaissement : échéances récentes rouvertes, tr�
     // Reçu : « PARTIELLEMENT ANNULÉ » avec le montant maintenu ; relevé : montant net et détail de l'annulation.
     $pid = $this->mutual->run(fn () => ContributionPayment::whereNotNull('replaces_id')->value('id'));
     expect(as_('tres@equipe.test')->get($h . "/recus/{$pid}")->assertOk()->getContent())->toContain('PARTIELLEMENT ANNULÉ')->toContain('3 000 saisis en trop')->toContain('Montant maintenu');
+    // Le bandeau suit la langue de la personne qui consulte (retests phase 7 : il était écrit en dur en français).
+    $this->mutual->run(fn () => \App\Models\Tenant\User::where('email', 'tres@equipe.test')->update(['locale' => 'en']));
+    expect(as_('tres@equipe.test')->get($h . "/recus/{$pid}")->getContent())->toContain('PARTIALLY CANCELLED.')->toContain('Amount kept:')->not->toContain('PARTIELLEMENT ANNULÉ');
+    $this->mutual->run(fn () => \App\Models\Tenant\User::where('email', 'tres@equipe.test')->update(['locale' => null]));
     as_('tres@equipe.test')->get($h . "/cotisations/adherent/{$id}")->assertSee('annulés le', false)->assertSee('encaissés', false)
         ->assertDontSee('line-through', false)->assertSee('Demander l’annulation', false);
 

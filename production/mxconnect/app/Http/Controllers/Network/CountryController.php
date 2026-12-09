@@ -80,7 +80,7 @@ class CountryController extends Controller
         });
 
         return back()->with('success', $added
-            ? count($added) . ' pays ajouté(s) : ' . implode(', ', $added) . '.'
+            ? __(':count pays ajouté(s) : :list.', ['count' => count($added), 'list' => implode(', ', $added)])
             : __('Aucun pays ajouté : ils figurent déjà dans la liste.'));
     }
 
@@ -90,6 +90,6 @@ class CountryController extends Controller
         $this->authorize('manage-config');
         $country->update(['active' => ! $country->active]);
 
-        return back()->with('success', "{$country->name} : " . ($country->active ? 'activé.' : __('désactivé (les mutuelles existantes ne sont pas touchées).')));
+        return back()->with('success', ($country->active ? __(':name : activé.', ['name' => $country->name]) : __(':name : désactivé (les mutuelles existantes ne sont pas touchées).', ['name' => $country->name])));
     }
 }

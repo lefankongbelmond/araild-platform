@@ -96,7 +96,7 @@ class GuaranteeController extends Controller
 
         return redirect()->route('guarantees.show', $guarantee)->with('success', $version->is($current)
             ? __('Réseau de soins mis à jour.')
-            : "Réseau de soins enregistré dans la version V{$version->version_no}, applicable à partir du {$version->valid_from->format('d/m/Y')} (la version précédente, déjà utilisée par des recours, reste inchangée).");
+            : __('Réseau de soins enregistré dans la version V:no, applicable à partir du :date (la version précédente, déjà utilisée par des recours, reste inchangée).', ['no' => $version->version_no, 'date' => $version->valid_from->format('d/m/Y')]));
     }
 
     /** Roll to a new version — closes the current one, opens the successor. */
@@ -158,7 +158,7 @@ class GuaranteeController extends Controller
 
         return redirect()->route('guarantees.show', $guarantee)->with('success', $version->is($current)
             ? __('Plafonds et exclusions enregistrés.')
-            : "Plafonds et exclusions enregistrés dans la version V{$version->version_no}, applicable à partir du {$version->valid_from->format('d/m/Y')} (la version précédente, déjà utilisée par des recours, reste inchangée).");
+            : __('Plafonds et exclusions enregistrés dans la version V:no, applicable à partir du :date (la version précédente, déjà utilisée par des recours, reste inchangée).', ['no' => $version->version_no, 'date' => $version->valid_from->format('d/m/Y')]));
     }
 
     private function currency(): Currency

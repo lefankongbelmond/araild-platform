@@ -82,8 +82,9 @@ class PharmacyService
                     $already = $this->alreadyDispensed($prescription->id, $m->id);
                     if ($already + $qd > $qp * $cycles) {
                         throw new AccountingRefusal($already >= $qp * $cycles
-                            ? "Ordonnance déjà utilisée : {$m->label} a déjà été délivré en totalité pour cette ordonnance" . ($cycles > 1 ? ' (renouvellements compris).' : '.')
-                            : "{$m->label} : il reste " . ($qp * $cycles - $already) . ' unité(s) à délivrer sur cette ordonnance.');
+                            ? ($cycles > 1 ? __('Ordonnance déjà utilisée : :label a déjà été délivré en totalité pour cette ordonnance (renouvellements compris).', ['label' => $m->label])
+                                : __('Ordonnance déjà utilisée : :label a déjà été délivré en totalité pour cette ordonnance.', ['label' => $m->label]))
+                            : __(':label : il reste :qty unité(s) à délivrer sur cette ordonnance.', ['label' => $m->label, 'qty' => $qp * $cycles - $already]));
                     }
                     $unit = max(0, (int) $l['unit_price_minor']);
                     $amount = $unit * $qd;

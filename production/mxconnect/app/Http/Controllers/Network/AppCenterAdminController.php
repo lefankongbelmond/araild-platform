@@ -134,8 +134,7 @@ class AppCenterAdminController extends Controller
         }
         $match = array_values(array_intersect($info['fingerprints'], $official));
         if (! $match) {
-            return back()->withErrors(['apk' => __('Signature refusée : cet APK n’est pas signé avec la clé officielle (empreinte trouvée : ')
-                . substr($info['fingerprints'][0], 0, 23) . '…). Un APK de débogage ou signé avec une autre clé n’est jamais publié.']);
+            return back()->withErrors(['apk' => __('Signature refusée : cet APK n’est pas signé avec la clé officielle (empreinte trouvée : :print…). Un APK de débogage ou signé avec une autre clé n’est jamais publié.', ['print' => substr($info['fingerprints'][0], 0, 23)])]);
         }
 
         $sha = hash_file('sha256', $file->getRealPath());

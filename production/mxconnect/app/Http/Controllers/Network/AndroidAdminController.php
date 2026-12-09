@@ -71,7 +71,7 @@ class AndroidAdminController extends Controller
         $document->update(['status' => 'published', 'published_at' => now()]);
 
         return redirect()->route('network.android.legal')->with('success', __(':document version :version publiée.', ['document' => $document->label(), 'version' => $document->version])
-            . ($document->requires_reacceptance ? ' Tous les comptes devront la valider à leur prochaine action.' : ' Elle s’applique aux nouveaux comptes ; les comptes existants ne sont pas bloqués.'));
+            . ($document->requires_reacceptance ? ' ' . __('Tous les comptes devront la valider à leur prochaine action.') : ' ' . __('Elle s’applique aux nouveaux comptes ; les comptes existants ne sont pas bloqués.')));
     }
 
     public function feedback(Request $request)

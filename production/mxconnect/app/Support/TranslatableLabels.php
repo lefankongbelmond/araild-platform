@@ -15,6 +15,7 @@ class TranslatableLabels
         [\App\Support\JsTranslations::class, 'SOCIAL'],   // textes du JavaScript du réseau (M2b)
         [\App\Services\Social\EditorialService::class, 'CALENDAR_STATUSES'],   // calendrier éditorial (N6)
         [\App\Services\Tenant\SignalBoardService::class, 'STATUSES'], [\App\Models\Tenant\Alert::class, 'DECISIONS'],   // tableau des signaux (2027.01.11)
+        [\App\Http\Controllers\Tenant\BillingController::class, 'RIGHTS'], [\App\Http\Controllers\Tenant\BillingController::class, 'INVOICE_STATUSES'],   // Facturation (retests phase 7)
         // Back-office des mutuelles (M3a, 2026-11-30)
         [\App\Support\TenantNav::class, 'ROLE_LABELS'], [\App\Support\TenantNav::class, 'ROLE_DESCRIPTIONS'],
         [\App\Support\CatalogLabels::class, 'STATUSES'], [\App\Models\Tenant\ProviderConvention::class, 'TYPES'],

@@ -135,3 +135,35 @@ it('dessine une icône pour chaque entrée des menus des quatre espaces', functi
     }
     expect(array_values(array_unique($missing)))->toBe([]);
 });
+
+// Retests de la phase 7 (2027-01-12) : des messages affichés à l'écran avaient échappé à la traduction parce
+// qu'ils étaient écrits sous des formes que les outils du chantier multilingue ne relevaient pas (concaténation,
+// sprintf, $errors[] = '…', fn () => '…', abort(…, '…'), ->with('success', "{$x} …")). Ces formes sont interdites :
+// un message affiché passe par __('… :variable', [...]). L'installateur (/_installation) reste en français à dessein.
+it('n’écrit en dur aucun message affiché dans les contrôleurs et les services', function () {
+    $patterns = [
+        'flash'  => '/->with\(\s*\'(?:success|error|ok|status|demo_ok|warning|info)\'\s*,\s*[\'"]/',
+        'errors' => '/\$errors\[\]\s*=\s*[\'"]/',
+        'abort'  => '/\babort(?:_if|_unless)?\([^;]*?,\s*[45]\d\d\s*,\s*[\'"]/s',
+        'done'   => '/\$this->done\([^;]*?,\s*[\'"]/',
+        'fn'     => '/\bfn\s*\([^)]*\)\s*=>\s*[\'"][A-ZÉÀ][^\'"]*\s/',
+        'printf' => '/\bsprintf\(\s*[\'"][A-ZÉÀ][^\'"]*\s[^\'"]*\s/',
+    ];
+    $found = [];
+    foreach ([app_path('Http/Controllers'), app_path('Services')] as $dir) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir)) as $f) {
+            if (! str_ends_with($f->getFilename(), '.php') || $f->getFilename() === 'InstallController.php') {
+                continue;
+            }
+            $src = file_get_contents($f->getPathname());
+            foreach ($patterns as $kind => $re) {
+                if (preg_match_all($re, $src, $m, PREG_OFFSET_CAPTURE)) {
+                    foreach ($m[0] as [$txt, $at]) {
+                        $found[] = $kind . ' ' . basename($f->getPathname()) . ':' . (substr_count(substr($src, 0, $at), "\n") + 1);
+                    }
+                }
+            }
+        }
+    }
+    expect($found)->toBe([]);
+});

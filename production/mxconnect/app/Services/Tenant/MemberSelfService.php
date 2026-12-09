@@ -224,7 +224,7 @@ class MemberSelfService
             abort_unless($m->dependents()->whereKey($dependentId)->exists(), 404);
         }
         abort_if(MemberChangeRequest::where('member_id', $m->id)->where('status', 'requested')->where('kind', $kind)
-            ->where('dependent_id', $dependentId)->exists(), 422, 'Une demande du même type est déjà en attente.');
+            ->where('dependent_id', $dependentId)->exists(), 422, __('Une demande du même type est déjà en attente.'));
 
         return MemberChangeRequest::create(['member_id' => $m->id, 'public_account_id' => $accountId, 'kind' => $kind,
             'dependent_id' => $dependentId, 'payload' => $payload, 'status' => 'requested']);

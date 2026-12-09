@@ -82,7 +82,7 @@ class CatalogImportController extends Controller
                     $contribution = $this->amount($p['contribution'] ?? 0);
                     if ($contribution <= 0) {
                         throw \Illuminate\Validation\ValidationException::withMessages([
-                            'g' => "« {$name} » : saisissez le montant de la cotisation avant l’import.",
+                            'g' => __('« :name » : saisissez le montant de la cotisation avant l’import.', ['name' => $name]),
                         ]);
                     }
                     $versioning->createWithFirstVersion(

@@ -57,7 +57,7 @@ class OnlineAdhesionController extends Controller
         // Décision finale : administrateur ou contrôleur-validateur uniquement.
         if (in_array($data['status'], ['accepted', 'rejected'], true)) {
             abort_unless($request->user()->hasAnyRole(['mutual_admin', 'controller_validator']), 403,
-                'La décision finale revient à l’administrateur ou au contrôleur-validateur.');
+                __('La décision finale revient à l’administrateur ou au contrôleur-validateur.'));
         }
         $this->adhesions->decide($r, $data['status'], $data['note'] ?? null, $request->user()->id, $request->user()->name);
 

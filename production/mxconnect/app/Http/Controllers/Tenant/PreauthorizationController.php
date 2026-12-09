@@ -101,7 +101,7 @@ class PreauthorizationController extends Controller
         $preauth->refresh();
 
         return back()->with('success', $d['decision'] === 'approved'
-            ? "Accord préalable n° {$preauth->number} accordé. Le prestataire le voit dans son portail."
+            ? __('Accord préalable n° :number accordé. Le prestataire le voit dans son portail.', ['number' => $preauth->number])
             : __('Demande rejetée. Le motif est communiqué au prestataire.'));
     }
 

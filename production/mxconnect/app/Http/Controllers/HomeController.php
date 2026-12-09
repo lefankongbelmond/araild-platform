@@ -78,7 +78,7 @@ class HomeController extends Controller
         ));
 
         return redirect()->to(route('home') . '#contact')
-            ->with('demo_ok', 'Merci ! Votre demande a bien été enregistrée. Notre équipe vous recontacte rapidement.');
+            ->with('demo_ok', __('Merci ! Votre demande a bien été enregistrée. Notre équipe vous recontacte rapidement.'));
     }
 
     /** Page « Se connecter » : chaque profil vers son espace. */

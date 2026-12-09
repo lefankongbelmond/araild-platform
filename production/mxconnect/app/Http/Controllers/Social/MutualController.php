@@ -173,7 +173,7 @@ class MutualController extends SocialController
             $msg = __('Les publications de :name réapparaîtront dans votre fil.', ['name' => $mutual->name]);
         } else {
             Mute::create(['public_account_id' => $viewer->id, 'mutual_id' => $mutual->id]);
-            $msg = "{$mutual->name} est masquée de votre fil d'accueil. Vous pouvez annuler depuis « Mes connexions ».";
+            $msg = __(':name est masquée de votre fil d’accueil. Vous pouvez annuler depuis « Mes connexions ».', ['name' => $mutual->name]);
         }
 
         if ($request->expectsJson()) {

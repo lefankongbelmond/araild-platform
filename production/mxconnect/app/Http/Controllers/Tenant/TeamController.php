@@ -48,7 +48,7 @@ class TeamController extends Controller
         [$user, $password] = $this->team->create($data, $data['roles'] ?? []);
 
         return redirect()->route('team.index')->with('team_password', [$user->name, $user->email, $password])
-            ->with('success', "{$user->name} fait maintenant partie de l’équipe.");
+            ->with('success', __(':name fait maintenant partie de l’équipe.', ['name' => $user->name]));
     }
 
     public function edit(Request $request, int $user)
@@ -95,7 +95,7 @@ class TeamController extends Controller
         $member = User::findOrFail($user);
         $this->team->resetMfa($member);
 
-        return back()->with('success', "{$member->name} configurera de nouveau la double authentification à sa prochaine connexion.");
+        return back()->with('success', __(':name configurera de nouveau la double authentification à sa prochaine connexion.', ['name' => $member->name]));
     }
 
     /** « Rôles et droits » : ce que chaque rôle voit dans le menu, et ses autorisations de validation. */

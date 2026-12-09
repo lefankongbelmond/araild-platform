@@ -179,7 +179,7 @@ class ContributionController extends Controller
             $n += $schedules->fee($sub, now()->startOfDay()) ? 1 : 0;
         }
 
-        return back()->with($n ? 'success' : 'error', $n ? 'Droit d’adhésion appelé : il figure dans l’échéancier et peut être encaissé.' : 'Aucun droit d’adhésion à appeler pour cet adhérent.');
+        return back()->with($n ? 'success' : 'error', $n ? __('Droit d’adhésion appelé : il figure dans l’échéancier et peut être encaissé.') : __('Aucun droit d’adhésion à appeler pour cet adhérent.'));
     }
 
     /** Règle de suspension : délai de grâce réglable par la mutuelle (2026-11-24). */
@@ -199,7 +199,7 @@ class ContributionController extends Controller
         \App\Models\Tenant\MutualSetting::put(\App\Support\ArrearsPolicy::KEY, $days > 0 ? (string) $days : null, $request->user()->id);
 
         return back()->with('success', $days > 0
-            ? "Délai de grâce enregistré : les droits sont suspendus {$days} jour(s) après une échéance impayée."
+            ? __('Délai de grâce enregistré : les droits sont suspendus :days jour(s) après une échéance impayée.', ['days' => $days])
             : __('Délai de grâce retiré : les droits sont suspendus dès le lendemain d’une échéance impayée.'));
     }
 
@@ -248,14 +248,15 @@ class ContributionController extends Controller
             ? CollectionCancellation::where('collection_ref', $payment->collection_ref)->where('status', 'approved')->orderBy('id')->get() : collect();
         if ($live === 0 && ($payment->trashed() || $approved->isNotEmpty())) {
             $c = $approved->last();
-            $banner = '<div style="border:2px solid #C0392B;color:#C0392B;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">ANNULÉ'
-                . ($c ? ' le ' . e($c->decided_at?->format('d/m/Y')) . ' — motif : ' . e($c->reason) : '') . '. Ce reçu n’a plus de valeur.</div>';
+            $banner = '<div style="border:2px solid #C0392B;color:#C0392B;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">'
+                . e($c ? __('ANNULÉ le :date — motif : :reason. Ce reçu n’a plus de valeur.', ['date' => $c->decided_at?->format('d/m/Y'), 'reason' => $c->reason])
+                    : __('ANNULÉ. Ce reçu n’a plus de valeur.')) . '</div>';
             $html = preg_replace('/<body([^>]*)>/', '<body$1>' . $banner, $html, 1);
         } elseif ($approved->isNotEmpty()) {
             // Annulation partielle (2027-01-10) : le reçu d'origine reste, avec le montant réellement maintenu.
-            $lines = $approved->map(fn ($c) => e($this->currency()->format((int) $c->amount_minor)) . ' annulés le ' . e($c->decided_at?->format('d/m/Y')) . ' — motif : ' . e($c->reason))->implode('<br>');
-            $banner = '<div style="border:2px solid #B9770E;color:#7E5109;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">PARTIELLEMENT ANNULÉ.<br>'
-                . $lines . '<br>Montant maintenu : ' . e($this->currency()->format($live)) . '.</div>';
+            $lines = $approved->map(fn ($c) => e(__(':amount annulés le :date — motif : :reason', ['amount' => $this->currency()->format((int) $c->amount_minor), 'date' => $c->decided_at?->format('d/m/Y'), 'reason' => $c->reason])))->implode('<br>');
+            $banner = '<div style="border:2px solid #B9770E;color:#7E5109;padding:.6rem 1rem;margin:1rem auto;max-width:640px;font:600 1rem system-ui,sans-serif">' . e(__('PARTIELLEMENT ANNULÉ.')) . '<br>'
+                . $lines . '<br>' . e(__('Montant maintenu : :amount.', ['amount' => $this->currency()->format($live)])) . '</div>';
             $html = preg_replace('/<body([^>]*)>/', '<body$1>' . $banner, $html, 1);
         }
 

@@ -1,7 +1,7 @@
 # MX-CONNECT — Rapport final de l'écosystème des 7 produits
 
-Période : du 06/12/2026 (audit, phase 1) au 06/01/2027 (lot I2, VERSION 2027.01.06).
-Livrable de référence : `mxconnect-maj-20270106.zip` (cumulatif). Déploiement : `GUIDE-DEPLOIEMENT.md`.
+Période : du 06/12/2026 (audit, phase 1) au 06/01/2027 (lot I2, VERSION 2027.01.06), puis **revalidation complète sur la version finale 2027.01.12** (§ 4 bis).
+Livrable de référence : `mxconnect-maj-20270112.zip` (cumulatif). Déploiement : `GUIDE-DEPLOIEMENT.md`.
 
 ## 1. En une page
 
@@ -9,10 +9,11 @@ Livrable de référence : `mxconnect-maj-20270106.zip` (cumulatif). Déploiement
   - le même code et la même base centrale ;
   - les mêmes règles : isolement des données de chaque mutuelle, aucune donnée médicale hors des espaces habilités, aucun faux chiffre, aucune fonction simulée.
 - **Les 7 produits sont utilisables.** Deux réserves seulement, qui dépendent de vos décisions : les cartes géographiques (décision n° 6) et les données médicales du portail prestataire, CIM-10 et examens (décision n° 5).
-- **Qualité vérifiée** :
-  - 295 tests automatiques Pest : 294 réussis, 1 mesure de charge lancée sur demande (réussie aussi) ;
-  - balayage navigateur de tous les espaces : 184 pages et 251 affichages, aucune erreur serveur, aucun débordement horizontal, aucune erreur JavaScript ;
-  - mesure de charge sur une mutuelle de 10 000 adhérents : toutes les pages répondent, la plus lente (pilotage de l'année) en 3 secondes environ sur la machine de test.
+- **Qualité vérifiée sur la version finale 2027.01.12** (§ 4 bis) :
+  - __PEST__ ;
+  - la même suite rejouée **en entier** en mode « tables préfixées » (comme sur LWS) : __PREFIX__ ;
+  - balayage navigateur de tous les espaces : 183 pages et 259 affichages, aucune erreur serveur, aucun débordement horizontal, aucune erreur JavaScript ;
+  - mesure de charge sur une mutuelle de 10 000 adhérents, deux modes de stockage, deux passages : toutes les pages répondent ; la plus lente, le pilotage de l'année, demande environ 5 secondes sur la machine de test (plus lente que lors du lot I2, voir § 4 bis).
 - **Avant la mise en service publique** :
   - compléter et publier les documents légaux ;
   - activer CamPay en mode réel ;
@@ -113,6 +114,81 @@ Le nouveau limiteur, nommé, compte **par espace** :
 
 Le test `CloisonnementSecuriteTest` le vérifie.
 
+## 4 bis. Revalidation sur la version finale (VERSION 2027.01.12)
+
+Cinq lots ont été livrés après le lot I2 : planning des pages de membres (N4), photos des publications programmées (N5), calendrier éditorial (N6), annulation partielle d'un encaissement, tableau des signaux anti-fraude. Toute la phase 7 a donc été rejouée sur la version finale.
+
+### Ce que demandait la phase 7 et ce qui le vérifie
+
+| Exigence | Vérification | Résultat |
+|---|---|---|
+| Interconnexion des modules | `IntegrationGlobaleTest` (toutes les vues compilées, syntaxe PHP, routes uniques et classées, tâches planifiées, icônes des menus) ; tests croisés mutuelle ↔ établissement (avis, factures, messagerie), mutuelle ↔ fédération et entreprise (indicateurs, missions, contrats), « Mes espaces », rapports mensuels | Réussi |
+| Sécurité | `CloisonnementSecuriteTest` : 12 combinaisons d'espaces refusées, jetons d'API non interchangeables, en-têtes de sécurité, exceptions CSRF limitées à 3 adresses, connexions limitées par espace | Réussi |
+| Multi-tenant | Suite **complète** rejouée en mode « tables préfixées », la configuration réelle sur LWS (au lot I2 : échantillon de 19 tests seulement) | __PREFIX__ |
+| Performance | Mesure de charge à 10 000 adhérents, en base dédiée et en tables préfixées, deux passages chacun | Toutes les pages répondent (tableau ci-dessous) |
+| Facturation | Abonnements et modules, CamPay (factures, boosters, versements), commissions et campagnes des partenaires, factures des établissements, appels groupés, cotisations, annulations totale et partielle | Réussi |
+| Permissions | Couverture des 4 matrices de droits (mutuelle, réseau, établissement, organisation), tests par rôle, balayage navigateur : aucun lien de menu refusé | Réussi |
+| Non-régression | 74 fichiers de tests | __PEST__ |
+
+### Balayage navigateur
+Même méthode qu'au lot I2, avec, en plus des liens des menus, les pages des lots récents : planning et calendrier de la mutuelle et d'une page de membre, tableau des signaux (et filtre « critique »), relevé d'un adhérent après annulation partielle, changements de formule, fidélisation, renouvellements, « Mon adhésion », « Mes espaces ».
+
+| Espace | Pages | Affichages | Erreurs serveur | Débordements | Erreurs JavaScript |
+|---|---|---|---|---|---|
+| Public | 14 | 28 | 0 | 0 | 0 |
+| Membre du réseau social | 56 | 64 | 0 | 0 | 0 |
+| Super-admin | 34 | 42 | 0 | 0 | 0 |
+| Administrateur de mutuelle | 56 | 63 | 0 | 0 | 0 |
+| Établissement de soins | 10 | 18 | 0 | 0 | 0 |
+| Fédération | 7 | 14 | 0 | 0 | 0 |
+| Entreprise | 6 | 12 | 0 | 0 | 0 |
+| Partenaire | 10 | 18 | 0 | 0 | 0 |
+| **Total** | **183** | **259** | **0** | **0** | **0** |
+
+Une seule page refusée, et c'est voulu : `/mutuelle-test` répond 404 parce que la mutuelle locale n'est pas marquée « mutuelle de test ». Données d'essai créées pour le balayage puis supprimées (vérifié).
+
+### Mesure de charge (10 000 adhérents, 240 000 échéances, 204 000 paiements)
+
+| Mesure | Base dédiée (2 passages) | Tables préfixées (2 passages) | Lot I2 (rappel) |
+|---|---|---|---|
+| Chargement des données | 11,2 s / 10,3 s | 11,9 s / 9,7 s | 7,0 s / 6,9 s |
+| Service de pilotage (année) | 5,2 s / 4,7 s | 5,3 s / 4,6 s | 2,9 s |
+| Service de fidélisation | 2,5 s / 2,4 s | 2,8 s / 2,4 s | 1,7 s |
+| Page Adhérents | 0,09 s / 0,07 s | 0,10 s / 0,09 s | 0,05–0,07 s |
+| Recherche d'un adhérent | 0,05 s / 0,05 s | 0,40 s / 0,05 s | 0,02–0,03 s |
+| Page Cotisations | 1,1 s / 1,2 s | 1,3 s / 1,3 s | 0,8 s |
+| Page Pilotage | 4,6 s / 4,8 s | 5,5 s / 4,9 s | 2,9–3,0 s |
+| Page Fidélisation | 3,0 s / 2,7 s | 2,6 s / 2,3 s | 1,5–1,6 s |
+| Page Renouvellements | 2,0 s / 1,8 s | 2,1 s / 1,5 s | 1,1 s |
+
+Toutes les pages répondent 200 ; mémoire maximale 219 Mo ; données supprimées à la fin.
+
+**Lecture honnête** : les temps sont 1,5 à 1,8 fois plus longs qu'au lot I2. Ce n'est pas une régression du code :
+- le code mesuré (services de pilotage, de fidélisation et de renouvellement) n'a pas changé depuis le lot I2 ;
+- le simple chargement des données, qui n'utilise pas le code de l'application, a ralenti dans la même proportion (6,9 s → 10 à 12 s) ;
+- c'est donc la machine de test (redémarrée entre-temps) qui est plus lente.
+
+Le 0,40 s de la recherche au premier passage en tables préfixées est un aléa : 0,05 s au second. **Ces mesures ne sont pas celles de LWS** ; la recommandation du § 4.3 reste valable (vérifier le pilotage après installation avec la première grosse mutuelle).
+
+### Défaut trouvé et corrigé : des messages affichés non traduisibles
+En relisant le code modifié depuis le lot I2, un défaut est apparu. Il ne venait pas des lots récents : il datait des lots 7 à 14. **Une quarantaine de messages affichés à l'écran restaient en français dans toutes les langues**, parce qu'ils étaient écrits sous des formes que les outils du chantier multilingue ne relevaient pas : concaténation, `sprintf`, `$errors[] = '…'`, `fn () => '…'`, `abort(…, '…')`, chaînes entre guillemets doubles avec variables. Exemples :
+- les bandeaux « ANNULÉ » et « PARTIELLEMENT ANNULÉ » du reçu d'encaissement ;
+- les erreurs du calcul de quote-part, et ses motifs « droits non ouverts » ;
+- les confirmations du catalogue des formules, du changement de formule, des garanties, du contrôle d'une facture et de l'équipe ;
+- les refus de la clôture d'exercice ;
+- la délivrance en pharmacie au portail ;
+- des messages du super-admin (suspension ou réactivation d'une mutuelle, pays, Android, App Center) ;
+- la confirmation d'une demande de démonstration.
+
+Correction :
+- 76 textes passés en `__()` avec variables, traduits dans les 6 langues (« à relire » comme les autres traductions) ;
+- 0 texte manquant dans chaque langue ;
+- 2 listes de libellés déclarées dans le registre `TranslatableLabels`.
+
+Garde-fou durable : un nouveau test de `IntegrationGlobaleTest` interdit ces formes dans tous les contrôleurs et services, sauf l'installateur, volontairement en français. Rejoué sur le code d'avant la correction, il relève 29 emplacements ; il en relève 0 aujourd'hui. Le test de l'annulation partielle vérifie désormais le reçu en anglais.
+
+Ce qui reste en français est listé au § 6.
+
 ## 5. Décisions qui restent au fondateur
 
 | N° | Sujet | Effet tant qu'elle n'est pas prise |
@@ -129,7 +205,9 @@ Le test `CloisonnementSecuriteTest` le vérifie.
 - **Jamais vérifié en réel**, car les services sont injoignables depuis l'environnement de développement : CamPay, la réception des notifications push par Google/Apple/Mozilla, les connecteurs Claude et ChatGPT. Les trois sont vérifiés par de vrais appels HTTP sur la copie locale et par des implémentations de référence. Ils sont à essayer après installation.
 - **Application Android 0.2.0-beta** : compilée en CI, avec contrôle lint, mais jamais installée sur un téléphone.
 - **Pas d'authentification unique (SSO)** entre les espaces. « Mes espaces » relie les comptes sans les fusionner (décision n° 4).
-- **Publication planifiée** : mutuelles seulement ; les pages créées par les membres pourront suivre.
+- **En-têtes des fichiers exportés** (CSV et Excel des cotisations, du registre des factures, des factures du portail prestataire, des rapports d'activité, du pilotage et des états comptables) : encore en français dans toutes les langues. Les écrans eux-mêmes sont traduits.
+- **Textes enregistrés** (libellés d'écritures comptables, notes d'historique, descriptions d'incidents) : en français, par principe ; ils ne sont pas retraduits à l'affichage.
+- **Alertes par e-mail à l'adresse de la mutuelle** (nouvelle demande d'adhésion en ligne, nouvelle demande « Je m'engage » ou « Soutenir ») et erreurs techniques de création d'une mutuelle : en français.
 - **Volumes au-delà de la mesure** : non mesurés. Voir l'hébergement réel au § 4.3.
 
 ## 7. Suites recommandées

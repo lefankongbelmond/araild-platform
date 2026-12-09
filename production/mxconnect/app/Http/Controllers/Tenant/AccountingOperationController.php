@@ -119,7 +119,7 @@ class AccountingOperationController extends Controller
             $added += $a->wasRecentlyCreated ? 1 : 0;
         }
 
-        return back()->with('success', $added ? "{$added} compte(s) usuel(s) ajouté(s). Les comptes existants n’ont pas été modifiés." : __('Tous les comptes usuels sont déjà dans votre plan.'));
+        return back()->with('success', $added ? __(':count compte(s) usuel(s) ajouté(s). Les comptes existants n’ont pas été modifiés.', ['count' => $added]) : __('Tous les comptes usuels sont déjà dans votre plan.'));
     }
 
     public function updateAccount(Request $request, Account $account)
@@ -148,9 +148,9 @@ class AccountingOperationController extends Controller
             array_values($cfg['source_income'] ?? []), array_values($cfg['source_expense'] ?? []), array_keys(AccountingService::CLOSING_ACCOUNTS));
 
         return match (true) {
-            in_array($account->number, array_map('strval', $system), true) => 'il est utilisé par la comptabilisation automatique ou la clôture',
-            AccountingEntry::where('debit_account_id', $account->id)->orWhere('credit_account_id', $account->id)->exists() => 'il a des écritures',
-            \Illuminate\Support\Facades\Schema::hasTable('budget_lines') && \App\Models\Tenant\BudgetLine::where('account_id', $account->id)->exists() => 'il est utilisé dans un budget',
+            in_array($account->number, array_map('strval', $system), true) => __('il est utilisé par la comptabilisation automatique ou la clôture'),
+            AccountingEntry::where('debit_account_id', $account->id)->orWhere('credit_account_id', $account->id)->exists() => __('il a des écritures'),
+            \Illuminate\Support\Facades\Schema::hasTable('budget_lines') && \App\Models\Tenant\BudgetLine::where('account_id', $account->id)->exists() => __('il est utilisé dans un budget'),
             default => null,
         };
     }

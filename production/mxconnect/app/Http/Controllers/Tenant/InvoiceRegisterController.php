@@ -103,7 +103,7 @@ class InvoiceRegisterController extends Controller
         }
         $cur = $this->currency();
         $msg = $r['done']
-            ? ($r['accepted'] > 0 ? 'Contrôle terminé : facture validée pour ' . $cur->format($r['amount']) . ' (' . $r['accepted'] . ' ligne(s) acceptée(s), ' . $r['rejected'] . ' rejetée(s)). Elle attend maintenant le paiement par le trésorier.'
+            ? ($r['accepted'] > 0 ? __('Contrôle terminé : facture validée pour :amount (:accepted ligne(s) acceptée(s), :rejected rejetée(s)). Elle attend maintenant le paiement par le trésorier.', ['amount' => $cur->format($r['amount']), 'accepted' => $r['accepted'], 'rejected' => $r['rejected']])
                 : __('Contrôle terminé : toutes les lignes sont rejetées, la facture est rejetée. L’établissement voit les motifs et peut renvoyer.'))
             : __('Décision enregistrée.');
 

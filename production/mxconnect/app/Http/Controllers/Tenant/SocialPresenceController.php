@@ -300,7 +300,7 @@ class SocialPresenceController extends Controller
     private function authorizeMutual(Request $request): Mutual
     {
         abort_unless($request->user()?->hasAnyRole(self::ROLES), 403,
-            'Réservé aux rôles « administrateur de la mutuelle » et « community manager ».');
+            __('Réservé aux rôles « administrateur de la mutuelle » et « community manager ».'));
         /** @var Mutual $mutual */
         $mutual = tenant();
         $mutual->loadMissing('profile');

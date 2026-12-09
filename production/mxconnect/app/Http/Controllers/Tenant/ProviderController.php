@@ -162,7 +162,7 @@ class ProviderController extends Controller
             // Garanties dont la version en cours accepte cet établissement (réseau vide = tous).
             'guarantees' => \App\Models\Tenant\GuaranteeVersion::with('guarantee')->whereNull('valid_to')->get()
                 ->filter(fn ($v) => $v->guarantee && (! is_array($v->provider_network) || in_array($c->care_provider_id, $v->provider_network, true)))
-                ->map(fn ($v) => $v->guarantee->name . (is_array($v->provider_network) ? '' : ' (réseau ouvert à tous)'))->values(),
+                ->map(fn ($v) => $v->guarantee->name . (is_array($v->provider_network) ? '' : ' ' . __('(réseau ouvert à tous)')))->values(),
         ]);
     }
 

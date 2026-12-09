@@ -109,7 +109,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'login'    => ['required', 'string', 'max:180'],
             'password' => ['required', 'string', 'max:255'],
-        ], [], ['login' => 'téléphone ou e-mail']);
+        ], [], ['login' => __('téléphone ou e-mail')]);
 
         $key = 'social-login:' . Str::lower($data['login']) . '|' . $request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {

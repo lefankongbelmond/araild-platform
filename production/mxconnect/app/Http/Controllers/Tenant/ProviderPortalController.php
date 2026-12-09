@@ -544,10 +544,11 @@ class ProviderPortalController extends Controller
         }
         $p = $res['prestation'];
 
-        return redirect()->route('portal.claims')->with('success', sprintf(
-            'Délivrance enregistrée (prise en charge n° %d). Part mutuelle : %s ; à régler par le patient : %s%s. Elle sera validée par la mutuelle.',
-            $p->id, $this->currency()->format($p->mutual_part_minor), $this->currency()->format($p->beneficiary_part_minor),
-            $res['excluded'] > 0 ? ' (dont ' . $this->currency()->format($res['excluded']) . ' de médicaments non pris en charge)' : ''));
+        return redirect()->route('portal.claims')->with('success', $res['excluded'] > 0
+            ? __('Délivrance enregistrée (prise en charge n° :id). Part mutuelle : :mutual ; à régler par le patient : :patient (dont :excluded de médicaments non pris en charge). Elle sera validée par la mutuelle.',
+                ['id' => $p->id, 'mutual' => $this->currency()->format($p->mutual_part_minor), 'patient' => $this->currency()->format($p->beneficiary_part_minor), 'excluded' => $this->currency()->format($res['excluded'])])
+            : __('Délivrance enregistrée (prise en charge n° :id). Part mutuelle : :mutual ; à régler par le patient : :patient. Elle sera validée par la mutuelle.',
+                ['id' => $p->id, 'mutual' => $this->currency()->format($p->mutual_part_minor), 'patient' => $this->currency()->format($p->beneficiary_part_minor)]));
     }
 
     public function claims(Request $request)
@@ -774,7 +775,7 @@ class ProviderPortalController extends Controller
     {
         $amount = DB::transaction(function () use ($provider, $c, $request, $data, $docs) {
             CareClaim::whereKey($c->id)->lockForUpdate()->first();
-            abort_if(ProviderInvoice::where('provider_id', $provider->id)->where('care_claim_id', $c->id)->exists(), 422, 'Cette prise en charge est déjà facturée.');
+            abort_if(ProviderInvoice::where('provider_id', $provider->id)->where('care_claim_id', $c->id)->exists(), 422, __('Cette prise en charge est déjà facturée.'));
             $amount = (int) $c->prestations()->where('provider_id', $provider->id)->where('status', 'validated')->sum('mutual_part_minor');
             abort_if($amount <= 0, 422, __('Aucune prestation validée à facturer.'));
             $invoice = ProviderInvoice::create([

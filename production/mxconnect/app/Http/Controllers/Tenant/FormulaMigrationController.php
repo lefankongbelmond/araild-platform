@@ -82,24 +82,24 @@ class FormulaMigrationController extends Controller
     public function approve(Request $request, FormulaMigration $migration)
     {
         return $this->act(fn () => $this->service->decide($migration, true, $request->input('note'), $request->user()),
-            fn ($m) => $m->status === 'applied' ? 'Changement validé et appliqué.' : 'Changement validé : il sera appliqué le ' . $m->effective_date->format('d/m/Y') . '.');
+            fn ($m) => $m->status === 'applied' ? __('Changement validé et appliqué.') : __('Changement validé : il sera appliqué le :date.', ['date' => $m->effective_date->format('d/m/Y')]));
     }
 
     public function reject(Request $request, FormulaMigration $migration)
     {
-        return $this->act(fn () => $this->service->decide($migration, false, $request->input('note'), $request->user()), fn () => 'Demande refusée.');
+        return $this->act(fn () => $this->service->decide($migration, false, $request->input('note'), $request->user()), fn () => __('Demande refusée.'));
     }
 
     public function cancel(Request $request, FormulaMigration $migration)
     {
         abort_unless((int) $migration->requested_by === (int) $request->user()->id || $request->user()->hasRole('mutual_admin'), 403);
 
-        return $this->act(fn () => $this->service->cancel($migration, $request->user()) ?? $migration, fn () => 'Demande retirée.');
+        return $this->act(fn () => $this->service->cancel($migration, $request->user()) ?? $migration, fn () => __('Demande retirée.'));
     }
 
     public function apply(FormulaMigration $migration)
     {
-        return $this->act(fn () => $this->service->apply($migration), fn () => 'Changement de formule appliqué.');
+        return $this->act(fn () => $this->service->apply($migration), fn () => __('Changement de formule appliqué.'));
     }
 
     private function act(callable $do, callable $message)

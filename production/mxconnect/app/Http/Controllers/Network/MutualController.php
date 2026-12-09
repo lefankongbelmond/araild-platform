@@ -121,7 +121,7 @@ class MutualController extends Controller
                 $redirect->with('admin_password', [mb_strtolower(trim($admin['email'])), $password, "https://{$domain}/connexion", false]);
             } catch (\Throwable $e) {
                 report($e);
-                $redirect->with('error', "Mutuelle créée, mais l'administrateur n'a pas pu l'être : " . $e->getMessage());
+                $redirect->with('error', __('Mutuelle créée, mais l’administrateur n’a pas pu l’être : :error', ['error' => $e->getMessage()]));
             }
         }
 
@@ -145,7 +145,7 @@ class MutualController extends Controller
 
         $provisioner->suspend($mutual, trim($data['reason']), $request->user('network')->id);
 
-        return back()->with('success', "{$mutual->name} est suspendue : son espace de gestion, le portail des prestataires et l’espace des membres sont fermés. Les données sont conservées.");
+        return back()->with('success', __(':name est suspendue : son espace de gestion, le portail des prestataires et l’espace des membres sont fermés. Les données sont conservées.', ['name' => $mutual->name]));
     }
 
     public function reactivate(Request $request, Mutual $mutual, MutualProvisioningService $provisioner)
@@ -153,7 +153,7 @@ class MutualController extends Controller
         $this->authorize('reactivate', $mutual);
         $provisioner->reactivate($mutual, $request->user('network')->id);
 
-        return back()->with('success', "{$mutual->name} est réactivée : son espace est de nouveau ouvert.");
+        return back()->with('success', __(':name est réactivée : son espace est de nouveau ouvert.', ['name' => $mutual->name]));
     }
 
     /** Marquer la mutuelle comme MUTUELLE TEST, ou retirer ce marquage (motif obligatoire). */
@@ -167,8 +167,8 @@ class MutualController extends Controller
         $provisioner->setTestFlag($mutual, (bool) $data['is_test'], $request->user('network')->id, trim($data['note']));
 
         return back()->with('success', $data['is_test']
-            ? "{$mutual->name} est désormais la MUTUELLE TEST : environnement d’essai, formules d’exemple autorisées."
-            : "{$mutual->name} n’est plus marquée comme mutuelle de test.");
+            ? __(':name est désormais la MUTUELLE TEST : environnement d’essai, formules d’exemple autorisées.', ['name' => $mutual->name])
+            : __(':name n’est plus marquée comme mutuelle de test.', ['name' => $mutual->name]));
     }
 
     /**

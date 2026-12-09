@@ -28,6 +28,9 @@ class BillingController extends Controller
 
     // Droits : matrice App\Support\TenantAccess (« billing.* »).
 
+    /** États des factures du tableau de bord Facturation (traduits à l'affichage, déclarés dans TranslatableLabels). */
+    public const INVOICE_STATUSES = ['captured' => 'Saisies', 'processed' => 'Traitées', 'prepared' => 'Prêtes à payer', 'paid' => 'Payées', 'rejected' => 'Rejetées'];
+
     public const RIGHTS = [
         'member_inactive'         => 'Adhérent non actif (suspendu, radié ou parti).',
         'contribution_arrears'    => 'Cotisations en retard : droits suspendus jusqu’à régularisation.',
@@ -54,7 +57,7 @@ class BillingController extends Controller
                 'called'    => (int) ContributionSchedule::where('year', $year)->whereMonth('due_date', $m)->sum('due_minor'),
             ];
         }
-        $invoiceStatuses = ['captured' => 'Saisies', 'processed' => 'Traitées', 'prepared' => 'Prêtes à payer', 'paid' => 'Payées', 'rejected' => 'Rejetées'];
+        $invoiceStatuses = array_map('__', self::INVOICE_STATUSES);
         $invoices = ProviderInvoice::whereYear('created_at', $year)->selectRaw('status, count(*) as n, sum(amount_minor) as total')
             ->groupBy('status')->get()->keyBy('status');
         $prest = Prestation::whereYear('care_date', $year)->where('status', '!=', 'rejected')
@@ -92,7 +95,7 @@ class BillingController extends Controller
             'facility'     => ['nullable', 'string', 'max:150'],
             'acts'         => ['array'], 'acts.*.id' => ['nullable', 'integer'], 'acts.*.amount' => ['nullable', 'string', 'max:20'], 'acts.*.qty' => ['nullable', 'integer', 'min:1', 'max:99'],
             'meds'         => ['array'], 'meds.*.id' => ['nullable', 'integer'], 'meds.*.qty' => ['nullable', 'integer', 'min:1', 'max:999'], 'meds.*.price' => ['nullable', 'string', 'max:20'],
-        ], [], ['care_date' => 'date des soins']);
+        ], [], ['care_date' => __('date des soins')]);
         $currency = $this->currency();
         $date = substr($data['care_date'], 0, 10);
         $errors = [];
@@ -103,18 +106,18 @@ class BillingController extends Controller
         if (! empty($data['member_code'])) {
             $member = Member::where('member_code', trim($data['member_code']))->first();
             if (! $member) {
-                $errors[] = 'Aucun adhérent avec le code « ' . e($data['member_code']) . ' ».';
+                $errors[] = __('Aucun adhérent avec le code « :code ».', ['code' => trim($data['member_code'])]);
             } else {
                 $sub = $member->subscriptions()->where('status', 'validated')->latest('effective_date')->first();
                 $guaranteeId = $sub?->guaranteeVersion?->guarantee_id ?? $guaranteeId;
                 if (! $sub) {
-                    $errors[] = 'Cet adhérent n’a pas de souscription validée.';
+                    $errors[] = __('Cet adhérent n’a pas de souscription validée.');
                 }
             }
         }
         $version = $guaranteeId ? GuaranteeVersion::applicableOn((int) $guaranteeId, $date) : null;
         if (! $version) {
-            $errors[] = 'Choisissez un adhérent ou une garantie applicable à la date des soins.';
+            $errors[] = __('Choisissez un adhérent ou une garantie applicable à la date des soins.');
         }
 
         $lines = [];
@@ -125,7 +128,7 @@ class BillingController extends Controller
                 $act = ActType::find($row['id']);
                 $qty = max(1, (int) ($row['qty'] ?? 1));
                 $unit = $row['amount'] !== null && $row['amount'] !== '' ? $currency->toMinor($this->amount($row['amount'])) : (int) ($act?->tariff_minor ?? 0);
-                if (! $act || $unit <= 0) { $errors[] = 'Montant manquant pour l’acte « ' . ($act?->label ?? '?') . ' ».'; continue; }
+                if (! $act || $unit <= 0) { $errors[] = __('Montant manquant pour l’acte « :label ».', ['label' => $act?->label ?? '?']); continue; }
                 $total = $unit * $qty;
                 $split = $assessment->assess($version, $act->id, $total, $member?->id ?? 0, $date);
                 $lines[] = ['type' => 'Acte', 'label' => $act->label, 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split;
@@ -149,7 +152,7 @@ class BillingController extends Controller
                 $lines[] = ['type' => 'Médicament', 'label' => $med->label . ($med->presentation ? ' — ' . $med->presentation : ''), 'qty' => $qty, 'unit' => $unit, 'total' => $total] + $split;
             }
             if (! $lines && ! $errors) {
-                $errors[] = 'Ajoutez au moins un acte ou un médicament.';
+                $errors[] = __('Ajoutez au moins un acte ou un médicament.');
             }
         }
 
@@ -173,7 +176,7 @@ class BillingController extends Controller
             'guarantees' => Guarantee::where('status', 'active')->orderBy('name')->get(),
             'acts'       => ActType::orderBy('category')->orderBy('label')->get(),
             'medicines'  => Medicine::orderBy('label')->get(),
-            'rightsLabels' => self::RIGHTS,
+            'rightsLabels' => array_map('__', self::RIGHTS),
         ];
     }
 }

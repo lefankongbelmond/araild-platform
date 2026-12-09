@@ -246,22 +246,22 @@ class AccountingService
     {
         $out = [];
         if ($year >= (int) now()->year) {
-            $out[] = "L’exercice {$year} n’est pas terminé (clôture possible à partir du 1er janvier " . ($year + 1) . ').';
+            $out[] = __('L’exercice :year n’est pas terminé (clôture possible à partir du 1er janvier :next).', ['year' => $year, 'next' => $year + 1]);
         }
         if ($this->isYearClosed($year)) {
-            $out[] = "L’exercice {$year} est déjà clôturé.";
+            $out[] = __('L’exercice :year est déjà clôturé.', ['year' => $year]);
         }
         $pending = AccountingEntry::where('status', 'captured')->whereHas('accountingDay', fn ($q) => $q->whereYear('day', $year))->count();
         if ($pending) {
-            $out[] = "{$pending} écriture(s) de {$year} attendent leur validation : validez-les ou rejetez-les.";
+            $out[] = __(':count écriture(s) de :year attendent leur validation : validez-les ou rejetez-les.', ['count' => $pending, 'year' => $year]);
         }
         $unposted = TreasuryMovement::whereNull('accounting_day_id')->whereYear('moved_on', $year)->count();
         if ($unposted) {
-            $out[] = "{$unposted} mouvement(s) de trésorerie de {$year} ne sont pas comptabilisés (Trésorerie → « Comptabiliser maintenant »).";
+            $out[] = __(':count mouvement(s) de trésorerie de :year ne sont pas comptabilisés (Trésorerie → « Comptabiliser maintenant »).', ['count' => $unposted, 'year' => $year]);
         }
         if ($year > 2000 && ! $this->isYearClosed($year - 1)
             && AccountingEntry::whereIn('status', ['validated', 'posted'])->whereHas('accountingDay', fn ($q) => $q->whereYear('day', $year - 1))->exists()) {
-            $out[] = 'L’exercice ' . ($year - 1) . ' doit être clôturé d’abord.';
+            $out[] = __('L’exercice :year doit être clôturé d’abord.', ['year' => $year - 1]);
         }
 
         return $out;

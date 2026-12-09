@@ -96,7 +96,7 @@ class FormulaCatalogController extends Controller
         $v = $this->target($guarantee, $d);
         $v->update(['senior_age' => $d['senior_age'] ?? null, 'renewal_waiver' => (bool) ($d['renewal_waiver'] ?? false)]);
 
-        return $this->done($guarantee, $v, 'Paramètres de la version enregistrés.');
+        return $this->done($guarantee, $v, __('Paramètres de la version enregistrés.'));
     }
 
     // ------------------------------------------------------------------ garanties
@@ -110,7 +110,7 @@ class FormulaCatalogController extends Controller
         }
         $v->rules()->create($this->ruleData($d) + ['sort' => (int) $v->rules()->max('sort') + 10]);
 
-        return $this->done($guarantee, $v, 'Garantie ajoutée.');
+        return $this->done($guarantee, $v, __('Garantie ajoutée.'));
     }
 
     public function updateRule(Request $request, Guarantee $guarantee, CoverageRule $rule)
@@ -124,7 +124,7 @@ class FormulaCatalogController extends Controller
         }
         $rule->update($this->ruleData($d));
 
-        return $this->done($guarantee, $v, 'Garantie modifiée.');
+        return $this->done($guarantee, $v, __('Garantie modifiée.'));
     }
 
     /** Retirer une garantie : ses délais de carence aussi ; un plafond qui ne visait qu'elle est retiré. */
@@ -144,7 +144,7 @@ class FormulaCatalogController extends Controller
             }
         }
 
-        return $this->done($guarantee, $v, 'Garantie retirée.');
+        return $this->done($guarantee, $v, __('Garantie retirée.'));
     }
 
     // ------------------------------------------------------------------ plafonds
@@ -158,7 +158,7 @@ class FormulaCatalogController extends Controller
         $v = $this->target($guarantee, $d);
         $v->limits()->create($this->limitData($d));
 
-        return $this->done($guarantee, $v, 'Plafond ajouté.');
+        return $this->done($guarantee, $v, __('Plafond ajouté.'));
     }
 
     public function updateLimit(Request $request, Guarantee $guarantee, CoverageLimit $limit)
@@ -171,7 +171,7 @@ class FormulaCatalogController extends Controller
         $v = $this->target($guarantee, $d);
         $this->twin($v->limits(), $limit, ['label', 'rule_keys', 'scope', 'holder', 'amount_minor', 'max_count'])?->update($this->limitData($d));
 
-        return $this->done($guarantee, $v, 'Plafond modifié.');
+        return $this->done($guarantee, $v, __('Plafond modifié.'));
     }
 
     public function destroyLimit(Request $request, Guarantee $guarantee, CoverageLimit $limit)
@@ -180,7 +180,7 @@ class FormulaCatalogController extends Controller
         $v = $this->target($guarantee, $request->validate($this->versionRules($guarantee)));
         $this->twin($v->limits(), $limit, ['label', 'rule_keys', 'scope', 'holder', 'amount_minor', 'max_count'])?->delete();
 
-        return $this->done($guarantee, $v, 'Plafond retiré.');
+        return $this->done($guarantee, $v, __('Plafond retiré.'));
     }
 
     // ------------------------------------------------------------------ délais de carence
@@ -199,7 +199,7 @@ class FormulaCatalogController extends Controller
             ['days' => (int) $d['days']],
         );
 
-        return $this->done($guarantee, $v, 'Délai de carence enregistré.');
+        return $this->done($guarantee, $v, __('Délai de carence enregistré.'));
     }
 
     public function destroyWaiting(Request $request, Guarantee $guarantee, WaitingPeriod $waiting)
@@ -208,7 +208,7 @@ class FormulaCatalogController extends Controller
         $v = $this->target($guarantee, $request->validate($this->versionRules($guarantee)));
         $this->twin($v->waitingPeriods(), $waiting, ['rule_key', 'beneficiary_category', 'days'])?->delete();
 
-        return $this->done($guarantee, $v, 'Délai de carence retiré.');
+        return $this->done($guarantee, $v, __('Délai de carence retiré.'));
     }
 
     // ------------------------------------------------------------------ simulateur
@@ -307,7 +307,7 @@ class FormulaCatalogController extends Controller
         $n = app(\App\Services\Tenant\ExampleFormulaService::class)->load();
 
         return redirect()->route('formulas.index')->with('success', $n
-            ? "{$n} formule(s) d’exemple chargée(s), marquées « Exemple »."
+            ? __(':count formule(s) d’exemple chargée(s), marquées « Exemple ».', ['count' => $n])
             : __('Les formules d’exemple sont déjà chargées.'));
     }
 
@@ -346,7 +346,7 @@ class FormulaCatalogController extends Controller
         $wasNew = $v->wasRecentlyCreated;
 
         return redirect()->route('formulas.show', $guarantee)->with('success', $wasNew
-            ? "{$msg} Enregistré dans la nouvelle version V{$v->version_no}, applicable à partir du {$v->valid_from->format('d/m/Y')} : la version précédente, déjà utilisée, reste inchangée pour les soins déjà réalisés."
+            ? __(':msg Enregistré dans la nouvelle version V:no, applicable à partir du :date : la version précédente, déjà utilisée, reste inchangée pour les soins déjà réalisés.', ['msg' => $msg, 'no' => $v->version_no, 'date' => $v->valid_from->format('d/m/Y')])
             : $msg);
     }
 
